@@ -24,14 +24,24 @@ The first visual experience after launching SharpOS is a smooth Sakura loading a
 
 The reference is the user-supplied **Code Sakura** Three.js procedural cherry-blossom tree animation. The intended visual direction is to match the supplied reference initially, while keeping the loading experience modular and replaceable so it can be changed later without redesigning the host startup flow.
 
-Startup behavior:
+### Synchronized startup behavior
 
-- Begin platform initialization and the Sakura presentation as part of the host launch sequence.
-- Transition smoothly from Sakura to the Home Dashboard once essential startup tasks are complete.
-- Do not hold the user on the animation indefinitely; startup failures need a clear error/retry path.
+Sakura animation playback and essential platform initialization begin concurrently. The Home Dashboard appears only after both have completed:
+
+- If initialization finishes first, Sakura continues until its planned animation completion.
+- If Sakura finishes first, its completed visual state remains on screen while initialization finishes.
+- Do not restart or loop the animation merely because initialization is still running.
+- When both tasks complete, transition smoothly to Home.
+- If initialization fails, show a recoverable error/retry experience instead of leaving the user on an indefinite loading screen.
+
+The host coordinates these completion signals; the transition must not depend on a guessed fixed timeout. The animation must not block startup indefinitely.
+
+Additional requirements:
+
 - Provide a graceful fallback if the full animation is too expensive or unsupported on a device.
 - Respect reduced-motion preferences where practical.
 - Optimize rendering, memory use, and asset loading for Android devices with limited resources.
+- Keep the loading experience replaceable without redesigning the host startup flow.
 
 The animation is a host-level loading experience, not a mini-app. The supplied reference is a design/behavior target; its implementation is not yet part of the repository.
 
