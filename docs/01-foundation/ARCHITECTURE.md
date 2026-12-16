@@ -73,14 +73,18 @@ SharpOS startup includes a **Sakura loading experience before the Home Dashboard
 
 The Sakura experience is based on the user-supplied Code Sakura Three.js procedural cherry-blossom tree animation reference. The initial visual implementation should aim to match that reference, while keeping the loading experience replaceable so its design can evolve later. It is a startup/loading experience, not a mini-app.
 
-The startup sequence is:
+### Synchronized startup sequence
 
-1. Launch the SharpOS host and initialize essential platform services.
-2. Present the Sakura loading animation while startup work proceeds.
-3. Transition smoothly to the Home Dashboard when the host is ready.
-4. If startup fails, show a clear recoverable error rather than leaving the user on an indefinite loading screen.
+Sakura animation playback and essential platform initialization begin together. The transition to Home is gated on both tasks completing:
 
-The animation must not block startup indefinitely. It should be optimized for Android performance, respect reduced-motion preferences where practical, and have a graceful fallback for devices that cannot render the full effect smoothly.
+1. Launch the SharpOS host.
+2. Start essential platform initialization and the Sakura animation concurrently.
+3. If initialization finishes first, keep showing Sakura until the animation's planned completion point.
+4. If the animation finishes first, end or hold on its completed visual state while initialization finishes; do not restart it or expose Home prematurely.
+5. Once both are complete, transition smoothly to the Home Dashboard.
+6. If initialization fails, leave the normal loading path and show a clear recoverable error/retry experience rather than remaining on an indefinite animation.
+
+The animation must not block startup indefinitely. It should be optimized for Android performance, respect reduced-motion preferences where practical, and have a graceful fallback for devices that cannot render the full effect smoothly. The animation's completion signal and startup task completion must be coordinated by the host, not by arbitrary timing assumptions.
 
 After loading, the initial host navigation areas are:
 
