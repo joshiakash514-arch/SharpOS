@@ -24,10 +24,13 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose confirm-and-backup mini-app update behavior.
 - [x] Set Sakura animation as the startup/loading experience before Home, based on the supplied reference and designed to be replaceable later.
 - [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
+- [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
+- [x] Require user customization of Sakura background, foreground, blossom/petal colors, effects, and performance preferences.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
+- [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
 
 ## Phase 1 — Host application skeleton
 
@@ -37,7 +40,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Pin and document compatible build-tool versions.
 - [ ] Build and install a minimal host APK on the initial Android test device.
 - [ ] Add the startup/loading-screen integration point and synchronized transition to Home.
-- [ ] Integrate and optimize the Sakura animation after compatibility and performance review.
+- [ ] Integrate and optimize the Sakura primary animation after compatibility and performance review.
+- [ ] Add renderer selection and graceful 2D/static fallbacks.
+- [ ] Add persistent Sakura appearance/performance settings and a preview/reset interface.
 
 ## Phase 2 — Platform core
 
@@ -66,6 +71,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Review threat model and security claims against implementation.
 - [ ] Harden local package import against malformed archives, path traversal, oversized files, and resource exhaustion.
 - [ ] Test update interruption, failed validation, backup restoration, and data migration behavior.
+- [ ] Test Sakura rendering modes, customization persistence, and performance adaptation across supported devices.
 
 ## Phase 5 — Release preparation
 
@@ -83,4 +89,4 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Scope discipline
 
-The Sakura loading animation is part of the intended v1 startup experience, not an immediate implementation task. Preserve the supplied reference as the visual target, but schedule integration after the host startup path and Android performance constraints are understood.
+The Sakura loading animation and its customization are part of the intended v1 startup experience. Preserve the supplied reference as the initial visual target, but schedule implementation after the host startup path and Android performance constraints are understood.
