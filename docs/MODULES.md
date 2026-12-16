@@ -1,47 +1,57 @@
-# SharpOS Mini-App Registry
+# SharpOS Modules & Mini-Apps
 
-## Purpose
+## 1. Purpose
 
-This document defines how features are represented as mini-applications inside the SharpOS host.
+SharpOS is designed as one installable Android host application that can run multiple independently organized mini-applications inside its own environment.
 
-## What counts as a mini-app?
+A mini-app is a self-contained feature with its own UI and functionality. It is not necessarily a separate APK, Android process, or independently sandboxed application.
 
-A mini-app is a self-contained feature that has its own identity, interface, logic, and lifecycle while running inside SharpOS. It is generally part of the SharpOS application bundle, not a separate Android APK.
+## 2. Mini-app responsibilities
 
-Examples of possible first-party mini-apps include Notes, Calculator, File Manager, and System Monitor. These are examples only; none is implemented or approved as a release commitment.
+Each mini-app should:
+- Have a stable unique ID and a manifest.
+- Own its feature UI and business logic.
+- Declare its entry point and version.
+- Request only the host capabilities it needs.
+- Use host services rather than accessing platform internals.
+- Store persistent data through its own app-scoped storage API.
+- Follow the documented lifecycle.
+- Handle denied capabilities and service failures gracefully.
+- Avoid depending on another mini-app's private files or internal modules.
 
-## Required mini-app information
+## 3. Manifest
 
-Every mini-app must define:
-- **ID:** stable, unique, machine-readable identifier.
-- **Name:** user-facing display name.
-- **Version:** mini-app version.
-- **Description:** concise purpose.
-- **Entry point:** host-known module entry.
-- **Icon:** local icon or registered asset reference.
-- **Capabilities:** explicitly declared host services it needs.
+The proposed manifest filename is `sharpos.app.json`. Its fields and validation rules are specified in [MINI_APP_MANIFEST.md](./MINI_APP_MANIFEST.md).
 
-## Lifecycle
+The host must validate metadata and paths before making a mini-app available. A manifest declaration is untrusted input until validation succeeds.
 
-The host should support a predictable lifecycle, initially along these lines:
-1. Discover and validate the mini-app definition.
-2. Register it with the App Registry.
-3. Open it through the Mini-App Manager.
-4. Initialize its entry point and provide approved host APIs.
-5. Track active state and handle host navigation.
-6. Close it and release resources cleanly.
+## 4. Module boundaries
 
-Exact lifecycle events and API signatures will be specified before runtime implementation.
+Proposed platform directories:
 
-## Boundaries
+- `src/core/` — host bootstrap and platform coordination.
+- `src/runtime/` — mini-app execution contexts.
+- `src/manager/` — discovery, validation, launch, and lifecycle management.
+- `src/registry/` — app metadata and registration.
+- `src/apps/` — first-party mini-apps.
+- `src/services/` — host-controlled APIs.
+- `src/components/` — reusable UI.
+- `src/styles/` — design tokens and themes.
+- `src/platform/` — Capacitor and Android adapters.
+- `src/utils/` — small shared helpers.
 
-- A mini-app must not directly access another mini-app's private state.
-- Shared functionality belongs in host services or reusable components.
-- Native Android capabilities must be requested through explicit host APIs.
-- Mini-apps must not receive unrestricted access to the host runtime.
-- Do not load arbitrary downloaded JavaScript as trusted mini-app code.
-- The host validates manifests before registration.
+The directory layout is a proposed logical organization, not an implemented module loader.
 
-## Registry status
+## 5. Communication
 
-No mini-apps have been implemented yet. Add entries here when a mini-app's purpose and contract have been agreed.
+Mini-apps must not directly import another mini-app's private implementation or read its storage namespace.
+
+Inter-app communication is not part of the initial API. If introduced later, it must be host-mediated, explicitly authorized, validated, and documented with clear data ownership.
+
+## 6. Trust and isolation
+
+Separate folders, IDs, and JavaScript modules do not create a hardened security sandbox. Bundled mini-apps sharing one WebView/runtime must be treated as sharing a broad execution trust boundary. Do not load untrusted remote code into that environment.
+
+## 7. Current status
+
+No mini-app loader, module registry, or first-party mini-app has been implemented. The current repository establishes documentation and placeholder directories only.
