@@ -29,7 +29,10 @@ Contains the identity and metadata for mini-apps: ID, display name, version, ent
 Host-controlled APIs for approved common capabilities such as settings, storage, notifications, navigation, and device integration. Services expose documented interfaces rather than internal implementation details.
 
 ### UI System
-Reusable components, design tokens, themes, and interaction patterns shared across the host and mini-apps.
+Reusable components, design tokens, themes, and interaction patterns shared across the host and mini-apps. It also provides the platform-wide appearance configuration consumed by host-owned screens and first-party mini-apps.
+
+### Personalization Service
+A host-owned service that stores and applies user-selected appearance preferences, theme presets, accessibility-related display settings, and Sakura startup customization. It exposes a documented, limited theming contract to mini-apps; mini-apps cannot silently change global preferences.
 
 ## 3. Mini-app model and distribution
 
@@ -121,6 +124,12 @@ Every custom animation must use the same host-controlled startup completion cont
 
 The package format, supported animation engine(s), limits, and import UX require a separate security and performance review before implementation.
 
+### Platform-wide appearance customization
+
+SharpOS must support user customization of the overall platform appearance, not only the Sakura loading screen. The Settings area will contain a centralized Appearance/Personalization section for supported global colors, light/dark/system themes, backgrounds, typography/display preferences, component styling, icon styles, dashboard/app-grid layout options, motion/effects, and the separate Sakura settings. The exact controls and supported ranges will be finalized during design and tested on target Android hardware.
+
+Appearance preferences are stored by the host and applied through semantic design tokens. Host-owned screens and first-party mini-apps should follow these tokens. Third-party mini-apps can follow the documented theme API, but SharpOS must not claim that apps which ignore it will automatically adopt every visual preference. Only the user, through an explicit Settings action, may change the global appearance. Safe contrast, readable text, touch targets, essential navigation, reduced-motion behavior, and performance limits take priority over visual customization.
+
 After loading, the initial host navigation areas are:
 
 - **Home:** dashboard, search, recent apps, and selected/favourite apps.
@@ -170,6 +179,7 @@ This is a proposed logical structure; exact files will be chosen when implementa
 9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
 10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
 11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
+12. Centralize platform appearance preferences and expose them through semantic tokens rather than scattered hard-coded styles.
 
 ## 10. Current status
 
