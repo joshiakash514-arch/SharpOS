@@ -26,9 +26,11 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
 - [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
 - [x] Require user customization of Sakura background, foreground, blossom/petal colors, effects, and performance preferences.
+- [x] Require platform-wide appearance customization through centralized themes, colors, backgrounds, typography, component styling, layout options, and motion preferences.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
+- [ ] Finalize the Appearance/Personalization settings, supported customization ranges, presets, and theme persistence.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
 - [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
 
@@ -43,6 +45,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Integrate and optimize the Sakura primary animation after compatibility and performance review.
 - [ ] Add renderer selection and graceful 2D/static fallbacks.
 - [ ] Add persistent Sakura appearance/performance settings and a preview/reset interface.
+- [ ] Implement the platform Appearance/Personalization service, semantic theme tokens, presets, preview/apply/reset, and persistence.
 
 ## Phase 2 — Platform core
 
@@ -72,6 +75,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Harden local package import against malformed archives, path traversal, oversized files, and resource exhaustion.
 - [ ] Test update interruption, failed validation, backup restoration, and data migration behavior.
 - [ ] Test Sakura rendering modes, customization persistence, and performance adaptation across supported devices.
+- [ ] Test global theme consistency, accessibility safeguards, mini-app theme API behavior, and appearance persistence.
 
 ## Phase 5 — Release preparation
 
