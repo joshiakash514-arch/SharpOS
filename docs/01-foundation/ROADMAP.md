@@ -16,7 +16,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define Android platform planning and compatibility approach.
 - [x] Define design-system principles.
 - [x] Define testing and release strategies.
-- [x] Choose built-in and local-imported mini-apps for v1; online repository deferred.
+- [x] Choose built-in mini-apps only for v1; no local `.sapp` sideloading.
+- [x] Defer third-party `.sapp` distribution to a future curated SharpOS Marketplace.
 - [x] Choose ZIP-based `.sapp` package extension for v1.
 - [x] Choose hybrid foreground/background lifecycle policy.
 - [x] Choose hybrid capability and Android permission flow.
@@ -52,8 +53,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 - [ ] Implement host bootstrap and navigation shell (Home, App Library, Recent Apps, Settings).
 - [ ] Implement manifest parsing and validation.
-- [ ] Implement safe `.sapp` ZIP archive inspection and validation.
-- [ ] Implement the app registry and discovery rules for built-in and imported apps.
+- [ ] Define and test the `.sapp` ZIP archive format and validator for future Marketplace distribution; do not expose a local-file installer in v1.
+- [ ] Implement the v1 app registry and discovery rules for built-in apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
 - [ ] Implement the runtime context and host API.
 - [ ] Implement capability enforcement and app-scoped storage.
@@ -73,7 +74,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Review native plugins and Android permissions.
 - [ ] Test process death, memory pressure, storage limits, and lifecycle recovery.
 - [ ] Review threat model and security claims against implementation.
-- [ ] Harden local package import against malformed archives, path traversal, oversized files, and resource exhaustion.
+- [ ] Harden the future Marketplace package installation pipeline against malformed archives, path traversal, oversized files, integrity failures, and resource exhaustion.
 - [ ] Test update interruption, failed validation, backup restoration, and data migration behavior.
 - [ ] Test Sakura rendering modes, customization persistence, and performance adaptation across supported devices.
 - [ ] Test global theme consistency, accessibility safeguards, mini-app theme API behavior, and appearance persistence.
@@ -89,7 +90,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 ## Future scope (not required for v1)
 
 - User-imported custom startup/loading animations, with Sakura retained as the built-in default. Prefer a validated declarative asset package; arbitrary uploaded executable code must not run in the startup renderer.
-- Online mini-app repository/catalogue.
+- Official curated SharpOS Marketplace for discovering, reviewing, installing, and updating third-party `.sapp` packages. This is the only planned user-facing source for third-party mini-app packages; arbitrary local `.sapp`/`.zip` installation is not planned.
 - Direct `.zip` import compatibility, if it provides a meaningful user benefit.
 - Cross-platform host support.
 
