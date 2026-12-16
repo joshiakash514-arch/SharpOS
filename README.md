@@ -45,27 +45,29 @@ The initial target is **Android**. Other platforms may be considered later; they
 
 ## Documentation
 
+All project documentation is organized by category in the [documentation index](docs/README.md).
+
 The `docs/` directory is the current source of truth for proposed platform behavior.
 
 ### Product and architecture
-- [Architecture](docs/ARCHITECTURE.md) — platform layers and boundaries.
-- [Modules](docs/MODULES.md) — mini-app model and module organization.
-- [Roadmap](docs/ROADMAP.md) — planned phases and current foundation status.
-- [Development Rules](docs/DEVELOPMENT_RULES.md) — repository and implementation standards.
+- [Architecture](docs/01-foundation/ARCHITECTURE.md) — platform layers and boundaries.
+- [Modules](docs/01-foundation/MODULES.md) — mini-app model and module organization.
+- [Roadmap](docs/01-foundation/ROADMAP.md) — planned phases and current foundation status.
+- [Development Rules](docs/01-foundation/DEVELOPMENT_RULES.md) — repository and implementation standards.
 
 ### Mini-app contracts
-- [Mini-App Manifest](docs/MINI_APP_MANIFEST.md) — metadata, entry points, and capability declarations.
-- [Host API](docs/HOST_API.md) — services and interfaces exposed by the host.
-- [Runtime](docs/RUNTIME.md) — execution responsibilities and trust boundaries.
-- [Lifecycle](docs/LIFECYCLE.md) — registration, startup, pause, resume, and stop.
-- [Storage](docs/STORAGE.md) — app-scoped persistent data.
-- [Permissions](docs/PERMISSIONS.md) — capability requests, grants, and revocation.
+- [Mini-App Manifest](docs/02-mini-app-platform/MINI_APP_MANIFEST.md) — metadata, entry points, and capability declarations.
+- [Host API](docs/02-mini-app-platform/HOST_API.md) — services and interfaces exposed by the host.
+- [Runtime](docs/02-mini-app-platform/RUNTIME.md) — execution responsibilities and trust boundaries.
+- [Lifecycle](docs/02-mini-app-platform/LIFECYCLE.md) — registration, startup, pause, resume, and stop.
+- [Storage](docs/02-mini-app-platform/STORAGE.md) — app-scoped persistent data.
+- [Permissions](docs/02-mini-app-platform/PERMISSIONS.md) — capability requests, grants, and revocation.
 
 ### Platform quality
-- [Security](docs/SECURITY.md) — trust model and security principles.
-- [Android Platform](docs/ANDROID_PLATFORM.md) — native shell, compatibility, and packaging.
-- [Design System](docs/DESIGN_SYSTEM.md) — visual and interaction principles.
-- [Testing](docs/TESTING.md) — unit, contract, integration, security, and device testing.
+- [Security](docs/03-platform-quality/SECURITY.md) — trust model and security principles.
+- [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md) — native shell, compatibility, and packaging.
+- [Design System](docs/03-platform-quality/DESIGN_SYSTEM.md) — visual and interaction principles.
+- [Testing](docs/03-platform-quality/TESTING.md) — unit, contract, integration, security, and device testing.
 - [Release](docs/RELEASE.md) — future build, signing, versioning, and distribution process.
 
 All specifications are proposals until implementation and testing confirm their behavior. If code and documentation disagree, the discrepancy must be resolved rather than assuming the documentation proves the feature exists.
