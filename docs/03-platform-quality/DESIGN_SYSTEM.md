@@ -74,6 +74,14 @@ Exact controls, defaults, color-picker behavior, and ranges will be finalized du
 
 The animation is a host-level loading experience, not a mini-app. The supplied reference is a design/behavior target; its implementation is not yet part of the repository.
 
+### Future custom loading animations
+
+Sakura remains the default startup animation. In a future version, users may be able to import and select supported custom loading animations, preview them, and switch back to Sakura at any time. This is explicitly outside the v1 scope.
+
+For safety and predictable performance, custom animations should use a constrained, documented asset-based format rather than arbitrary uploaded JavaScript or native code. Any future importer must validate the manifest, asset types, package size, dimensions, animation complexity, and compatibility. Active formats such as SVG must be sanitized or excluded. Unsupported, invalid, or failed custom animations must fall back to the built-in Sakura experience.
+
+Custom animations must obey the exact same startup contract as Sakura: they cannot bypass platform initialization, force navigation to Home, or keep the host loading indefinitely. The host remains responsible for completion coordination, reduced-motion behavior, error recovery, and performance fallback. The package format and supported renderer must be selected only after security and low-end Android performance testing.
+
 ## 4. Host navigation and information architecture
 
 The approved v1 structure combines a dashboard landing screen with a dedicated app library.
