@@ -1,17 +1,98 @@
 # SharpOS Design System
 
-## Status
-Not yet defined. This document is the source of truth once visual decisions are approved.
+**Status:** Foundation specification; brand decisions pending.  
+**Version:** 1.0  
+**Implementation status:** No design tokens or UI components have been implemented.
 
-## To define
-- Brand colors and semantic colors
-- Typography scale
-- Spacing and sizing scale
-- Shapes, borders, and elevation
-- Icon style
-- Motion and animation principles
-- Light and dark themes
-- Accessibility and contrast requirements
+## 1. Purpose
 
-## Rule
-Do not hard-code one-off visual values when a shared design token is appropriate. Do not treat an unapproved visual concept as the final design.
+The design system defines shared visual and interaction rules for the SharpOS host and its mini-apps. It should make the platform feel coherent without forcing every mini-app to have identical layouts.
+
+## 2. Design principles
+
+- **Clear hierarchy:** users should understand where they are and what an action will do.
+- **Consistent behavior:** common controls should behave consistently across the host and mini-apps.
+- **Mobile first:** design for touch interaction and narrow Android screens before larger viewports.
+- **Readable by default:** prioritize legible text, sufficient contrast, and predictable spacing.
+- **Accessible interaction:** do not communicate state through color alone; support visible focus and meaningful labels.
+- **Performance aware:** avoid unnecessary effects, large assets, and motion that harms responsiveness.
+- **Flexible identity:** mini-apps may express their own identity within host navigation and safety conventions.
+
+## 3. Design tokens
+
+All shared visual values should be defined as centralized tokens rather than repeated one-off values.
+
+Token groups to establish during the visual design phase:
+
+| Group | Examples |
+| --- | --- |
+| Color | background, surface, elevated surface, text, muted text, accent, border, success, warning, danger |
+| Typography | font family, display/body/label sizes, weights, line heights |
+| Spacing | compact, small, medium, large, extra-large |
+| Shape | small/medium/large corner radii |
+| Elevation | surface levels and shadow rules |
+| Motion | duration, easing, reduced-motion behavior |
+| Layout | content width, safe-area insets, navigation dimensions |
+
+Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
+
+## 4. Themes
+
+The system should support light and dark themes through semantic tokens. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors.
+
+Theme changes must preserve readability and should not unexpectedly reset mini-app state. The host theme service remains read-only to mini-apps unless a future, separately reviewed theme customization API is defined.
+
+## 5. Typography and content
+
+- Use a small, consistent type scale.
+- Keep body text comfortably readable on phone screens.
+- Use clear labels for actions and settings.
+- Avoid relying on long paragraphs in compact mobile interfaces.
+- Error messages should explain what happened and what the user can do next.
+
+Font selection and exact sizes remain open until visual prototypes are reviewed on the target device.
+
+## 6. Components and interaction
+
+Shared components may include buttons, cards, lists, dialogs, text fields, navigation elements, status messages, and loading/empty/error states.
+
+Each interactive component must define:
+- Default, pressed, focused, disabled, and error states where relevant.
+- Minimum practical touch target.
+- Accessible name/label.
+- Keyboard/focus behavior where applicable.
+- Loading and repeated-action behavior.
+
+Destructive actions require clear labels and confirmation proportional to their impact.
+
+## 7. Motion
+
+Motion should communicate transitions or state changes, not merely decorate the interface.
+
+- Keep transitions short and purposeful.
+- Respect Android and user reduced-motion preferences where available.
+- Avoid continuous expensive effects on lower-resource devices.
+- Ensure essential information is not conveyed only through animation.
+
+## 8. Accessibility and responsive behavior
+
+- Maintain sufficient text/background contrast.
+- Support text scaling without clipping essential controls.
+- Use semantic HTML elements and labels.
+- Provide visible focus indication.
+- Do not use color as the only status indicator.
+- Test portrait and landscape layouts where the host supports both.
+- Respect system safe areas and status/navigation bars.
+
+## 9. Approval process
+
+Before tokens are treated as final:
+1. Create a small host-shell visual prototype.
+2. Review it on the initial Android test device.
+3. Check light and dark themes.
+4. Check text scaling, contrast, and touch targets.
+5. Record approved token values and component rules here.
+
+---
+
+**Design note:** This document defines constraints and a process, not a finished brand identity or implemented UI.
