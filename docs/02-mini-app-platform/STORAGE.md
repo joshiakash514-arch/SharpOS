@@ -14,6 +14,7 @@ This document defines how SharpOS stores mini-app data, separates temporary runt
 - Provide a small, versionable storage API.
 - Handle errors, quotas, app removal, and future migrations deliberately.
 - Avoid exposing unrestricted filesystem access to mini-app code.
+- Preserve existing user data when a mini-app package is updated.
 
 ## 2. Storage ownership and boundaries
 
@@ -91,7 +92,25 @@ Persistent data is independent of the mini-app's runtime instance.
 
 SharpOS should not promise that every write survives sudden power loss until the chosen storage engine and its durability guarantees are tested.
 
-## 7. Quotas and resource limits
+## 7. Mini-app update and data preservation
+
+A mini-app update must not silently erase or reset the app's existing user data.
+
+The intended update sequence is:
+
+1. Validate the incoming package and compatibility before changing the installed version.
+2. Show the user the current version and proposed version, then ask for confirmation.
+3. Create a recoverable backup/snapshot of the existing app data before applying the update.
+4. Keep the existing installed package and data intact until the new package is ready to replace it.
+5. Apply any explicitly defined data migration only after the new package has passed validation.
+6. Verify the update result. If the update fails, attempt to restore the previous package/data state.
+7. Report success or failure clearly.
+
+Package replacement and user-data migration are separate operations. The first release must define what happens when an app changes its data schema. If no safe migration is available, SharpOS should preserve the prior data and fail or defer the update rather than silently wipe it.
+
+The backup retention period, storage overhead limits, atomicity, and rollback guarantees remain to be specified and tested. Do not claim guaranteed rollback until implementation proves it.
+
+## 8. Quotas and resource limits
 
 The host should enforce per-app limits so that one mini-app cannot consume unbounded storage.
 
@@ -108,7 +127,7 @@ A quota failure should return a clear error such as `QUOTA_EXCEEDED`. It must no
 
 Initial numeric limits are deliberately deferred until the storage engine and Android target constraints are selected.
 
-## 8. App removal, disablement, and data deletion
+## 9. App removal, disablement, and data deletion
 
 Disabling a mini-app should prevent launch but should not automatically erase its persistent data.
 
@@ -121,11 +140,11 @@ Removing a mini-app and deleting its data are separate operations:
 
 The product must define whether removing an app preserves its data for a future reinstall or offers the user a choice. No silent data-retention or deletion behavior should be assumed.
 
-## 9. Backup, export, and import
+## 10. Backup, export, and import
 
-Backup and portability are future capabilities, not part of the initial storage implementation.
+Backup and portability are future capabilities, not part of the initial storage implementation, except for the internal recoverable snapshot required by the mini-app update flow.
 
-If introduced, export/import must:
+If user-facing export/import is introduced, it must:
 
 - Be initiated through a clear user action or documented platform policy.
 - Identify which mini-app owns the data.
@@ -136,7 +155,7 @@ If introduced, export/import must:
 
 Cloud synchronization is explicitly out of initial scope and would require a separate privacy, identity, security, and conflict-resolution design.
 
-## 10. Security and privacy requirements
+## 11. Security and privacy requirements
 
 - Enforce app scoping inside the host service, not merely in UI code.
 - Derive app identity from the trusted runtime context.
@@ -149,7 +168,7 @@ Cloud synchronization is explicitly out of initial scope and would require a sep
 
 App-scoped storage reduces accidental cross-app access through the SharpOS API. It is not, by itself, a hardened security sandbox.
 
-## 11. Testing checklist
+## 12. Testing checklist
 
 Before storage is considered implemented, verify that:
 
@@ -164,6 +183,8 @@ Before storage is considered implemented, verify that:
 - [ ] Stored data remains after normal app stop and relaunch.
 - [ ] Corrupted records are handled without crashing SharpOS.
 - [ ] App disablement and data deletion have distinct behavior.
+- [ ] Update backup is created before package/data replacement.
+- [ ] Failed updates do not silently erase existing app data.
 - [ ] Logs do not expose stored user content.
 
 ---
