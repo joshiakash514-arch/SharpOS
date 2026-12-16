@@ -83,6 +83,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Future scope (not required for v1)
 
+- User-imported custom startup/loading animations, with Sakura retained as the built-in default. Prefer a validated declarative asset package; arbitrary uploaded executable code must not run in the startup renderer.
 - Online mini-app repository/catalogue.
 - Direct `.zip` import compatibility, if it provides a meaningful user benefit.
 - Cross-platform host support.
