@@ -1,60 +1,71 @@
 # SharpOS
 
-> An Android OS-inspired experience built with web technologies and packaged as an installable Android application.
+> An Android-first platform for running independently developed mini-applications inside one host application.
 
-**SharpOS** is an experimental project exploring a customizable, mobile-first operating-system-style interface for Android. The goal is to build the user experience with **HTML, CSS, and JavaScript**, while keeping the final deliverable a real installable Android app—not a conventional hosted website.
+**SharpOS** is a modular Android application platform. It provides a self-contained environment in which mini-applications created specifically for SharpOS can run and behave like individual apps within the SharpOS ecosystem.
+
+A SharpOS mini-app is not necessarily a separate Android APK. It is an independently organized feature with its own interface and functionality, hosted by the SharpOS application and using approved shared platform services.
 
 ## Project status
 
-🚧 **Early development — foundational setup and implementation are in progress.**
+🚧 **Foundation stage — architecture and project structure are being established.**
 
-SharpOS is a work in progress. Features described as goals below are planned direction, not claims about functionality already implemented.
+This repository is under active planning. Items described as goals are not claims that functionality has already been implemented.
 
-## Vision
+## What SharpOS is — and is not
 
-Create an Android application that feels like a lightweight, customizable operating-system environment, with a polished interface and room to grow into deeper Android integration.
+- **It is:** an Android application platform with a host environment, mini-app runtime, application registry, and shared services.
+- **It is not:** an Android launcher, a replacement operating system, or simply a website.
+- **It is not:** a collection of unrelated full Android APKs. Its mini-apps are designed to run inside the SharpOS environment.
+
+## Core concepts
+
+| Concept | Responsibility |
+| --- | --- |
+| SharpOS Host | The installable Android application and its overall environment |
+| Core Runtime | Startup, lifecycle, navigation, and coordination |
+| Mini-App Manager | Discovers, validates, opens, closes, and tracks mini-apps |
+| Mini-App Runtime | Provides the controlled execution environment for mini-apps |
+| App Registry | Stores mini-app identity, metadata, entry points, and versions |
+| Shared Services | Approved capabilities such as storage, settings, and notifications |
+| UI System | Reusable components, design tokens, and consistent interaction patterns |
 
 ## Technology direction
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
-| User interface | HTML | App screens and interface structure |
-| Styling | CSS | Layout, themes, animations, and visual design |
-| Application logic | JavaScript | UI behavior and application features |
-| Android packaging | Capacitor + Android native shell | Package the web-based interface as an installable Android app |
-| Device integration | Capacitor plugins / native Android code when needed | Access supported Android capabilities |
+| Interface | HTML | Mini-app and host structure |
+| Styling | CSS | Layout, themes, animation, and responsive design |
+| Application logic | Vanilla JavaScript ES modules | Runtime, host, services, and mini-app behavior |
+| Build tooling | Vite + Node.js/npm | Development server and production bundling |
+| Android packaging | Capacitor + Android native project | Installable Android application |
+| Native integration | Capacitor plugins / native Android code when required | Explicit access to supported device capabilities |
 
-The exact implementation may evolve as the project develops.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target.
 
-## Important distinction
+## Architecture principles
 
-SharpOS is **not intended to be just a website**. HTML, CSS, and JavaScript power its interface, but the intended deliverable is an Android application packaged with an Android native shell (using Capacitor or an equivalent mobile-app approach).
+1. Mini-apps run inside SharpOS; they are not automatically separate APKs.
+2. Mini-apps use documented host APIs instead of reaching into each other's internals.
+3. Shared services are controlled by the host and expose limited interfaces.
+4. Each mini-app has declared metadata, an entry point, and a lifecycle.
+5. Mini-app permissions and native capabilities are explicit and restricted.
+6. The host must not execute arbitrary downloaded JavaScript as trusted code.
+7. Keep the core small so new mini-apps can be added without rewriting the platform.
 
 ## Planned direction
 
-The following are project goals and may change as development progresses:
-
-- [ ] Establish the Android application structure.
-- [ ] Build the core SharpOS interface.
-- [ ] Create a consistent visual theme and reusable UI components.
-- [ ] Add navigation and interactive system-style screens.
-- [ ] Integrate Android device capabilities where supported and appropriate.
-- [ ] Test installation, usability, and performance on Android devices.
+- [ ] Complete architecture and mini-app contract documentation.
+- [ ] Establish the host application structure.
+- [ ] Define the mini-app manifest and registry format.
+- [ ] Design the mini-app lifecycle and host API boundaries.
+- [ ] Build the initial host shell and runtime.
+- [ ] Add mini-apps incrementally.
+- [ ] Verify installation and behavior on Android devices.
 
 ## Development
 
-The repository is currently being set up. Build and run instructions will be added once the application structure and tooling are in place.
-
-The intended development workflow is:
-
-1. Clone the repository.
-2. Install the project dependencies once the package configuration is available.
-3. Develop the interface using HTML, CSS, and JavaScript.
-4. Build and run the Android application through the Android/Capacitor toolchain.
-
-## Contributing
-
-Contributions, ideas, and constructive feedback are welcome as the project takes shape. Please open an issue before making substantial changes so the proposed work can be discussed.
+Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages the result as an Android application through Capacitor.
 
 ## License
 
@@ -62,4 +73,4 @@ No license has been selected yet. Until a license is added, all rights are reser
 
 ---
 
-**SharpOS** — shaping an Android experience, one component at a time.
+**SharpOS** — one host, a growing ecosystem of mini-apps.
