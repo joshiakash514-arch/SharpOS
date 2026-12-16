@@ -6,7 +6,7 @@
 
 ---
 
-## 2026-12-16 — Foundation decisions and documentation
+## 2026-12-16 — Foundation decisions, documentation, and workflow
 
 ### Product and technology
 - SharpOS = Android-first application platform delivered as one installable host app.
@@ -112,11 +112,22 @@
   - Design System: `2d8b44959af83265ac1daa35080b9702aac67235`
   - Android Platform: `cf8a1ebd9566128054e6608b3fae5805d457e73a`
 
-### Workflow rule
-- `WRAP` means review the day's SharpOS work and update `docs/logs/updates.md`.
-- Preserve previous dated entries and verify each GitHub write.
-- User clarified the log format: **include all important information, but use concise, compact bullet points rather than lengthy point descriptions**.
-- Group details under headings; aim for maximum useful information with minimum wording.
+### WRAP and daily logging rules
+- `WRAP` means review all SharpOS work completed that day and update `docs/logs/updates.md`.
+- Preserve all history; verify each GitHub write.
+- Log **all important decisions, discussions, changes, technical details, commits, and pending tasks**.
+- Use concise bullets and clear topic headings: maximum useful detail, minimum wording.
+- **One dated heading per calendar day.** Multiple WRAPs on the same day update/append to that day's existing section; do not create duplicate date headings.
+- Add only new information on later same-day WRAPs; avoid repeating existing points.
+- Create a new dated section only when the calendar date changes.
+
+### Logging work completed today
+- Created `docs/logs/updates.md` and recorded the day's SharpOS foundation decisions, documentation changes, commits, implementation status, and pending work.
+- Refined the log from long descriptions into compact bullets while preserving the substantive details.
+- Reorganized the entry to use a single `2026-12-16` heading rather than separate headings for multiple WRAPs on the same day.
+- Log maintenance commits:
+  - Initial log: `3129aa0b8f9901e41a2a610906261aa115bc03be`
+  - Concise-bullet reformat: `d350517697ba95dd58527f9c61d64b116ccba547`
 
 ### Pending decisions / next session
 - Review documentation consistency before implementation; do not start coding until user says to begin.
@@ -133,11 +144,3 @@
 - Planning/documentation only.
 - No application code, Vite setup, Capacitor Android project, APK, runtime, mini-apps, Marketplace, or Publisher Dashboard implemented.
 
----
-
-## 2026-12-16 — Log format refinement
-
-- User reviewed the first log and requested the same depth without overly long bullet points.
-- Agreed format: retain all important decisions, discussions, changes, technical details, commits, and pending tasks.
-- Use shorter bullets, clear topic headings, and compact wording; do not omit substance merely to shorten the log.
-- Reformatted the existing day's entry accordingly; prior project history and decision details are retained.
