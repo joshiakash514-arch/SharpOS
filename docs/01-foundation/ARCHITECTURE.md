@@ -79,19 +79,44 @@ Sakura animation playback and essential platform initialization begin together. 
 
 1. Launch the SharpOS host.
 2. Start essential platform initialization and the Sakura animation concurrently.
-3. If initialization finishes first, keep showing Sakura until the animation's planned completion point.
+3. If initialization finishes first, keep showing Sakura until its planned animation completion point.
 4. If the animation finishes first, end or hold on its completed visual state while initialization finishes; do not restart it or expose Home prematurely.
 5. Once both are complete, transition smoothly to the Home Dashboard.
 6. If initialization fails, leave the normal loading path and show a clear recoverable error/retry experience rather than remaining on an indefinite animation.
 
-The animation must not block startup indefinitely. It should be optimized for Android performance, respect reduced-motion preferences where practical, and have a graceful fallback for devices that cannot render the full effect smoothly. The animation's completion signal and startup task completion must be coordinated by the host, not by arbitrary timing assumptions.
+The host coordinates these completion signals; the transition must not depend on a guessed fixed timeout. The animation must not block startup indefinitely.
+
+### Sakura rendering fallbacks
+
+The host should support both fallback presentation modes and select an appropriate mode based on device capability/performance:
+
+- **Lightweight 2D Sakura animation:** a simplified animated presentation when the full Three.js scene is too demanding.
+- **Static Sakura illustration with subtle falling petals:** a lower-cost fallback when animated rendering is unsuitable.
+
+The fallback decision should be automatic by default, with a user-selectable performance/visual preference considered in settings. All modes must preserve the synchronized startup contract and provide a reliable completion signal.
+
+### Sakura customization
+
+The Sakura loading experience must be **fully customizable by the user**, not a fixed hard-coded animation. Its renderer and visual configuration must be separate so appearance can be changed without rewriting the startup coordinator.
+
+The future customization controls should include, at minimum:
+
+- Background color or background style.
+- Foreground/tree/trunk/branch colors.
+- Blossom and falling-petal colors.
+- Particle/petal density and movement speed.
+- Animation intensity, glow/bloom, and other visual effects where supported.
+- Rendering quality or performance mode, including automatic fallback behavior.
+- Reset-to-default and preview controls.
+
+The exact control list and safe ranges will be finalized during UI design. Settings must persist across launches. A chosen appearance should be applied consistently to the full Three.js animation and its 2D/static fallbacks as far as each renderer supports. Unsupported effects should degrade gracefully rather than silently changing unrelated settings.
 
 After loading, the initial host navigation areas are:
 
 - **Home:** dashboard, search, recent apps, and selected/favourite apps.
 - **App Library:** browse and search all installed mini-apps.
 - **Recent Apps:** reopen recently used mini-apps where state can be restored.
-- **Settings:** platform preferences, imported apps, permissions, and app management.
+- **Settings:** platform preferences, imported apps, permissions, app management, and Sakura appearance/performance customization.
 
 This is the approved information architecture; visual styling, exact layout, and design tokens remain subject to the design-system approval process.
 
@@ -103,7 +128,7 @@ This is the approved information architecture; visual styling, exact layout, and
 - Vite for development and bundling.
 - Capacitor for the Android application shell and native plugin bridge.
 - Android Studio / Android SDK / Gradle for native Android builds.
-- Three.js for the Sakura loading animation if the supplied reference remains technically compatible with the selected host build.
+- Three.js for the primary Sakura loading animation if the supplied reference remains technically compatible with the selected host build; lightweight 2D and static renderers provide fallbacks.
 
 The initial target is Android. Cross-platform support is a possible future direction, not an initial requirement.
 
@@ -134,7 +159,8 @@ This is a proposed logical structure; exact files will be chosen when implementa
 8. Treat imported packages as untrusted input and validate them before registration.
 9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
 10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
+11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
 
 ## 10. Current status
 
-Documentation and directory planning only. The runtime, manager, registry, package importer, update/backup flow, Sakura loading experience, navigation UI, and mini-apps are not implemented yet.
+Documentation and directory planning only. The runtime, manager, registry, package importer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
