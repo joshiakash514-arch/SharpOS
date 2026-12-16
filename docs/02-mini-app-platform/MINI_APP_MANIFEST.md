@@ -1,13 +1,13 @@
 # Mini-App Manifest Specification
 
 **Status:** Foundation specification — proposed version 1.0  
-**Scope:** First-party mini-apps bundled with the SharpOS Android host.
+**Scope:** First-party bundled mini-apps and locally imported mini-apps for SharpOS v1.
 
-This document defines the metadata SharpOS uses to identify and register a mini-app. It defines a contract only; the manifest parser, registry, and runtime have not yet been implemented.
+This document defines the metadata SharpOS uses to identify and register a mini-app. It defines a contract only; the manifest parser, registry, package importer, and runtime have not yet been implemented.
 
 ## 1. What a manifest represents
 
-A manifest is a small JSON file named `sharpos.app.json` placed at the root of a mini-app's directory. It describes the mini-app to the SharpOS host.
+A manifest is a small JSON file named `sharpos.app.json` placed at the root of a mini-app's directory or package. It describes the mini-app to the SharpOS host.
 
 A mini-app is a feature that runs inside SharpOS. It is not automatically a separate Android APK.
 
@@ -67,34 +67,63 @@ Initial capability namespace proposals:
 
 This is a proposed initial vocabulary, not a statement that these services already exist. A mini-app must not gain access merely by inventing a capability string.
 
-## 6. Registration validation
+## 6. Package format: .sapp
+
+SharpOS v1 uses the **`.sapp`** extension for imported SharpOS App Packages. To keep implementation simple and compatible with standard archive tooling, a `.sapp` file is a ZIP archive with a defined SharpOS package structure; it is not a custom compression or encryption format.
+
+Example package layout:
+
+```text
+notes.sapp
+├── sharpos.app.json
+├── index.js
+├── style.css
+└── assets/
+    └── icon.svg
+```
+
+Package rules:
+
+- Exactly one root-level `sharpos.app.json` manifest is required.
+- The manifest entry and icon paths must resolve within the package.
+- Package paths must use normalized relative paths.
+- Reject absolute paths, parent-directory traversal, duplicate/conflicting paths, and unsafe archive entries.
+- Do not execute scripts during import or validation.
+- Inspect and validate package metadata before making the mini-app available.
+- Enforce reasonable compressed-size, expanded-size, file-count, and nesting limits to reduce resource-exhaustion risk.
+- Imported mini-apps remain untrusted; package validation is not proof that their code is safe.
+
+The initial importer accepts local `.sapp` files selected through Android's document/file picker. Online repository installation and direct `.zip` imports are deferred.
+
+## 7. Registration validation
 
 Before registration, the host must:
 
-1. Parse the manifest as JSON and reject malformed input.
-2. Confirm that `manifestVersion` is supported.
-3. Check all required fields and their types.
-4. Validate the mini-app ID and version format.
-5. Reject duplicate IDs.
-6. Confirm that entry and icon paths stay inside the mini-app bundle and resolve to allowed local assets.
-7. Reject unknown or malformed capability names.
-8. Record the mini-app as unavailable if validation fails; do not launch it.
+1. Inspect the archive safely without executing package code.
+2. Parse the root manifest as JSON and reject malformed input.
+3. Confirm that `manifestVersion` is supported.
+4. Check all required fields and their types.
+5. Validate the mini-app ID and version format.
+6. Reject duplicate IDs.
+7. Confirm that entry and icon paths stay inside the mini-app bundle and resolve to allowed local assets.
+8. Reject unknown or malformed capability names.
+9. Record the mini-app as unavailable if validation fails; do not launch it.
 
 Validation does not by itself create a strong security sandbox. The runtime and host-service design must enforce capability boundaries separately.
 
-## 7. Deliberately deferred fields
+## 8. Deliberately deferred fields
 
 The first manifest version will not include remote download URLs, arbitrary script URLs, native permission declarations, dependency installation, background execution settings, or inter-mini-app communication declarations.
 
 These require separate security and lifecycle decisions and must not be added casually to the manifest.
 
-## 8. Compatibility and evolution
+## 9. Compatibility and evolution
 
 - The host must reject an unsupported `manifestVersion` with a clear diagnostic.
 - New optional fields may be added only with documented defaults and compatibility rules.
 - Changes that alter the meaning of existing fields require a new manifest version.
 - Mini-app version and manifest version must never be treated as interchangeable.
 
-## 9. Current implementation status
+## 10. Current implementation status
 
-Specification only. No manifest parser, validator, registry, capability broker, or mini-app runtime has been implemented yet.
+Specification only. No manifest parser, archive inspector, validator, registry, capability broker, importer, or mini-app runtime has been implemented yet.
