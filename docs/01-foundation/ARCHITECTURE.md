@@ -36,13 +36,30 @@ A host-owned service that stores and applies user-selected appearance preference
 
 ## 3. Mini-app model and distribution
 
+### Confirmed v1 built-in mini-apps
+The initial v1 collection is:
+- **File Manager** — browse and manage files accessible to SharpOS under Android's storage and permission model.
+- **Settings** — platform preferences, permissions, app controls, and personalization.
+- **App Library** — browse and launch installed mini-apps.
+- **Theme Studio** — create, name, save, edit, duplicate, apply, and delete user themes.
+- **Sakura Customizer** — customize the startup/loading experience.
+
+App Library and Settings are also host-level platform surfaces; their internal implementation boundaries may be refined during development. This is the agreed initial scope, not a claim that these features are implemented.
+
+
 SharpOS v1 ships **built-in mini-apps only**, bundled with the host application. Users cannot install mini-apps from local files in v1; there is no manual `.sapp` or `.zip` sideloading path.
 
 A future version may introduce an official, curated **SharpOS Marketplace** as the distribution channel for third-party mini-apps. In that model, users discover, review, and install mini-apps through the Marketplace interface; `.sapp` files are the package format handled by the platform behind that experience, not files users obtain from arbitrary sources. The Marketplace is a future feature and is not part of v1.
 
 The package extension is **`.sapp` (SharpOS App Package)**. It is planned as a ZIP-based archive with a defined internal structure, including a root `sharpos.app.json` manifest, entry point, and local assets. The package format and validator should be designed so the future Marketplace can distribute packages without changing the core manifest/runtime contract.
 
-**Publishing is restricted to approved developers.** The Marketplace will not be an open-upload platform where any account can publish immediately. Developers must first be accepted into the SharpOS developer/publisher program. Only approved publisher accounts may submit packages for review and release. Approval to publish does not mean every submission is automatically trusted: each package/version must still pass the Marketplace's review, technical validation, integrity/provenance checks, compatibility checks, and capability review before it is made available. The exact developer eligibility, identity/ownership checks, review criteria, appeals, update review, and publisher suspension/removal process must be defined before Marketplace launch.
+**Publishing is invitation-only.** SharpOS team members may invite prospective publishers to apply for verification and admission to the Publisher Program. An invitation is not itself publisher approval, and publisher approval grants submission access rather than automatic publication rights.
+
+The future Marketplace is governed by the SharpOS team. Approved publishers will eventually receive an **advanced Publisher Dashboard** with package submission/status tracking, version and release management, reviewer feedback, download statistics, usage analytics, and crash reports where collection is technically and privacy-policy appropriate. The initial dashboard scope excludes publisher team management, organization administration, and publisher API access. Developers cannot bypass package review or grant capabilities to their own packages.
+
+Before Marketplace launch, SharpOS must define publisher invitation and verification rules, package review criteria, update review requirements, appeals, suspension/removal, delisting, and compromised-release revocation/blocking procedures. SharpOS retains final authority over catalogue availability and publisher status under those policies.
+
+ The Marketplace will not be an open-upload platform where any account can publish immediately. Developers must first be accepted into the SharpOS developer/publisher program. Only approved publisher accounts may submit packages for review and release. Approval to publish does not mean every submission is automatically trusted: each package/version must still pass the Marketplace's review, technical validation, integrity/provenance checks, compatibility checks, and capability review before it is made available. The exact developer eligibility, identity/ownership checks, review criteria, appeals, update review, and publisher suspension/removal process must be defined before Marketplace launch.
 
 Marketplace-delivered packages must be validated for archive paths, manifest, compatibility, requested capabilities, integrity/provenance, and resource limits before installation. Listing in a catalogue must not automatically grant dangerous capabilities. SharpOS must retain the ability to delist a package, block a compromised release, and revoke or suspend a publisher when justified by its published policy.
 
@@ -57,7 +74,19 @@ Updating an installed mini-app uses a **confirm-and-backup** flow:
 5. Verify the updated app can be registered/launched; if the update fails, retain a recoverable previous package/data state where technically possible.
 6. Never silently erase user data as part of an update.
 
-The exact backup mechanism, retention policy, and rollback guarantees must be tested and documented before implementation. Updating executable package files and migrating user data are separate operations. A future manifest/data migration contract may be needed when mini-apps change their stored data schema.
+The selected backup retention policy is **smart retention**: keep the latest three update backups per mini-app, allow users to protect selected backups from automatic cleanup, and allow manual deletion. Protected backups must not be silently deleted. The implementation must define low-storage behavior and must not promise unlimited retention or untested rollback guarantees. Updating executable package files and migrating user data are separate operations.
+
+### Data migration
+For schema-changing updates, use a **validated hybrid migration**:
+1. The developer supplies a migration routine and declares source/target data versions.
+2. SharpOS validates migration metadata, compatibility, and execution requirements.
+3. SharpOS backs up existing app data before migration.
+4. SharpOS asks the user to confirm when migration is destructive, potentially incompatible, or otherwise high impact.
+5. The migration runs in a controlled environment with bounded resources and app-scoped access.
+6. SharpOS verifies the resulting data against the declared target version and expected structure.
+7. Recovery options are retained if migration or verification fails.
+
+Migration code and trust boundaries require security review before third-party packages are supported. A mini-app cannot migrate another app's data.
 
 ## 5. Mini-app execution and multitasking
 
@@ -101,6 +130,9 @@ The fallback decision should be automatic by default, with a user-selectable per
 
 ### Sakura customization
 
+The default SharpOS visual identity is **Sakura**: dark backgrounds, cherry-blossom pink accents, elegant lighting, and restrained effects. This is the default theme direction, not a limit on user-created themes.
+
+
 The Sakura loading experience must be **fully customizable by the user**, not a fixed hard-coded animation. Its renderer and visual configuration must be separate so appearance can be changed without rewriting the startup coordinator.
 
 The future customization controls should include, at minimum:
@@ -113,7 +145,7 @@ The future customization controls should include, at minimum:
 - Rendering quality or performance mode, including automatic fallback behavior.
 - Reset-to-default and preview controls.
 
-The exact control list and safe ranges will be finalized during UI design. Settings must persist across launches. A chosen appearance should be applied consistently to the full Three.js animation and its 2D/static fallbacks as far as each renderer supports. Unsupported effects should degrade gracefully rather than silently changing unrelated settings.
+The customization scope is complete within the visual properties and effects supported by SharpOS renderers: backgrounds and styles; tree, trunk, branch, blossom and petal appearance; petal density and movement; animation speed and intensity; glow/bloom and supported effects; quality/performance settings; presets/palettes; preview; persistent preferences; and reset-to-default. Exact controls and safe ranges will be finalized during UI design. Settings must persist across launches. A chosen appearance should be applied consistently to the full Three.js animation and its 2D/static fallbacks as far as each renderer supports. Unsupported effects should degrade gracefully rather than silently changing unrelated settings.
 
 ### Future user-selectable loading animations
 
@@ -140,7 +172,11 @@ After loading, the initial host navigation areas are:
 
 This is the approved information architecture; visual styling, exact layout, and design tokens remain subject to the design-system approval process.
 
-## 7. Initial technology direction
+## 7. Android compatibility target
+
+Android 10 is the approved initial compatibility target. The exact minimum SDK/API level and supported-device policy must still be validated against the selected Capacitor version, plugins, native toolchain, and device tests. Android 10 is the target baseline, not a guarantee that every Android 10 device will be supported.
+
+## 8. Initial technology direction
 
 - HTML5 for structure.
 - CSS3 for styling and responsive layouts.
@@ -152,7 +188,7 @@ This is the approved information architecture; visual styling, exact layout, and
 
 The initial target is Android. Cross-platform support is a possible future direction, not an initial requirement.
 
-## 8. Suggested source boundaries
+## 9. Suggested source boundaries
 
 - `src/core/`: bootstrap, host state, lifecycle coordination.
 - `src/runtime/`: mini-app execution and lifecycle environment.
@@ -167,7 +203,7 @@ The initial target is Android. Cross-platform support is a possible future direc
 
 This is a proposed logical structure; exact files will be chosen when implementation begins.
 
-## 9. Architectural principles
+## 10. Architectural principles
 
 1. Keep the host and mini-app responsibilities separate.
 2. Keep mini-apps loosely coupled and isolated by interface.
@@ -182,6 +218,6 @@ This is a proposed logical structure; exact files will be chosen when implementa
 11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
 12. Centralize platform appearance preferences and expose them through semantic tokens rather than scattered hard-coded styles.
 
-## 10. Current status
+## 11. Current status
 
 Documentation and directory planning only. The runtime, manager, registry, future Marketplace package installer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
