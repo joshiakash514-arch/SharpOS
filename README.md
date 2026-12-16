@@ -10,7 +10,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 🚧 **Foundation stage — architecture and project structure are being established.**
 
-This repository is under active planning. Items described as goals are not claims that functionality has already been implemented.
+This repository currently contains planning documents and placeholder directories. It does not yet contain an installable app, runtime, mini-app manager, registry, or build pipeline. Goals in the documentation are not claims of implemented functionality.
 
 ## What SharpOS is — and is not
 
@@ -28,20 +28,47 @@ This repository is under active planning. Items described as goals are not claim
 | Mini-App Runtime | Provides the controlled execution environment for mini-apps |
 | App Registry | Stores mini-app identity, metadata, entry points, and versions |
 | Shared Services | Approved capabilities such as storage, settings, and notifications |
-| UI System | Reusable components, design tokens, and consistent interaction patterns |
+| UI System | Reusable components, design tokens, themes, and interaction patterns |
 
 ## Technology direction
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
-| Interface | HTML | Mini-app and host structure |
+| Interface | HTML | Host and mini-app structure |
 | Styling | CSS | Layout, themes, animation, and responsive design |
 | Application logic | Vanilla JavaScript ES modules | Runtime, host, services, and mini-app behavior |
 | Build tooling | Vite + Node.js/npm | Development server and production bundling |
 | Android packaging | Capacitor + Android native project | Installable Android application |
-| Native integration | Capacitor plugins / native Android code when required | Explicit access to supported device capabilities |
+| Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The minimum supported Android version is not finalized. Android 10 is an initial test-device target, not yet a formal compatibility guarantee.
+
+## Documentation
+
+The `docs/` directory is the current source of truth for proposed platform behavior.
+
+### Product and architecture
+- [Architecture](docs/ARCHITECTURE.md) — platform layers and boundaries.
+- [Modules](docs/MODULES.md) — mini-app model and module organization.
+- [Roadmap](docs/ROADMAP.md) — planned phases and current foundation status.
+- [Development Rules](docs/DEVELOPMENT_RULES.md) — repository and implementation standards.
+
+### Mini-app contracts
+- [Mini-App Manifest](docs/MINI_APP_MANIFEST.md) — metadata, entry points, and capability declarations.
+- [Host API](docs/HOST_API.md) — services and interfaces exposed by the host.
+- [Runtime](docs/RUNTIME.md) — execution responsibilities and trust boundaries.
+- [Lifecycle](docs/LIFECYCLE.md) — registration, startup, pause, resume, and stop.
+- [Storage](docs/STORAGE.md) — app-scoped persistent data.
+- [Permissions](docs/PERMISSIONS.md) — capability requests, grants, and revocation.
+
+### Platform quality
+- [Security](docs/SECURITY.md) — trust model and security principles.
+- [Android Platform](docs/ANDROID_PLATFORM.md) — native shell, compatibility, and packaging.
+- [Design System](docs/DESIGN_SYSTEM.md) — visual and interaction principles.
+- [Testing](docs/TESTING.md) — unit, contract, integration, security, and device testing.
+- [Release](docs/RELEASE.md) — future build, signing, versioning, and distribution process.
+
+All specifications are proposals until implementation and testing confirm their behavior. If code and documentation disagree, the discrepancy must be resolved rather than assuming the documentation proves the feature exists.
 
 ## Architecture principles
 
@@ -49,23 +76,14 @@ The initial target is **Android**. Other platforms may be considered later; they
 2. Mini-apps use documented host APIs instead of reaching into each other's internals.
 3. Shared services are controlled by the host and expose limited interfaces.
 4. Each mini-app has declared metadata, an entry point, and a lifecycle.
-5. Mini-app permissions and native capabilities are explicit and restricted.
+5. Mini-app capabilities are explicit and enforced by the host.
 6. The host must not execute arbitrary downloaded JavaScript as trusted code.
-7. Keep the core small so new mini-apps can be added without rewriting the platform.
-
-## Planned direction
-
-- [ ] Complete architecture and mini-app contract documentation.
-- [ ] Establish the host application structure.
-- [ ] Define the mini-app manifest and registry format.
-- [ ] Design the mini-app lifecycle and host API boundaries.
-- [ ] Build the initial host shell and runtime.
-- [ ] Add mini-apps incrementally.
-- [ ] Verify installation and behavior on Android devices.
+7. The core should remain small and stable as the mini-app collection grows.
+8. Security claims must match the actual runtime isolation model.
 
 ## Development
 
-Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages the result as an Android application through Capacitor.
+Implementation has not started. Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages it as an Android application through Capacitor.
 
 ## License
 
