@@ -36,12 +36,41 @@ Sakura animation playback and essential platform initialization begin concurrent
 
 The host coordinates these completion signals; the transition must not depend on a guessed fixed timeout. The animation must not block startup indefinitely.
 
-Additional requirements:
+### Rendering fallbacks
 
-- Provide a graceful fallback if the full animation is too expensive or unsupported on a device.
-- Respect reduced-motion preferences where practical.
-- Optimize rendering, memory use, and asset loading for Android devices with limited resources.
-- Keep the loading experience replaceable without redesigning the host startup flow.
+The host supports both fallback modes and should select an appropriate mode automatically based on device capability/performance:
+
+1. **Lightweight 2D Sakura animation** when the full Three.js scene is too demanding.
+2. **Static Sakura illustration with subtle falling petals** when animated rendering is unsuitable.
+
+A user-selectable performance/visual preference may be offered in Settings. Every renderer must follow the same startup completion contract and preserve the selected appearance as far as its capabilities allow.
+
+### Full customization
+
+The Sakura loading screen must be **completely customizable**, not a fixed animation with only one theme. Users should be able to personalize its appearance and visual behavior through SharpOS Settings.
+
+The customization design must cover at least:
+
+| Setting group | Examples |
+| --- | --- |
+| Background | Background color, gradient, or supported background style |
+| Foreground | Tree, trunk, and branch colors |
+| Blossoms and petals | Blossom color, falling-petal color, and optional variation |
+| Motion | Petal density, fall speed, animation speed, and intensity |
+| Effects | Glow/bloom and other supported visual effects |
+| Performance | Automatic mode and available quality presets/fallback preferences |
+
+The eventual UI should also provide:
+
+- A live or near-live preview before applying changes.
+- A reset-to-default action.
+- Persistent settings across launches.
+- Sensible minimum/maximum values to avoid unusable or excessively expensive configurations.
+- Clear indication when a setting is unavailable in a fallback renderer.
+
+The same visual configuration should be mapped consistently across the Three.js, 2D, and static renderers wherever technically possible. A renderer may omit an unsupported effect, but must not unexpectedly overwrite the user's saved preferences.
+
+Exact controls, defaults, color-picker behavior, and ranges will be finalized during visual design. This is a product requirement, not an implemented feature.
 
 The animation is a host-level loading experience, not a mini-app. The supplied reference is a design/behavior target; its implementation is not yet part of the repository.
 
@@ -64,7 +93,7 @@ A dedicated view of all installed mini-apps, including built-in and locally impo
 A view or section for recently opened mini-apps. Reopening an app should restore its state when possible, subject to the lifecycle and Android resource constraints.
 
 ### Settings
-A host-level area for platform preferences, installed-app management, imported packages, permissions, and other SharpOS controls.
+A host-level area for platform preferences, installed-app management, imported packages, permissions, and other SharpOS controls. Sakura appearance and performance customization belongs here.
 
 These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
 
@@ -141,9 +170,9 @@ Before tokens are treated as final:
 2. Review it on the initial Android test device.
 3. Check light and dark themes.
 4. Check text scaling, contrast, and touch targets.
-5. Check Sakura animation performance and fallback behavior on target hardware.
+5. Check Sakura renderers, customization preview, and fallback behavior on target hardware.
 6. Record approved token values and component rules here.
 
 ---
 
-**Design note:** This document defines an approved startup experience and navigation structure, not a finished brand identity or implemented UI.
+**Design note:** This document defines an approved startup experience and customization requirements, not a finished brand identity or implemented UI.
