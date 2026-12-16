@@ -23,14 +23,26 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose hybrid capability and Android permission flow.
 - [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
 - [x] Choose confirm-and-backup mini-app update behavior.
+- [x] Choose smart backup retention: latest three backups per mini-app, user-protected backups, and manual deletion.
+- [x] Choose validated hybrid data migration with developer-supplied routine, host validation, pre-migration backup, and user confirmation for destructive or potentially incompatible changes.
+- [x] Confirm v1 built-in mini-apps: File Manager, Settings, App Library, Theme Studio, and Sakura Customizer.
+- [x] Choose invitation-only admission for future Marketplace publishers.
+- [x] Choose an advanced future Publisher Dashboard with submissions, version/release management, reviewer feedback, download statistics, usage analytics, and crash reports.
 - [x] Set Sakura animation as the startup/loading experience before Home, based on the supplied reference and designed to be replaceable later.
 - [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
 - [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
-- [x] Require user customization of Sakura background, foreground, blossom/petal colors, effects, and performance preferences.
+- [x] Require complete supported-property customization of Sakura, including background, foreground/tree, blossoms/petals, motion, effects, quality, presets, preview, persistence, and reset.
+- [x] Approve Sakura as the default SharpOS visual identity: dark backgrounds, cherry-blossom pink accents, elegant lighting, and restrained effects.
+- [x] Set Android 10 as the initial compatibility target, subject to toolchain/API and device validation.
 - [x] Require platform-wide appearance customization through centralized themes, colors, backgrounds, typography, component styling, layout options, and motion preferences.
 - [x] Require multiple named, user-created themes with save, edit, duplicate, switch, delete, persistence, and preview behavior.
 - [ ] Review documentation for consistency and approve remaining open decisions.
-- [ ] Finalize Android toolchain and minimum supported API level.
+- [ ] Validate Android 10 against the selected Capacitor version, plugins, SDK/toolchain, and test devices.
+- [ ] Approve concrete design tokens, typography, and final Sakura palette values.
+- [ ] Finalize File Manager storage-access scope and permission UX.
+- [ ] Define backup behavior under low-storage conditions and retention limits for protected backups.
+- [ ] Define migration metadata, execution constraints, verification, and recovery contract.
+- [ ] Define publisher invitation/verification, package review, appeals, suspension, delisting, and revocation policies before Marketplace launch.
 - [ ] Approve brand identity and concrete design tokens.
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
@@ -64,7 +76,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Phase 3 — First-party mini-apps
 
-- [ ] Select a small initial set of mini-apps.
+- [ ] Implement File Manager, Settings, App Library, Theme Studio, and Sakura Customizer.
 - [ ] Implement each mini-app against the documented contract.
 - [ ] Add shared UI components only where they provide real reuse.
 - [ ] Test mini-apps independently and inside the host.
@@ -89,6 +101,10 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Produce and verify a signed release artifact.
 
 ## Future scope (not required for v1)
+
+- Official curated SharpOS Marketplace for third-party .sapp packages. Publisher admission is invitation-only and verified; every package/version requires separate review.
+- Advanced Publisher Dashboard for submissions, version/release management, reviewer feedback, download statistics, usage analytics, and crash reports. Team/organization management and publisher API access are excluded from the initial dashboard scope.
+- Marketplace governance policies for invitations, verification, review, appeals, suspension, delisting, and compromised-release revocation.
 
 - User-imported custom startup/loading animations, with Sakura retained as the built-in default. Prefer a validated declarative asset package; arbitrary uploaded executable code must not run in the startup renderer.
 - Official curated SharpOS Marketplace for discovering, reviewing, installing, and updating third-party `.sapp` packages. Only developers approved for the SharpOS publisher program may submit packages; each package/version still requires review and technical validation. Define publisher eligibility, verification, review, appeals, suspension, delisting, and revocation policies before launch. This is the only planned user-facing source for third-party mini-app packages; arbitrary local `.sapp`/`.zip` installation is not planned.
