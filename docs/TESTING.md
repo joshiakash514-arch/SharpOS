@@ -1,0 +1,91 @@
+# Testing Strategy
+
+**Status:** Proposed specification  
+**Version:** 1.0  
+**Implementation status:** No test framework or automated test suite has been configured yet.
+
+## 1. Goals
+
+Testing must verify the host platform, mini-app contracts, security boundaries, and Android behavior independently. A mini-app working on its own is not sufficient; it must also work correctly inside SharpOS.
+
+## 2. Test layers
+
+### Unit tests
+Test small deterministic functions such as manifest validation, ID/path validation, state transitions, capability matching, and serialization.
+
+### Contract tests
+Verify that runtime and mini-app interactions follow [HOST_API.md](./HOST_API.md), [MINI_APP_MANIFEST.md](./MINI_APP_MANIFEST.md), and [LIFECYCLE.md](./LIFECYCLE.md).
+
+### Integration tests
+Verify discovery, registration, launch, host-service calls, pause/resume, stop, cleanup, and error recovery across platform modules.
+
+### UI tests
+Verify navigation, focus, touch targets, orientation behavior, loading/error/empty states, theme consistency, and accessibility.
+
+### Android device tests
+Verify install, launch, background/resume, process death, storage, permissions, and native plugin behavior on real Android devices.
+
+## 3. Critical test scenarios
+
+- Invalid JSON, missing manifest fields, duplicate IDs, unsupported manifest versions.
+- Path traversal attempts and invalid entry/icon paths.
+- Unknown, denied, and revoked capabilities.
+- Cross-app storage access attempts.
+- Duplicate start requests and invalid lifecycle transitions.
+- Startup failure after partial resource creation.
+- Cleanup failure and repeated stop requests.
+- Stale callbacks from an earlier runtime instance.
+- Process termination without orderly shutdown.
+- Low storage, unavailable service, and malformed stored data.
+- Mini-app UI errors that must not crash the host shell.
+
+## 4. Security testing
+
+Test that:
+- Mini-app identity is derived from the host runtime context.
+- Services reject calls from inactive or unauthorized contexts.
+- A mini-app cannot choose another app's storage namespace.
+- User-controlled strings are rendered safely and not interpreted as HTML by default.
+- External URLs and imported data are validated.
+- No secret values appear in logs or shipped bundles.
+- The platform does not claim strong isolation when apps share a WebView/runtime.
+
+Security testing should be performed only against SharpOS and test mini-apps in environments the project owner controls.
+
+## 5. Performance testing
+
+Record baseline measurements for:
+- Cold and warm host startup.
+- Mini-app discovery and launch.
+- Memory usage at idle and during typical use.
+- Repeated open/close cycles.
+- Long-running sessions and resource cleanup.
+- Animation and scrolling responsiveness on lower-resource devices.
+
+Set numeric budgets only after measuring a working prototype on the target device class.
+
+## 6. Test organization
+
+Proposed organization:
+- `tests/unit/`
+- `tests/contracts/`
+- `tests/integration/`
+- `tests/ui/`
+- `tests/android/`
+
+The exact framework and scripts will be selected when the Vite/JavaScript project is initialized.
+
+## 7. Definition of done
+
+A feature is not complete until:
+1. Its expected behavior and failure cases are documented.
+2. Relevant unit and contract tests pass.
+3. Integration tests cover its host interactions.
+4. Permission and data boundaries are tested where relevant.
+5. UI states are checked on the intended viewport/device.
+6. No known critical regression is left unresolved.
+7. Documentation matches actual implemented behavior.
+
+---
+
+**Testing note:** This strategy is a plan, not evidence that tests currently exist or pass.
