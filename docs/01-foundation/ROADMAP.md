@@ -27,10 +27,11 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
 - [x] Require user customization of Sakura background, foreground, blossom/petal colors, effects, and performance preferences.
 - [x] Require platform-wide appearance customization through centralized themes, colors, backgrounds, typography, component styling, layout options, and motion preferences.
+- [x] Require multiple named, user-created themes with save, edit, duplicate, switch, delete, persistence, and preview behavior.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
-- [ ] Finalize the Appearance/Personalization settings, supported customization ranges, presets, and theme persistence.
+- [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
 - [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
 
@@ -45,7 +46,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Integrate and optimize the Sakura primary animation after compatibility and performance review.
 - [ ] Add renderer selection and graceful 2D/static fallbacks.
 - [ ] Add persistent Sakura appearance/performance settings and a preview/reset interface.
-- [ ] Implement the platform Appearance/Personalization service, semantic theme tokens, presets, preview/apply/reset, and persistence.
+- [ ] Implement the platform Appearance/Personalization service, semantic theme tokens, starter presets, multiple saved user themes, preview/apply/reset, and persistent theme management.
 
 ## Phase 2 — Platform core
 
