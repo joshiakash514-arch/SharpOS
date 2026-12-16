@@ -123,11 +123,31 @@ Token groups to establish during the visual design phase:
 
 Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
 
-## 6. Themes
+## 6. Platform-wide customization and themes
 
-The system should support light and dark themes through semantic tokens. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors.
+SharpOS must be **fully customizable at the platform appearance level**. Customization is not limited to the Sakura startup screen. Users should be able to shape the look and feel of the SharpOS host through a centralized Appearance/Personalization area in Settings.
 
-Theme changes must preserve readability and should not unexpectedly reset mini-app state. The host theme service remains read-only to mini-apps unless a future, separately reviewed theme customization API is defined.
+The customization system should be designed to support these areas, subject to device capability and accessibility constraints:
+
+| Area | Customizable aspects |
+| --- | --- |
+| Colors | Global accent, backgrounds, surfaces, text, borders, and semantic status colors |
+| Themes | Light, dark, system-following, and user-created color themes/presets |
+| Backgrounds | Supported host backgrounds, wallpapers, gradients, and surface treatments |
+| Typography | Supported font choices, text scale, and density/size preferences |
+| Components | Supported corner radii, card/button appearance, borders, and elevation |
+| Icons | Supported icon styles or packs for SharpOS-owned navigation and built-in UI |
+| Layout | Available dashboard arrangements, app-grid density, and navigation presentation options |
+| Motion and effects | Transition style, animation intensity, transparency/blur where supported, and reduced-motion settings |
+| Sakura startup | Its separate background, tree/foreground, blossom/petal, effects, motion, and performance controls described above |
+
+The eventual UI should include live preview, save/apply, reset-to-default, and a small set of useful presets. User-created themes/settings should persist across launches and be exportable/importable only if a safe, versioned settings format is later defined. Exact controls and ranges remain to be finalized during design.
+
+Customization must not make SharpOS unusable: preserve readable contrast, touch targets, text scaling, system safe areas, and clear error/status states. Provide sensible limits and safe defaults; do not permit a theme to hide essential controls or communicate critical state through color alone. Performance-heavy effects must adapt to device capability and may be disabled automatically or by user preference.
+
+Host-owned screens and first-party mini-apps should consume shared semantic design tokens so global appearance changes are applied consistently. Third-party mini-apps may opt into the documented theming API; SharpOS cannot guarantee that an app which ignores the theme contract will follow every global visual setting. Mini-apps must not be allowed to change the host's global theme without explicit user action.
+
+The system should include light, dark, and system-following modes as baseline theme choices. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
 
 ## 7. Typography and content
 
