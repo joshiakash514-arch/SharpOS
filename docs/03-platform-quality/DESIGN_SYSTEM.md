@@ -18,7 +18,30 @@ The design system defines shared visual and interaction rules for the SharpOS ho
 - **Performance aware:** avoid unnecessary effects, large assets, and motion that harms responsiveness.
 - **Flexible identity:** mini-apps may express their own identity within host navigation and safety conventions.
 
-## 3. Design tokens
+## 3. Host navigation and information architecture
+
+The approved v1 structure combines a dashboard landing screen with a dedicated app library.
+
+### Home Dashboard
+The default landing screen after SharpOS starts. It should provide:
+- A clear SharpOS identity and entry point to search.
+- Recently used mini-apps.
+- Selected or favourite mini-app shortcuts.
+- A concise route to the full App Library.
+- Space for future dashboard modules only when they provide clear value.
+
+### App Library
+A dedicated view of all installed mini-apps, including built-in and locally imported apps. It should support browsing and search. Categories and filters may be added where they improve discovery.
+
+### Recent Apps
+A view or section for recently opened mini-apps. Reopening an app should restore its state when possible, subject to the lifecycle and Android resource constraints.
+
+### Settings
+A host-level area for platform preferences, installed-app management, imported packages, permissions, and other SharpOS controls.
+
+These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
+
+## 4. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
 
@@ -36,13 +59,13 @@ Token groups to establish during the visual design phase:
 
 Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
 
-## 4. Themes
+## 5. Themes
 
 The system should support light and dark themes through semantic tokens. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors.
 
 Theme changes must preserve readability and should not unexpectedly reset mini-app state. The host theme service remains read-only to mini-apps unless a future, separately reviewed theme customization API is defined.
 
-## 5. Typography and content
+## 6. Typography and content
 
 - Use a small, consistent type scale.
 - Keep body text comfortably readable on phone screens.
@@ -52,7 +75,7 @@ Theme changes must preserve readability and should not unexpectedly reset mini-a
 
 Font selection and exact sizes remain open until visual prototypes are reviewed on the target device.
 
-## 6. Components and interaction
+## 7. Components and interaction
 
 Shared components may include buttons, cards, lists, dialogs, text fields, navigation elements, status messages, and loading/empty/error states.
 
@@ -65,7 +88,7 @@ Each interactive component must define:
 
 Destructive actions require clear labels and confirmation proportional to their impact.
 
-## 7. Motion
+## 8. Motion
 
 Motion should communicate transitions or state changes, not merely decorate the interface.
 
@@ -74,7 +97,7 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Avoid continuous expensive effects on lower-resource devices.
 - Ensure essential information is not conveyed only through animation.
 
-## 8. Accessibility and responsive behavior
+## 9. Accessibility and responsive behavior
 
 - Maintain sufficient text/background contrast.
 - Support text scaling without clipping essential controls.
@@ -84,7 +107,7 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Test portrait and landscape layouts where the host supports both.
 - Respect system safe areas and status/navigation bars.
 
-## 9. Approval process
+## 10. Approval process
 
 Before tokens are treated as final:
 1. Create a small host-shell visual prototype.
@@ -95,4 +118,4 @@ Before tokens are treated as final:
 
 ---
 
-**Design note:** This document defines constraints and a process, not a finished brand identity or implemented UI.
+**Design note:** This document defines constraints and an approved navigation structure, not a finished brand identity or implemented UI.
