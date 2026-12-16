@@ -18,16 +18,15 @@ Mini-apps are features executed inside the SharpOS host environment. They are no
 
 ## 3. Compatibility policy
 
-The minimum supported Android version is **not yet finalized**. Do not select a minimum SDK/API level until the Capacitor version, required plugins, and target-device tests have been reviewed together.
+**Android 10 is the approved initial compatibility target.** The exact minimum SDK/API level and supported-device policy must still be validated against the selected Capacitor version, required plugins, native toolchain, and actual device tests. Android 10 is the target baseline, not a guarantee that every Android 10 device will be supported.
 
-The first compatibility test device is the project's available Android 10 device. This is a test target, not yet a promise that every Android 10 device will be supported.
 
 Before implementation is considered stable, record:
 - Capacitor major/minor version.
 - Android Gradle Plugin and Gradle versions.
 - JDK version.
 - compileSdk and targetSdk.
-- minSdk and the reason for choosing it.
+- minSdk and the reason for choosing it, confirming whether Android 10 is supported by the complete selected stack.
 - Tested Android versions and device classes.
 - Known plugin and WebView limitations.
 
@@ -43,6 +42,8 @@ The first test pass should include a lower-resource Android device. Measure:
 - Storage behavior under low free space.
 - Behavior when Android backgrounds or kills the host.
 - Network-independent behavior for core shell functions.
+
+The Sakura startup experience must support automatic renderer fallback from the full Three.js scene to lightweight 2D animation or a static illustration with subtle petals. Test all modes on lower-resource Android hardware.
 
 Avoid heavy startup effects, unnecessary dependencies, and loading every mini-app eagerly. Lazy loading and resource cleanup should be considered where they improve measured performance.
 
@@ -80,7 +81,8 @@ Signing keys, passwords, and API credentials must never be committed to the repo
 ## 8. Compatibility acceptance checklist
 
 - [ ] Toolchain versions are pinned and documented.
-- [ ] Minimum Android API level is chosen with evidence.
+- [ ] Android 10 compatibility is validated against the selected toolchain and plugins.
+- [ ] compileSdk, targetSdk, and minSdk are recorded with rationale.
 - [ ] Android 10 test-device compatibility is checked.
 - [ ] Host install, launch, background, resume, and uninstall are tested.
 - [ ] Runtime permission denial is tested.
