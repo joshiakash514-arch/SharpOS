@@ -16,6 +16,11 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define Android platform planning and compatibility approach.
 - [x] Define design-system principles.
 - [x] Define testing and release strategies.
+- [x] Choose built-in and local-imported mini-apps for v1; online repository deferred.
+- [x] Choose ZIP-based `.sapp` package extension for v1.
+- [x] Choose hybrid foreground/background lifecycle policy.
+- [x] Choose hybrid capability and Android permission flow.
+- [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
@@ -30,9 +35,10 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Phase 2 — Platform core
 
-- [ ] Implement host bootstrap and navigation.
+- [ ] Implement host bootstrap and navigation shell (Home, App Library, Recent Apps, Settings).
 - [ ] Implement manifest parsing and validation.
-- [ ] Implement the app registry and discovery rules.
+- [ ] Implement safe `.sapp` ZIP archive inspection and validation.
+- [ ] Implement the app registry and discovery rules for built-in and imported apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
 - [ ] Implement the runtime context and host API.
 - [ ] Implement capability enforcement and app-scoped storage.
@@ -51,6 +57,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Review native plugins and Android permissions.
 - [ ] Test process death, memory pressure, storage limits, and lifecycle recovery.
 - [ ] Review threat model and security claims against implementation.
+- [ ] Harden local package import against malformed archives, path traversal, oversized files, and resource exhaustion.
 
 ## Phase 5 — Release preparation
 
@@ -59,6 +66,12 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Document signing and release procedures.
 - [ ] Choose a distribution channel.
 - [ ] Produce and verify a signed release artifact.
+
+## Future scope (not required for v1)
+
+- Online mini-app repository/catalogue.
+- Direct `.zip` import compatibility, if it provides a meaningful user benefit.
+- Cross-platform host support.
 
 ## Scope discipline
 
