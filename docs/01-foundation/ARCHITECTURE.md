@@ -42,7 +42,20 @@ Both sources must use the same manifest contract, registry rules, lifecycle mode
 
 The initial package extension is **`.sapp` (SharpOS App Package)**. It is a ZIP-based archive with a defined internal structure, not a newly invented compression format. A package contains a root `sharpos.app.json` manifest and its local entry point and assets. The importer must validate archive contents, paths, manifest, compatibility, and requested capabilities before installation. Direct `.zip` import and an online repository are future compatibility/distribution options, not v1 requirements.
 
-## 4. Mini-app execution and multitasking
+## 4. Mini-app updates
+
+Updating an installed mini-app uses a **confirm-and-backup** flow:
+
+1. Validate the incoming package before changing the installed app.
+2. Show the user the installed and incoming versions and request confirmation.
+3. Preserve the existing mini-app's user data before applying the update.
+4. Replace the installed package only after validation and backup succeed.
+5. Verify the updated app can be registered/launched; if the update fails, retain a recoverable previous package/data state where technically possible.
+6. Never silently erase user data as part of an update.
+
+The exact backup mechanism, retention policy, and rollback guarantees must be tested and documented before implementation. Updating executable package files and migrating user data are separate operations. A future manifest/data migration contract may be needed when mini-apps change their stored data schema.
+
+## 5. Mini-app execution and multitasking
 
 SharpOS uses a hybrid foreground/lifecycle model:
 
@@ -54,11 +67,22 @@ SharpOS uses a hybrid foreground/lifecycle model:
 
 Background execution is not a general permission for arbitrary mini-app JavaScript to run indefinitely.
 
-## 5. Host navigation model
+## 6. Startup and host navigation model
 
-The landing screen is a **Home Dashboard**, with a separate **App Library**.
+SharpOS startup includes a **Sakura loading experience before the Home Dashboard**. The user must not land directly on Home as the initial visual experience.
 
-The initial host navigation areas are:
+The Sakura experience is based on the user-supplied Code Sakura Three.js procedural cherry-blossom tree animation reference. The initial visual implementation should aim to match that reference, while keeping the loading experience replaceable so its design can evolve later. It is a startup/loading experience, not a mini-app.
+
+The startup sequence is:
+
+1. Launch the SharpOS host and initialize essential platform services.
+2. Present the Sakura loading animation while startup work proceeds.
+3. Transition smoothly to the Home Dashboard when the host is ready.
+4. If startup fails, show a clear recoverable error rather than leaving the user on an indefinite loading screen.
+
+The animation must not block startup indefinitely. It should be optimized for Android performance, respect reduced-motion preferences where practical, and have a graceful fallback for devices that cannot render the full effect smoothly.
+
+After loading, the initial host navigation areas are:
 
 - **Home:** dashboard, search, recent apps, and selected/favourite apps.
 - **App Library:** browse and search all installed mini-apps.
@@ -67,7 +91,7 @@ The initial host navigation areas are:
 
 This is the approved information architecture; visual styling, exact layout, and design tokens remain subject to the design-system approval process.
 
-## 6. Initial technology direction
+## 7. Initial technology direction
 
 - HTML5 for structure.
 - CSS3 for styling and responsive layouts.
@@ -75,10 +99,11 @@ This is the approved information architecture; visual styling, exact layout, and
 - Vite for development and bundling.
 - Capacitor for the Android application shell and native plugin bridge.
 - Android Studio / Android SDK / Gradle for native Android builds.
+- Three.js for the Sakura loading animation if the supplied reference remains technically compatible with the selected host build.
 
 The initial target is Android. Cross-platform support is a possible future direction, not an initial requirement.
 
-## 7. Suggested source boundaries
+## 8. Suggested source boundaries
 
 - `src/core/`: bootstrap, host state, lifecycle coordination.
 - `src/runtime/`: mini-app execution and lifecycle environment.
@@ -93,7 +118,7 @@ The initial target is Android. Cross-platform support is a possible future direc
 
 This is a proposed logical structure; exact files will be chosen when implementation begins.
 
-## 8. Architectural principles
+## 9. Architectural principles
 
 1. Keep the host and mini-app responsibilities separate.
 2. Keep mini-apps loosely coupled and isolated by interface.
@@ -104,7 +129,8 @@ This is a proposed logical structure; exact files will be chosen when implementa
 7. Test host/runtime behavior independently from individual mini-apps.
 8. Treat imported packages as untrusted input and validate them before registration.
 9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
+10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
 
-## 9. Current status
+## 10. Current status
 
-Documentation and directory planning only. The runtime, manager, registry, package importer, navigation UI, and mini-apps are not implemented yet.
+Documentation and directory planning only. The runtime, manager, registry, package importer, update/backup flow, Sakura loading experience, navigation UI, and mini-apps are not implemented yet.
