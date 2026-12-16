@@ -1,32 +1,89 @@
 # SharpOS Security Model
 
-## Status
+**Status:** Initial security model  
+**Implementation status:** Planning only; a full threat model and implementation review are still required.
 
-Initial security principles for the host and its mini-app ecosystem. A detailed threat model is required before sensitive capabilities are implemented.
+## 1. Security objectives
 
-## Trust model
+SharpOS should:
+- Protect platform-managed settings and records from accidental mini-app access.
+- Enforce app-scoped storage and host capability policy.
+- Minimize Android permissions and native bridge exposure.
+- Validate untrusted manifests, imported data, URLs, and service arguments.
+- Fail safely when a mini-app or service misbehaves.
+- Be transparent about the limits of its isolation model.
 
-SharpOS is the host application. Mini-apps are feature modules running within the host environment. They should be treated as separate trust boundaries even when their code is bundled in the same Android application.
+## 2. Trust model
 
-The host is responsible for validating mini-app metadata and controlling access to shared services.
+The Android host application and its native code form the platform trust base. Mini-apps are feature modules hosted by SharpOS. The host validates their metadata and controls access to shared services.
 
-## Principles
+Bundled mini-apps that share a WebView and JavaScript runtime are **not strongly isolated** from one another. JavaScript module boundaries, app IDs, and separate storage namespaces are useful architecture controls, but do not create an OS-level sandbox against malicious code executing with equivalent runtime privileges.
 
-1. Request only Android permissions genuinely needed by a feature.
-2. Expose native capabilities through narrow, documented host APIs.
-3. Give each mini-app only the capabilities it needs.
-4. Do not expose host internals or another mini-app's private state.
-5. Validate data crossing mini-app, service, and native boundaries.
-6. Do not execute arbitrary downloaded JavaScript as trusted code in the main WebView.
-7. Treat imported files, external links, and network responses as untrusted.
-8. Keep secrets out of source control and client-side bundles.
-9. Store only necessary data and document its retention.
-10. Review dependencies and update them deliberately.
+## 3. Threats to consider
 
-## Important limitation
+The implementation threat model must include:
+- Malformed or malicious mini-app manifests.
+- Path traversal and entry-point substitution.
+- Unauthorized host-service calls.
+- Cross-mini-app data access attempts.
+- Stale runtime contexts after stop or revocation.
+- Malicious or malformed imported data and network responses.
+- Unsafe rendering of user-controlled text.
+- Vulnerable or over-privileged native plugins.
+- Accidental disclosure through logs, crash reports, or bundled secrets.
+- Resource exhaustion and repeated lifecycle failures.
+- Compromise of the Android device or host application.
 
-Mini-apps bundled into one WebView/JavaScript runtime are not automatically isolated like separate Android processes. JavaScript module boundaries alone are not a strong security sandbox. The architecture must not promise hard isolation unless a separately designed and tested mechanism provides it.
+## 4. Core controls
 
-## Scope
+1. Deny unknown capabilities by default.
+2. Validate manifest schema, IDs, versions, and bundle-relative paths.
+3. Bind service calls to a trusted, active runtime context.
+4. Enforce capability grants inside each host service.
+5. Scope storage to the calling mini-app identity.
+6. Invalidate service handles when a runtime stops or a grant is revoked.
+7. Validate inputs and use safe rendering practices.
+8. Avoid arbitrary downloaded JavaScript in the trusted WebView.
+9. Request only justified Android permissions.
+10. Review and minimize native plugins and third-party dependencies.
+11. Keep secrets out of source control and client-side bundles.
+12. Avoid logging private user content or credentials.
 
-SharpOS can protect data and settings managed by SharpOS. It cannot claim to secure or control the entire Android operating system.
+## 5. Native and Android boundary
+
+Mini-apps must not access the Capacitor bridge or native Android APIs directly. Native functionality is mediated by host services that enforce SharpOS capabilities and the relevant Android OS permission state.
+
+An Android permission granted to the host does not automatically mean every mini-app may use the corresponding feature.
+
+## 6. Data protection
+
+Local app-scoped storage is not automatically encrypted secret storage. Do not place credentials or cryptographic secrets in ordinary mini-app storage unless a separately designed secure-storage mechanism is implemented and reviewed.
+
+SharpOS can protect data and settings managed by its own host services. It cannot claim to secure the entire Android device, protect a compromised OS, or defeat a user/device with equivalent privileged access.
+
+## 7. Security response
+
+Before release, define a process to:
+- Record and triage security reports.
+- Assess severity and affected versions.
+- Prepare and test fixes.
+- Communicate affected versions and mitigations.
+- Publish security-relevant release notes.
+- Review whether a capability or plugin must be disabled.
+
+A public security contact and disclosure policy have not yet been selected.
+
+## 8. Required reviews
+
+- [ ] Threat model reviewed before sensitive native capabilities.
+- [ ] Manifest and path validation tested.
+- [ ] Capability enforcement tested at service boundaries.
+- [ ] Storage isolation tests pass.
+- [ ] Lifecycle revocation and cleanup tested.
+- [ ] Native plugins and dependencies reviewed.
+- [ ] Logging and secret-handling reviewed.
+- [ ] Security claims checked against the real runtime architecture.
+
+---
+
+**Security note:** These are design requirements, not a claim that SharpOS is currently secure, audited, encrypted, or sandboxed.
