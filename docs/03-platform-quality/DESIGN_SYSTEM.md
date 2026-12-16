@@ -95,13 +95,13 @@ The default destination after the Sakura loading experience completes. It should
 - Space for future dashboard modules only when they provide clear value.
 
 ### App Library
-A dedicated view of all installed mini-apps, including built-in and locally imported apps. It should support browsing and search. Categories and filters may be added where they improve discovery.
+A dedicated view of all installed mini-apps. In v1, these are built-in apps only. A future SharpOS Marketplace may provide discovery and installation of approved third-party `.sapp` mini-apps. The App Library should support browsing and search; categories and filters may be added where they improve discovery.
 
 ### Recent Apps
 A view or section for recently opened mini-apps. Reopening an app should restore its state when possible, subject to the lifecycle and Android resource constraints.
 
 ### Settings
-A host-level area for platform preferences, installed-app management, imported packages, permissions, and other SharpOS controls. Sakura appearance and performance customization belongs here.
+A host-level area for platform preferences, installed-app management, Marketplace access when available, permissions, and other SharpOS controls. Sakura appearance and performance customization belongs here.
 
 These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
 
@@ -141,7 +141,7 @@ The customization system should be designed to support these areas, subject to d
 | Motion and effects | Transition style, animation intensity, transparency/blur where supported, and reduced-motion settings |
 | Sakura startup | Its separate background, tree/foreground, blossom/petal, effects, motion, and performance controls described above |
 
-The eventual UI should include live preview, save/apply, reset-to-default, a theme manager for multiple named themes, and a small set of useful presets. Users must be able to create, name, save, edit, duplicate, select, and delete multiple personal themes, and switch between them whenever they want. Ship a few starter presets (for example, dark, light, Sakura, and high-contrast) while allowing users to create their own combinations. The currently active theme and all saved themes must persist across launches. Provide preview before applying and a clear reset-to-default option. Deleting the active theme must first switch to a safe default or ask the user to choose another theme. Theme export/import may be added only through a safe, versioned settings format. Exact controls and ranges remain to be finalized during design.
+The eventual UI should include live preview, save/apply, reset-to-default, a theme manager for multiple named themes, and a small set of useful presets. Users must be able to create, name, save, edit, duplicate, select, and delete multiple personal themes, and switch between them whenever they want. Ship a few starter presets (for example, dark, light, Sakura, and high-contrast) while allowing users to create their own combinations. The currently active theme and all saved themes must persist across launches. Provide preview before applying and a clear reset-to-default option. Deleting the active theme must first switch to a safe default or ask the user to choose another theme. Theme-file import/export is not part of the initial release. Users manage themes locally inside SharpOS. Exact controls and ranges remain to be finalized during design.
 
 Customization must not make SharpOS unusable: preserve readable contrast, touch targets, text scaling, system safe areas, and clear error/status states. Provide sensible limits and safe defaults; do not permit a theme to hide essential controls or communicate critical state through color alone. Performance-heavy effects must adapt to device capability and may be disabled automatically or by user preference.
 
