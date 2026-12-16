@@ -111,6 +111,16 @@ The future customization controls should include, at minimum:
 
 The exact control list and safe ranges will be finalized during UI design. Settings must persist across launches. A chosen appearance should be applied consistently to the full Three.js animation and its 2D/static fallbacks as far as each renderer supports. Unsupported effects should degrade gracefully rather than silently changing unrelated settings.
 
+### Future user-selectable loading animations
+
+Sakura remains the default SharpOS startup animation. In a later version, users may also be able to import, select, preview, and remove their own supported loading-animation packages. This is a future extensibility goal, not a v1 requirement.
+
+The preferred direction is a constrained, declarative, asset-based animation package (for example, a documented manifest plus approved animation data and media assets). Imported startup animations must not execute arbitrary uploaded JavaScript, native code, or plugins. The importer must validate package structure, asset types, file sizes, dimensions, animation complexity, compatibility, and declared resource requirements before making an animation selectable. Unsafe or unsupported content must be rejected. SVG or other active formats, if ever supported, must be sanitized or converted to a safe representation.
+
+Every custom animation must use the same host-controlled startup completion contract: it may report that its visual sequence has completed, but it cannot bypass essential platform initialization, hold startup indefinitely, or navigate directly into Home. The host retains control of timeouts, errors, reduced-motion behavior, performance fallback, and the transition to Home. If a custom animation fails validation or rendering, SharpOS must fall back to the built-in Sakura experience. Sakura must always remain available as the default/reset option.
+
+The package format, supported animation engine(s), limits, and import UX require a separate security and performance review before implementation.
+
 After loading, the initial host navigation areas are:
 
 - **Home:** dashboard, search, recent apps, and selected/favourite apps.
