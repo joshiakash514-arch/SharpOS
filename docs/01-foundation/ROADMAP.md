@@ -21,9 +21,12 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose hybrid foreground/background lifecycle policy.
 - [x] Choose hybrid capability and Android permission flow.
 - [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
+- [x] Choose confirm-and-backup mini-app update behavior.
+- [x] Set Sakura animation as the startup/loading experience before Home, based on the supplied reference and designed to be replaceable later.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
+- [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
 
 ## Phase 1 — Host application skeleton
 
@@ -32,6 +35,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Configure the Capacitor Android project.
 - [ ] Pin and document compatible build-tool versions.
 - [ ] Build and install a minimal host APK on the initial Android test device.
+- [ ] Add the startup/loading-screen integration point and transition to Home.
+- [ ] Integrate and optimize the Sakura animation after compatibility and performance review.
 
 ## Phase 2 — Platform core
 
@@ -42,6 +47,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement the mini-app manager and lifecycle transitions.
 - [ ] Implement the runtime context and host API.
 - [ ] Implement capability enforcement and app-scoped storage.
+- [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
 - [ ] Add contract and integration tests.
 
 ## Phase 3 — First-party mini-apps
@@ -58,6 +64,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Test process death, memory pressure, storage limits, and lifecycle recovery.
 - [ ] Review threat model and security claims against implementation.
 - [ ] Harden local package import against malformed archives, path traversal, oversized files, and resource exhaustion.
+- [ ] Test update interruption, failed validation, backup restoration, and data migration behavior.
 
 ## Phase 5 — Release preparation
 
@@ -75,4 +82,4 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Scope discipline
 
-The Sakura loading-screen animation and other visual concepts remain future design considerations until explicitly scheduled. They must not delay core architecture or be treated as implemented.
+The Sakura loading animation is part of the intended v1 startup experience, not an immediate implementation task. Preserve the supplied reference as the visual target, but schedule integration after the host startup path and Android performance constraints are understood.
