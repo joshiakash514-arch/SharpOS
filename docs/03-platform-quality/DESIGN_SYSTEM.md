@@ -18,7 +18,11 @@ The design system defines shared visual and interaction rules for the SharpOS ho
 - **Performance aware:** avoid unnecessary effects, large assets, and motion that harms responsiveness.
 - **Flexible identity:** mini-apps may express their own identity within host navigation and safety conventions.
 
-## 3. Startup loading experience — Sakura
+## 3. Approved default visual identity
+
+The default SharpOS visual identity is **Sakura**: dark backgrounds and surfaces, cherry-blossom pink accents, elegant lighting, and restrained glow/effects. It is the default starting theme, not a restriction on user-created themes. Exact color values, typography, gradients, radii, and elevation tokens remain pending visual prototyping and accessibility review.
+
+## 4. Startup loading experience — Sakura
 
 The first visual experience after launching SharpOS is a smooth Sakura loading animation. Users must not land directly on the Home Dashboard before this startup experience.
 
@@ -49,7 +53,7 @@ A user-selectable performance/visual preference may be offered in Settings. Ever
 
 The Sakura loading screen must be **completely customizable**, not a fixed animation with only one theme. Users should be able to personalize its appearance and visual behavior through SharpOS Settings.
 
-The customization design must cover at least:
+The customization design must cover the complete supported visual configuration, including:
 
 | Setting group | Examples |
 | --- | --- |
@@ -58,9 +62,16 @@ The customization design must cover at least:
 | Blossoms and petals | Blossom color, falling-petal color, and optional variation |
 | Motion | Petal density, fall speed, animation speed, and intensity |
 | Effects | Glow/bloom and other supported visual effects |
-| Performance | Automatic mode and available quality presets/fallback preferences |
+| Performance | Automatic mode, quality presets, and fallback preferences |
+| Presets | Custom color palettes and saved visual presets |
 
 The eventual UI should also provide:
+- Live or near-live preview before applying changes.
+- A reset-to-default action.
+- Persistent settings across launches.
+- Sensible safe ranges and resource limits.
+- Clear indication when a setting is unavailable in a fallback renderer.
+
 
 - A live or near-live preview before applying changes.
 - A reset-to-default action.
@@ -82,7 +93,7 @@ For safety and predictable performance, custom animations should use a constrain
 
 Custom animations must obey the exact same startup contract as Sakura: they cannot bypass platform initialization, force navigation to Home, or keep the host loading indefinitely. The host remains responsible for completion coordination, reduced-motion behavior, error recovery, and performance fallback. The package format and supported renderer must be selected only after security and low-end Android performance testing.
 
-## 4. Host navigation and information architecture
+## 5. Host navigation and information architecture
 
 The approved v1 structure combines a dashboard landing screen with a dedicated app library.
 
@@ -105,7 +116,7 @@ A host-level area for platform preferences, installed-app management, Marketplac
 
 These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
 
-## 5. Design tokens
+## 6. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
 
@@ -123,7 +134,7 @@ Token groups to establish during the visual design phase:
 
 Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
 
-## 6. Platform-wide customization and themes
+## 7. Platform-wide customization and themes
 
 SharpOS must be **fully customizable at the platform appearance level**. Customization is not limited to the Sakura startup screen. Users should be able to shape the look and feel of the SharpOS host through a centralized Appearance/Personalization area in Settings.
 
@@ -149,7 +160,7 @@ Host-owned screens and first-party mini-apps should consume shared semantic desi
 
 The system should include light, dark, and system-following modes as baseline theme choices. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
 
-## 7. Typography and content
+## 8. Typography and content
 
 - Use a small, consistent type scale.
 - Keep body text comfortably readable on phone screens.
@@ -159,7 +170,7 @@ The system should include light, dark, and system-following modes as baseline th
 
 Font selection and exact sizes remain open until visual prototypes are reviewed on the target device.
 
-## 8. Components and interaction
+## 9. Components and interaction
 
 Shared components may include buttons, cards, lists, dialogs, text fields, navigation elements, status messages, and loading/empty/error states.
 
@@ -172,7 +183,7 @@ Each interactive component must define:
 
 Destructive actions require clear labels and confirmation proportional to their impact.
 
-## 9. Motion
+## 10. Motion
 
 Motion should communicate transitions or state changes, not merely decorate the interface.
 
@@ -181,7 +192,7 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Avoid continuous expensive effects on lower-resource devices.
 - Ensure essential information is not conveyed only through animation.
 
-## 10. Accessibility and responsive behavior
+## 11. Accessibility and responsive behavior
 
 - Maintain sufficient text/background contrast.
 - Support text scaling without clipping essential controls.
@@ -191,7 +202,7 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Test portrait and landscape layouts where the host supports both.
 - Respect system safe areas and status/navigation bars.
 
-## 11. Approval process
+## 12. Approval process
 
 Before tokens are treated as final:
 1. Create a small host-shell visual prototype.
