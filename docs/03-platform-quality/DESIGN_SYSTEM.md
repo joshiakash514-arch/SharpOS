@@ -18,12 +18,29 @@ The design system defines shared visual and interaction rules for the SharpOS ho
 - **Performance aware:** avoid unnecessary effects, large assets, and motion that harms responsiveness.
 - **Flexible identity:** mini-apps may express their own identity within host navigation and safety conventions.
 
-## 3. Host navigation and information architecture
+## 3. Startup loading experience — Sakura
+
+The first visual experience after launching SharpOS is a smooth Sakura loading animation. Users must not land directly on the Home Dashboard before this startup experience.
+
+The reference is the user-supplied **Code Sakura** Three.js procedural cherry-blossom tree animation. The intended visual direction is to match the supplied reference initially, while keeping the loading experience modular and replaceable so it can be changed later without redesigning the host startup flow.
+
+Startup behavior:
+
+- Begin platform initialization and the Sakura presentation as part of the host launch sequence.
+- Transition smoothly from Sakura to the Home Dashboard once essential startup tasks are complete.
+- Do not hold the user on the animation indefinitely; startup failures need a clear error/retry path.
+- Provide a graceful fallback if the full animation is too expensive or unsupported on a device.
+- Respect reduced-motion preferences where practical.
+- Optimize rendering, memory use, and asset loading for Android devices with limited resources.
+
+The animation is a host-level loading experience, not a mini-app. The supplied reference is a design/behavior target; its implementation is not yet part of the repository.
+
+## 4. Host navigation and information architecture
 
 The approved v1 structure combines a dashboard landing screen with a dedicated app library.
 
 ### Home Dashboard
-The default landing screen after SharpOS starts. It should provide:
+The default destination after the Sakura loading experience completes. It should provide:
 - A clear SharpOS identity and entry point to search.
 - Recently used mini-apps.
 - Selected or favourite mini-app shortcuts.
@@ -41,7 +58,7 @@ A host-level area for platform preferences, installed-app management, imported p
 
 These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
 
-## 4. Design tokens
+## 5. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
 
@@ -59,13 +76,13 @@ Token groups to establish during the visual design phase:
 
 Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
 
-## 5. Themes
+## 6. Themes
 
 The system should support light and dark themes through semantic tokens. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors.
 
 Theme changes must preserve readability and should not unexpectedly reset mini-app state. The host theme service remains read-only to mini-apps unless a future, separately reviewed theme customization API is defined.
 
-## 6. Typography and content
+## 7. Typography and content
 
 - Use a small, consistent type scale.
 - Keep body text comfortably readable on phone screens.
@@ -75,7 +92,7 @@ Theme changes must preserve readability and should not unexpectedly reset mini-a
 
 Font selection and exact sizes remain open until visual prototypes are reviewed on the target device.
 
-## 7. Components and interaction
+## 8. Components and interaction
 
 Shared components may include buttons, cards, lists, dialogs, text fields, navigation elements, status messages, and loading/empty/error states.
 
@@ -88,7 +105,7 @@ Each interactive component must define:
 
 Destructive actions require clear labels and confirmation proportional to their impact.
 
-## 8. Motion
+## 9. Motion
 
 Motion should communicate transitions or state changes, not merely decorate the interface.
 
@@ -97,7 +114,7 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Avoid continuous expensive effects on lower-resource devices.
 - Ensure essential information is not conveyed only through animation.
 
-## 9. Accessibility and responsive behavior
+## 10. Accessibility and responsive behavior
 
 - Maintain sufficient text/background contrast.
 - Support text scaling without clipping essential controls.
@@ -107,15 +124,16 @@ Motion should communicate transitions or state changes, not merely decorate the 
 - Test portrait and landscape layouts where the host supports both.
 - Respect system safe areas and status/navigation bars.
 
-## 10. Approval process
+## 11. Approval process
 
 Before tokens are treated as final:
 1. Create a small host-shell visual prototype.
 2. Review it on the initial Android test device.
 3. Check light and dark themes.
 4. Check text scaling, contrast, and touch targets.
-5. Record approved token values and component rules here.
+5. Check Sakura animation performance and fallback behavior on target hardware.
+6. Record approved token values and component rules here.
 
 ---
 
-**Design note:** This document defines constraints and an approved navigation structure, not a finished brand identity or implemented UI.
+**Design note:** This document defines an approved startup experience and navigation structure, not a finished brand identity or implemented UI.
