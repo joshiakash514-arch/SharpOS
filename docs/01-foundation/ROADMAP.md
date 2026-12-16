@@ -54,6 +54,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement host bootstrap and navigation shell (Home, App Library, Recent Apps, Settings).
 - [ ] Implement manifest parsing and validation.
 - [ ] Define and test the `.sapp` ZIP archive format and validator for future Marketplace distribution; do not expose a local-file installer in v1.
+- [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
 - [ ] Implement the v1 app registry and discovery rules for built-in apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
 - [ ] Implement the runtime context and host API.
@@ -90,7 +91,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 ## Future scope (not required for v1)
 
 - User-imported custom startup/loading animations, with Sakura retained as the built-in default. Prefer a validated declarative asset package; arbitrary uploaded executable code must not run in the startup renderer.
-- Official curated SharpOS Marketplace for discovering, reviewing, installing, and updating third-party `.sapp` packages. This is the only planned user-facing source for third-party mini-app packages; arbitrary local `.sapp`/`.zip` installation is not planned.
+- Official curated SharpOS Marketplace for discovering, reviewing, installing, and updating third-party `.sapp` packages. Only developers approved for the SharpOS publisher program may submit packages; each package/version still requires review and technical validation. Define publisher eligibility, verification, review, appeals, suspension, delisting, and revocation policies before launch. This is the only planned user-facing source for third-party mini-app packages; arbitrary local `.sapp`/`.zip` installation is not planned.
 - Direct `.zip` import compatibility, if it provides a meaningful user benefit.
 - Cross-platform host support.
 
