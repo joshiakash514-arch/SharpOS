@@ -36,14 +36,11 @@ A host-owned service that stores and applies user-selected appearance preference
 
 ## 3. Mini-app model and distribution
 
-SharpOS v1 supports two mini-app sources:
+SharpOS v1 ships **built-in mini-apps only**, bundled with the host application. Users cannot install mini-apps from local files in v1; there is no manual `.sapp` or `.zip` sideloading path.
 
-- **Built-in mini-apps:** first-party mini-apps shipped inside the SharpOS host application.
-- **Imported mini-apps:** packages selected by the user from local Android storage.
+A future version may introduce an official, curated **SharpOS Marketplace** as the distribution channel for third-party mini-apps. In that model, users discover, review, and install mini-apps through the Marketplace interface; `.sapp` files are the package format handled by the platform behind that experience, not files users obtain from arbitrary sources. The Marketplace is a future feature and is not part of v1.
 
-Both sources must use the same manifest contract, registry rules, lifecycle model, Host API, and capability enforcement. Imported code is untrusted until validated and must never receive capabilities merely because it was imported.
-
-The initial package extension is **`.sapp` (SharpOS App Package)**. It is a ZIP-based archive with a defined internal structure, not a newly invented compression format. A package contains a root `sharpos.app.json` manifest and its local entry point and assets. The importer must validate archive contents, paths, manifest, compatibility, and requested capabilities before installation. Direct `.zip` import and an online repository are future compatibility/distribution options, not v1 requirements.
+The package extension is **`.sapp` (SharpOS App Package)**. It is planned as a ZIP-based archive with a defined internal structure, including a root `sharpos.app.json` manifest, entry point, and local assets. The package format and validator should be designed so the future Marketplace can distribute packages without changing the core manifest/runtime contract. Marketplace-delivered packages must be validated for archive paths, manifest, compatibility, requested capabilities, integrity/provenance, and resource limits before installation. Marketplace review and trust policy must be designed before launch; listing in a catalogue must not automatically grant dangerous capabilities.
 
 ## 4. Mini-app updates
 
@@ -133,9 +130,9 @@ The active theme and saved theme collection are stored by the host and persist a
 After loading, the initial host navigation areas are:
 
 - **Home:** dashboard, search, recent apps, and selected/favourite apps.
-- **App Library:** browse and search all installed mini-apps.
+- **App Library:** browse and search all installed mini-apps. In v1 this contains built-in apps only; a future Marketplace may add discovery and installation of approved third-party apps.
 - **Recent Apps:** reopen recently used mini-apps where state can be restored.
-- **Settings:** platform preferences, imported apps, permissions, app management, and Sakura appearance/performance customization.
+- **Settings:** platform preferences, installed-app management, permissions, and Sakura appearance/performance customization. Marketplace account, catalogue, and installation controls are future scope.
 
 This is the approved information architecture; visual styling, exact layout, and design tokens remain subject to the design-system approval process.
 
@@ -175,7 +172,7 @@ This is a proposed logical structure; exact files will be chosen when implementa
 5. Prefer small, understandable dependencies.
 6. Keep the core stable while allowing the mini-app collection to grow.
 7. Test host/runtime behavior independently from individual mini-apps.
-8. Treat imported packages as untrusted input and validate them before registration.
+8. Treat all future third-party packages as untrusted input and validate them before registration, even when obtained through the official Marketplace.
 9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
 10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
 11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
@@ -183,4 +180,4 @@ This is a proposed logical structure; exact files will be chosen when implementa
 
 ## 10. Current status
 
-Documentation and directory planning only. The runtime, manager, registry, package importer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
+Documentation and directory planning only. The runtime, manager, registry, future Marketplace package installer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
