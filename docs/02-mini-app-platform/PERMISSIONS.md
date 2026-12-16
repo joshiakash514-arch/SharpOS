@@ -8,6 +8,8 @@
 
 This document defines how mini-apps request access to SharpOS services and how the host authorizes, enforces, and revokes that access. A manifest declaration is a request; it is never a permission grant by itself.
 
+SharpOS v1 uses a **hybrid permission flow**: users review requested SharpOS capabilities during installation, and sensitive or Android-protected access is requested at the point the relevant feature is first used. Users can later inspect and revoke SharpOS grants.
+
 ## 2. Permission layers
 
 SharpOS distinguishes three layers:
@@ -31,18 +33,28 @@ The initial proposed capability identifiers are:
 
 Capabilities not in the supported catalogue must be rejected or marked unsupported. New capabilities require documentation, threat analysis, tests, and an explicit versioned addition.
 
-## 4. Authorization flow
+## 4. User consent and authorization flow
 
-When a mini-app is installed, discovered, or launched, the host should:
+### During installation
 
-1. Parse and validate the manifest.
-2. Compare requested capabilities with the supported catalogue.
-3. Determine which capabilities are allowed by platform policy and user choices.
-4. Check relevant Android permissions when a service requires them.
-5. Create a runtime context containing only the approved service interfaces.
-6. Enforce authorization again at each service boundary.
+1. Parse and validate the manifest and package.
+2. Show the user the mini-app's requested capabilities in plain language.
+3. Identify capabilities that are unsupported or unavailable.
+4. Let the user approve or deny supported requests.
+5. Store the resulting grants against the mini-app identity.
+6. Make the mini-app available only after package and installation checks succeed.
 
-The host must not rely only on hiding a button or API property in the UI. Service implementations must verify the caller's active runtime identity and granted capability.
+Importing or installing a package does not automatically make it trusted. A user approval is a capability decision, not a guarantee that the code is safe.
+
+### When a feature is first used
+
+1. The mini-app calls the relevant host service.
+2. SharpOS checks the mini-app's current capability grant.
+3. If the feature requires an Android runtime permission, SharpOS explains the purpose and requests it from Android at the appropriate time.
+4. The host handles approval, denial, and later OS settings changes.
+5. The service call proceeds only when all applicable checks succeed.
+
+The host must enforce authorization at every service boundary. It must not rely only on hiding a button or API property in the UI.
 
 ## 5. Denial and unsupported requests
 
@@ -51,12 +63,11 @@ The host must not rely only on hiding a button or API property in the UI. Servic
 - A capability that SharpOS does not implement must not be silently treated as granted.
 - The host should explain why a mini-app feature is unavailable without revealing internal security details.
 - A mini-app must continue safely when an optional capability is denied.
-
-Whether a missing capability blocks launch or disables only the affected feature depends on whether the manifest marks it as essential. The manifest schema must add that distinction before this behavior is implemented; the current manifest format does not yet define optional/required capability metadata.
+- The exact behavior for essential versus optional capabilities requires a manifest-schema decision before implementation.
 
 ## 6. Revocation
 
-The host must be able to revoke a grant. Revocation should:
+The host must be able to revoke a grant from Settings or the mini-app's permission details. Revocation should:
 
 - Prevent new service calls immediately.
 - Invalidate or update affected service handles.
@@ -77,6 +88,7 @@ The exact Android permissions and native plugins will be documented only when a 
 ## 8. User controls and transparency
 
 The future SharpOS manager/settings UI should let users inspect:
+
 - Which capabilities a mini-app requests.
 - Which capabilities are currently granted or denied.
 - Why a capability is needed, in plain language.
@@ -101,7 +113,9 @@ Capability separation is not equivalent to strong JavaScript sandboxing. Mini-ap
 
 - [ ] Unknown capabilities are rejected.
 - [ ] Manifest requests do not automatically grant access.
+- [ ] Installation presents requested capabilities clearly.
 - [ ] Services enforce grants at call time.
+- [ ] Sensitive Android permissions are requested when the feature is first used.
 - [ ] Calls from stopped or revoked contexts are denied.
 - [ ] Android OS permissions are checked independently.
 - [ ] Denial produces clear, stable errors.
