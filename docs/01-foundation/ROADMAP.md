@@ -23,6 +23,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
 - [x] Choose confirm-and-backup mini-app update behavior.
 - [x] Set Sakura animation as the startup/loading experience before Home, based on the supplied reference and designed to be replaceable later.
+- [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Finalize Android toolchain and minimum supported API level.
 - [ ] Approve brand identity and concrete design tokens.
@@ -35,7 +36,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Configure the Capacitor Android project.
 - [ ] Pin and document compatible build-tool versions.
 - [ ] Build and install a minimal host APK on the initial Android test device.
-- [ ] Add the startup/loading-screen integration point and transition to Home.
+- [ ] Add the startup/loading-screen integration point and synchronized transition to Home.
 - [ ] Integrate and optimize the Sakura animation after compatibility and performance review.
 
 ## Phase 2 — Platform core
