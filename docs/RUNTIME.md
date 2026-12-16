@@ -1,42 +1,83 @@
-# Mini-App Runtime Contract (Draft)
+# Mini-App Runtime Contract
 
-## Purpose
+**Status:** Proposed specification  
+**Version:** 1.0  
+**Implementation status:** No runtime code exists yet.
 
-Describe the responsibilities of the SharpOS mini-app runtime before implementation.
+## 1. Purpose
 
-## Responsibilities
+The Mini-App Runtime executes mini-app entry points inside the SharpOS host environment and connects them to the documented host API. It is coordinated by the Mini-App Manager and must not be confused with an Android process manager.
 
-- Receive a validated mini-app definition from the registry.
-- Ask the Mini-App Manager to open and close mini-apps.
-- Provide a documented host context to the mini-app entry point.
-- Track lifecycle and active state.
-- Coordinate cleanup when a mini-app closes.
-- Keep host services behind explicit interfaces.
+## 2. Responsibilities
 
-## Non-goals
+- Accept only validated, registered mini-app definitions.
+- Create a fresh runtime context for each launch.
+- Bind the context to the mini-app identity, version, and effective capabilities.
+- Load the approved bundled entry point.
+- Deliver lifecycle notifications.
+- Expose only documented host services.
+- Track runtime-owned resources and subscriptions.
+- Invalidate the context and release resources when the app stops.
+- Report failures to the Mini-App Manager.
 
-- It is not an Android process manager.
-- It does not run arbitrary APKs.
-- It does not imply that mini-apps are strongly sandboxed from one another.
-- It does not execute untrusted remote JavaScript.
+## 3. Non-goals
 
-## Draft lifecycle
+The runtime:
+- Does not launch arbitrary Android APKs.
+- Is not an Android process manager.
+- Does not guarantee independent processes or strong isolation.
+- Must not execute arbitrary downloaded JavaScript as trusted code.
+- Does not grant capabilities merely because they appear in a manifest.
+- Does not promise background execution or process survival.
 
-`discovered → validated → registered → opened → active → closing → closed`
+## 4. Runtime creation
 
-A failed validation or initialization must prevent the mini-app from becoming active and should produce a useful diagnostic.
+Before loading an entry point, the host must verify registration, manifest compatibility, entry path validity, and capability decisions. The runtime receives an app-scoped context and service handles created by the host.
 
-## Host context
+A runtime context must not expose internal manager objects, raw filesystem paths, unrestricted native bridge access, or another app's private data.
 
-The runtime may eventually provide a restricted context containing:
-- Mini-app identity and version.
-- Lifecycle callbacks.
-- Approved service interfaces.
-- Navigation requests through the host.
-- Logging and diagnostics interfaces.
+## 5. Host context
 
-Exact API names and signatures are intentionally deferred until the first runtime prototype.
+The provisional host context is described in [HOST_API.md](./HOST_API.md). It includes app identity, API version, lifecycle hooks, scoped services, and logging.
 
-## Current status
+The exact JavaScript object shape and signatures must be finalized against a working prototype and contract tests. Changes must be reflected in the Host API document.
 
-Design draft only. No runtime code exists yet.
+## 6. Execution and resource ownership
+
+Resources created by a mini-app should be associated with its runtime instance. This includes service subscriptions, timers, event listeners, and UI resources.
+
+The host must be able to revoke service access and tear down the runtime even if mini-app cleanup code fails. A stopped runtime context must not remain usable.
+
+## 7. Failure behavior
+
+- Entry loading or initialization failure prevents the app from reaching Running.
+- Partial startup resources must be cleaned up.
+- Runtime exceptions must be reported to the manager.
+- One mini-app failure should not crash the host shell where the architecture can prevent it.
+- Repeated automatic restarts must be bounded.
+- Diagnostics must not include secrets or private user content.
+
+## 8. Lifecycle and storage
+
+Follow [LIFECYCLE.md](./LIFECYCLE.md) for state transitions and cleanup. Follow [STORAGE.md](./STORAGE.md) for persistent app data. In-memory runtime state is disposable and must not be treated as durable storage.
+
+## 9. Security boundary
+
+Bundled mini-apps sharing a WebView/JavaScript runtime are not automatically isolated from one another. API scoping and manager checks reduce accidental access and enforce service policy, but do not provide a hardened sandbox against malicious JavaScript executing with equivalent runtime privileges.
+
+A stronger isolation model would require a separately designed and tested execution boundary.
+
+## 10. Acceptance checklist
+
+- [ ] Only registered apps can be launched.
+- [ ] Each launch receives a fresh, app-scoped context.
+- [ ] Only granted host services are exposed.
+- [ ] Runtime context is invalidated on stop.
+- [ ] Resources are tracked and cleaned up.
+- [ ] Startup/runtime failures are reported without crashing the host.
+- [ ] Runtime behavior follows lifecycle, storage, and permission specifications.
+- [ ] Security claims match the actual execution boundary.
+
+---
+
+**Runtime note:** This is a contract for future implementation, not evidence that a runtime or sandbox currently exists.
