@@ -126,3 +126,7 @@ Capability separation is not equivalent to strong JavaScript sandboxing. Mini-ap
 ---
 
 **Specification note:** This is a proposed contract. No permission manager, consent screen, or native permission integration is implemented yet.
+
+## 11. Confirmed permission timing and user controls
+
+A mini-app requests a capability when the user first invokes a feature that needs it, rather than presenting an upfront permission barrage. Explain the purpose in plain language at that point. Users can later review and revoke effective grants in Settings. Revocation must be enforced at the host-service boundary, including for already-running contexts. Android OS permission state is checked separately; a SharpOS capability grant does not bypass Android consent.
