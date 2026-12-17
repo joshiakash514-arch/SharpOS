@@ -58,7 +58,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose hybrid Settings layout: searchable category list, visual overview cards, and quick controls.
 - [x] Choose comprehensive Settings search across names, descriptions, categories, and individual settings.
 - [x] Choose a balanced Settings information architecture: main categories with grouped subcategories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About).
-- [ ] Finalize Settings subcategory inventory, overview-card contents, and quick controls.
+- [x] Finalize Settings categories, subcategories, category ordering, search, overview cards, quick controls, navigation, density, and global-theme behavior.
+- [x] Define Settings permissions, storage, security/privacy, notifications, reset/recovery, change history, configuration import/export, and help requirements.
 - [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
 - [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
 - [ ] Define navigation auto-hide timing, gesture conflict handling, drawer behavior, and accessibility details.
