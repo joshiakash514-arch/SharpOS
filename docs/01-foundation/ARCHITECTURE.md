@@ -199,6 +199,17 @@ The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and cl
 - Global Home search finds **installed mini-apps only**; it does not search files, widgets, settings, or system actions.
 - Favourite app shortcuts are a separate dashboard element.
 
+#### App Library
+
+The App Library is the central place to discover, organize, launch, and manage installed SharpOS mini-apps. It supports a customizable **grid/list** presentation and remembers the user's preferred view and presentation settings. Users can customize icon/tile sizes, spacing, and supported visual styles.
+
+Organization uses predefined categories with automatic categorization, plus favourites. Do not add user-created folders or user-created categories in the initial scope. Provide pinned favourites and a separate favourites section. Include a dedicated Recently Used section.
+
+Users can sort by name, recent use, installation date, and custom ordering. Search matches app names, descriptions, categories, and tags where available. The main listing stays minimal and shows only each app's icon and name; richer information is available through the app context menu.
+
+Tapping an app launches it. Long-press opens a context menu with launch, favourite/pin, app information/settings, enable/disable, uninstall or remove where supported, clear app data, and permission-management shortcuts. Destructive actions require clear scope and confirmation; clearing app data must explain that user content/settings may be lost and offer backup where appropriate. Built-in platform-critical apps may not be uninstallable; the UI must state when an action is unavailable.
+
+
 #### App shortcuts and App Library
 - Home app shortcuts support user-selectable presentation: traditional icon grid, floating glass tiles, or compact list.
 - Support customizable tile/icon sizes, spacing, and supported icon styles/packs.
