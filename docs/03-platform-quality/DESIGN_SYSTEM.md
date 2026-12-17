@@ -165,16 +165,30 @@ Custom animations must obey the exact same startup contract as Sakura: they cann
 These are approved product decisions and requirements, not implemented UI. Exact visual tokens, dimensions, timing thresholds, and widget/API contracts remain to be designed and tested.
 ## Settings interface
 
-Settings uses a **hybrid information architecture**:
-- A searchable, clearly grouped category list for browsing and direct navigation.
-- Visual overview cards for important settings areas and at-a-glance status.
-- Quick controls for common, low-risk adjustments.
-- Complex or high-impact controls open their full settings detail view.
-- Search matches setting names, descriptions, category names, and individual settings, with direct navigation to matching controls where possible.
-- Use a balanced category structure: a small set of main categories with related controls grouped into subcategories. Proposed main categories are **Appearance**, **Apps**, **Permissions**, **Storage**, **Notifications**, **Security & Privacy**, **System**, and **About**.
-- Group related settings beneath these categories rather than exposing every individual control as a top-level destination. Proposed subcategory areas include themes/wallpapers/display/Sakura; installed mini-apps and app defaults; permission review/revocation; storage usage/app data/backups; global and per-app notifications; security/trust/privacy/authentication; language/navigation/accessibility/performance/backup/reset; and version/licenses/diagnostics/support.
-- Exact subcategory inventory, overview-card contents, and quick-control list remain to be specified.
-- Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme.
+Settings uses a hybrid information architecture: a searchable category list, customizable overview cards, and configurable quick controls. Main categories open full-screen pages; complex/high-impact controls open detail screens, while simple low-risk controls can be changed directly. The interface follows the active global SharpOS theme and uses comfortable spacing by default.
+
+### Categories
+
+Main categories are **Appearance**, **Apps**, **Permissions**, **Storage**, **Notifications**, **Security & Privacy**, **System**, and **About**. Related controls live in subcategories rather than all appearing at the top level. Users can reorder categories. Search matches setting names, descriptions, category names and individual settings, with direct navigation to matching controls where possible.
+
+### Overview and quick controls
+
+The default overview cards are **Appearance**, **Apps**, **Permissions**, **Storage**, and **Security & Privacy**. Users can reorder, hide, restore, and reset these cards. Other categories remain available through browsing and search.
+
+Quick Controls use a predefined available-control list. Users can add, reorder and remove controls, or restore defaults. The default controls are Light/Dark theme, Reduce Motion, Notifications, Battery Saver preference, and Haptic Feedback. Settings always follows the global SharpOS theme; no independent Settings theme override is provided.
+
+### Functional requirements
+
+- **Permissions:** review and revoke supported permissions; show permission-use history and unusual-request alerts only for events SharpOS can reliably observe.
+- **Storage:** usage overview, manual cleanup, contextual cleanup suggestions, and mini-app data/backup management. Never silently delete user data or protected backups.
+- **Security & Privacy:** app lock, biometric support where available, and a privacy dashboard. Alerts/history must not imply system-wide visibility or detection beyond observable events.
+- **Notifications:** global and per-mini-app controls, categories/channels where supported, and notification history subject to Android behavior and user settings.
+- **Reset/recovery:** selective and full reset, explicit scope and confirmation, backup/restore, and recovery tools. Explain destructive consequences before applying.
+- **Recently changed settings:** timestamped history with undo only where the change is safely reversible.
+- **Configuration export/import:** export and import supported preferences; exclude credentials, secrets, biometric material and sensitive data. Validate and preview imported settings and ask before applying.
+- **Help:** interactive tutorials, searchable help and troubleshooting.
+- **Navigation:** Android Back support, clear return path, touch-friendly layouts, and graceful handling of unavailable device/platform capabilities.
+
 
 ## 6. Design tokens
 
