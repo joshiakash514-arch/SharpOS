@@ -163,12 +163,93 @@ SharpOS must support user customization of the overall platform appearance, not 
 
 The active theme and saved theme collection are stored by the host and persist across launches. The host provides preview/apply/reset behavior and prevents deletion of the active theme without first selecting a safe replacement. Appearance preferences are applied through semantic design tokens. Host-owned screens and first-party mini-apps should follow these tokens. Third-party mini-apps can follow the documented theme API, but SharpOS must not claim that apps which ignore it will automatically adopt every visual preference. Only the user, through an explicit Settings action, may change the global appearance. Safe contrast, readable text, touch targets, essential navigation, reduced-motion behavior, and performance limits take priority over visual customization.
 
-After loading, the initial host navigation areas are:
+### Host navigation model
 
-- **Home:** dashboard, search, recent apps, and selected/favourite apps.
-- **App Library:** browse and search all installed mini-apps. In v1 this contains built-in apps only; a future Marketplace may add discovery and installation of approved third-party apps.
-- **Recent Apps:** reopen recently used mini-apps where state can be restored.
-- **Settings:** platform preferences, installed-app management, permissions, and Sakura appearance/performance customization. Marketplace account, catalogue, and installation controls are future scope.
+The host uses a **hybrid navigation system**:
+- A compact floating glass-style navigation pill is revealed by a persistent toggle at the bottom-left corner.
+- Tapping the toggle reveals the bottom navigation; tapping it again hides it immediately.
+- The pill auto-hides after inactivity and after a destination is selected.
+- Primary destinations: **Home**, **App Library**, and **Recent Apps**.
+- A side drawer provides **Settings** and secondary platform controls.
+- Open the drawer by swiping inward from the left edge or tapping the Home Dashboard menu button.
+- Dismiss the drawer by tapping outside it or using Android Back.
+- Navigation must respect Android safe areas, touch targets, and Back behavior.
+- Motion and blur are performance-aware and support reduced-motion preferences.
+
+### Home Dashboard
+
+The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and clear by default, with user-controlled layout and visual customization.
+
+#### Content and layout
+- Modular panels arranged on a grid; widgets snap to grid positions while supporting flexible sizing.
+- Prevent panel overlap and off-screen placement; provide automatic alignment and spacing.
+- Support multiple customizable pages with horizontal swipe navigation.
+- Users can create, rename, reorder, and delete pages in Dashboard Edit Mode.
+- Each page has its own widget arrangement; users can select a default landing page.
+- Prevent deletion of the final remaining page.
+- Page indicators are customizable.
+- Page transitions are user-selectable: slide, parallax, and fade. Slide is the lightweight default.
+- Long-press an empty dashboard area to enter Edit Mode; no permanent Edit button.
+- Edit Mode supports rearranging/resizing panels, adding/removing widgets, and page management; a Done action saves changes.
+- Reset options include full-dashboard reset and selective reset of pages, widgets, or layout settings. Confirm destructive resets and preserve installed apps, app data, and global themes.
+
+#### Default content and search
+- Default dashboard widgets: **Clock**, **Date**, and **Search** only.
+- Additional widgets can be added later through Edit Mode.
+- Global Home search finds **installed mini-apps only**; it does not search files, widgets, settings, or system actions.
+- Favourite app shortcuts are a separate dashboard element.
+
+#### App shortcuts and App Library
+- Home app shortcuts support user-selectable presentation: traditional icon grid, floating glass tiles, or compact list.
+- Support customizable tile/icon sizes, spacing, and supported icon styles/packs.
+- App Library supports grid and list views, predefined categories, search, sorting, filters, and favourites.
+- Do not provide user-created App Library folders; use predefined categories only.
+- Remember the user's preferred App Library view and presentation settings.
+
+#### Widgets
+- Support both first-party built-in widgets and widgets supplied by compatible mini-apps.
+- Mini-app widgets use a restricted host Widget API, app-scoped access, and resource limits.
+- Widgets may provide quick actions and an option to open their full mini-app.
+- Widget sizing offers Small/Medium/Large presets plus custom resizing within widget-defined minimum/maximum bounds.
+- Widget refresh is adaptive to widget type, visibility/activity, battery state, and system conditions; support manual refresh.
+- Use Android-compatible scheduling; no unrestricted background execution.
+- Each widget requests only the permissions it needs; do not automatically inherit all mini-app permissions. Users can review/revoke widget permissions.
+- Removing a widget removes only its dashboard instance; it does not uninstall the mini-app.
+- Allow only one instance per widget type.
+- Isolate widget failures from the dashboard: show an error placeholder with Retry and Remove actions; collect privacy-appropriate diagnostics.
+- Local dashboard backups are required for v1; optional cloud backup may be considered later.
+- Dashboard reset supports full and selective reset.
+- Adapt widget rendering/effects to device performance; expose High Quality, Balanced, and Battery Saver modes.
+- Widget animation intensity is configurable: Off, Low, Normal, High. Respect reduced-motion and battery/performance constraints.
+
+#### Recent Apps
+- Display recent mini-apps as horizontal cards.
+- Cards may show app icon, name, and a preview when available.
+- Tap to reopen; swipe away to dismiss from the Recent Apps history; provide Clear All.
+- Restore state where possible. Recent Apps is not a promise that apps remain running in the background.
+
+#### Wallpapers and appearance
+- Support curated built-in wallpapers and personal images selected through Android's supported photo/file picker.
+- Support solid colors and gradients, plus fit/fill/crop positioning, overlays, and dimming for readability.
+- Global wallpaper applies by default; allow per-screen overrides.
+- Wallpaper configuration can be stored per theme; provide reset to the global wallpaper/default.
+- Personalization remains subject to storage permission boundaries, readability, safe areas, accessibility, and performance.
+
+### First-launch setup wizard
+
+- Mandatory on first launch, after the initial Sakura startup experience and before Home.
+- English only for v1 across the wizard, host interface, and built-in mini-apps.
+- Guided strict sequence; users cannot jump ahead, but can go Back to completed steps.
+- Planned steps: Welcome, Theme, Wallpaper, Dashboard defaults, permission explanations, Preview, Finish.
+- Theme choices: Sakura, Dark, Light, and a few additional curated presets; Sakura remains the default identity.
+- After theme selection, apply its default wallpaper automatically; allow the user to customize the wallpaper during setup.
+- Use the default dashboard layout; defer detailed dashboard customization to Home Edit Mode.
+- Explain permission purpose during setup, but request Android permissions only when the relevant feature is first used; do not request every permission up front.
+- Provide live preview while changing choices and a final full-environment preview before confirmation.
+- Persist progress and current selections locally; resume from the exact interrupted step where safely recoverable.
+- Setup preferences remain editable later in Settings.
+- On completion, save preferences, show a short **“SharpOS is ready”** completion screen, then open Home. Do not replay Sakura.
+- Handle incomplete/corrupt setup state with a recoverable path rather than silently discarding user choices.
 
 This is the approved information architecture; visual styling, exact layout, and design tokens remain subject to the design-system approval process.
 
