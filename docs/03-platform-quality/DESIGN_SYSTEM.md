@@ -163,6 +163,16 @@ Custom animations must obey the exact same startup contract as Sakura: they cann
 - Finish with a short “SharpOS is ready” screen, then open Home; do not replay Sakura.
 
 These are approved product decisions and requirements, not implemented UI. Exact visual tokens, dimensions, timing thresholds, and widget/API contracts remain to be designed and tested.
+## Settings interface
+
+Settings uses a **hybrid information architecture**:
+- A searchable, clearly grouped category list for browsing and direct navigation.
+- Visual overview cards for important settings areas and at-a-glance status.
+- Quick controls for common, low-risk adjustments.
+- Complex or high-impact controls open their full settings detail view.
+- Exact category names, overview-card contents, quick controls, and search behavior remain open for later specification.
+- Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme.
+
 ## 6. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
