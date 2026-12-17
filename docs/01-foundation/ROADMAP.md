@@ -42,9 +42,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
 - [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
 - [x] Require complete supported-property customization of Sakura, including background, foreground/tree, blossoms/petals, motion, effects, quality, presets, preview, persistence, and reset.
-- [x] Finalize Sakura Customizer as a full-screen live-preview studio with tree, blossom, petal, animation, and individual effect controls.
+- [x] Finalize Sakura Customizer as an optional full-screen live-preview studio; users may keep Sakura unchanged, personalize it, or choose another supported loading-screen experience.
 - [x] Choose editable built-in presets and multiple saved configurations with duplicate/edit/delete and version restore.
-- [x] Choose live preview with saved changes applied on next startup, automatic quality plus manual override, and selectable full/2D/static renderers.
+- [x] Choose live preview with saved changes applied on next startup, automatic quality plus manual override, and selectable loading-screen experiences; full/2D/static are Sakura rendering modes/fallbacks.
 - [x] Choose section/full reset with confirmation and previous-configuration restore; retain Sakura as default and recovery option.
 - [x] Approve Sakura as the default SharpOS visual identity: dark backgrounds, cherry-blossom pink accents, elegant lighting, and restrained effects.
 - [x] Set Android 10 as the initial compatibility target, subject to toolchain/API and device validation.
