@@ -171,6 +171,9 @@ Settings uses a **hybrid information architecture**:
 - Quick controls for common, low-risk adjustments.
 - Complex or high-impact controls open their full settings detail view.
 - Search matches setting names, descriptions, category names, and individual settings, with direct navigation to matching controls where possible.
+- Use a balanced category structure: a small set of main categories with related controls grouped into subcategories. Proposed main categories are **Appearance**, **Apps**, **Permissions**, **Storage**, **Notifications**, **Security & Privacy**, **System**, and **About**.
+- Group related settings beneath these categories rather than exposing every individual control as a top-level destination. Proposed subcategory areas include themes/wallpapers/display/Sakura; installed mini-apps and app defaults; permission review/revocation; storage usage/app data/backups; global and per-app notifications; security/trust/privacy/authentication; language/navigation/accessibility/performance/backup/reset; and version/licenses/diagnostics/support.
+- Exact subcategory inventory, overview-card contents, and quick-control list remain to be specified.
 - Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme.
 
 ## 6. Design tokens
