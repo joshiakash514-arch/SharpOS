@@ -52,7 +52,13 @@ Inter-app communication is not part of the initial API. If introduced later, it 
 
 Separate folders, IDs, and JavaScript modules do not create a hardened security sandbox. Bundled mini-apps sharing one WebView/runtime must be treated as sharing a broad execution trust boundary. Do not load untrusted remote code into that environment.
 
-## 8. App Library responsibilities
+## 8. Sakura Customizer responsibilities
+
+Sakura Customizer is a host-level full-screen studio, not a mini-app renderer or startup coordinator. It provides categorized controls and live preview for tree structure/appearance, blossom and falling-petal appearance/movement, animation timing, and supported visual effects. Users can edit built-in presets and save multiple named configurations, duplicate/edit/delete them, and restore previous versions. Preview changes are immediate, while saved changes apply on the next startup so the currently running startup experience is not interrupted.
+
+Rendering quality uses automatic device-based selection by default with manual override. Users can choose full Sakura, lightweight 2D Sakura, static Sakura, or an approved future custom animation. Reset supports individual sections or the full configuration with confirmation and an option to restore the previous configuration. Saved settings persist across launches. The startup coordinator retains control of initialization, completion, error recovery, and transition to Home; no customization may bypass that contract.
+
+## 9. App Library responsibilities
 
 The App Library is a host-level surface for discovering, organizing, launching, and managing installed mini-apps. Its requirements include:
 - Customizable grid/list view, icon/tile size, spacing, and supported visual styles; remember the user's preferred presentation.
