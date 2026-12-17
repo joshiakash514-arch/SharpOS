@@ -175,3 +175,9 @@ Each requires a separate design and security review.
 ## 11. Current implementation status
 
 Specification only. The host API context, storage service, notification service, theme service, navigation service, logger, and capability enforcement are not implemented yet.
+
+## 12. Confirmed API evolution and diagnostics requirements
+
+The Host API is a versioned contract. The host checks the mini-app's required API version and compatibility before launch. Breaking changes require a new major API version. Deprecations must be documented with a migration path and reasonable transition policy; do not silently remove a supported contract. Mini-app dependencies must be declared and versioned in metadata and checked by the host before registration/launch; the host must not perform arbitrary dependency downloads or execute remote scripts.
+
+Logging and diagnostics are app-scoped. The host may collect bounded logs and crash/error reports for troubleshooting, subject to privacy controls, retention policy, and sensitive-data filtering. Credentials, tokens, private file contents, and other sensitive payloads must not be recorded. Diagnostic access and export must follow user-facing privacy controls.
