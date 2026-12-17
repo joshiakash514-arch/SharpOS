@@ -55,6 +55,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
 - [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
+- [x] Choose hybrid Settings layout: searchable category list, visual overview cards, and quick controls.
 - [ ] Finalize Settings information architecture, category inventory, quick controls, and search behavior.
 - [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
 - [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
