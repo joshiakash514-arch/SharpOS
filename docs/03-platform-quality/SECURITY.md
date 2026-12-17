@@ -7,6 +7,12 @@
 
 Theme files imported through Theme Studio are untrusted input. Validate the file format, schema/version, supported properties, asset types, file sizes, dimensions, and resource limits before accepting them. Reject malformed, oversized, unsupported, or suspicious content. Do not execute scripts or active content from a theme, and do not allow themes to request permissions, capabilities, or access to app data. Show a preview and require explicit user confirmation before applying an imported theme. Keep import/export scoped to theme configuration and approved assets; never include credentials, tokens, biometric material, or private app data.
 
+## Sakura customization and custom startup content
+
+Sakura configuration is declarative host-owned data. Validate configuration values against supported ranges and renderer capabilities; enforce limits on particle counts, animation duration, effect intensity, memory, and processing cost. Previewing or saving a configuration must not interrupt or bypass the host-controlled startup coordinator.
+
+Any future imported custom startup animation is untrusted content. Accept only a constrained, documented declarative asset format; do not execute uploaded JavaScript, native code, plugins, or active content in the trusted WebView. Validate package structure, asset types, sizes, dimensions, animation complexity, compatibility, and resource requirements. Reject unsupported or unsafe assets, and fall back to built-in Sakura on validation or rendering failure. Custom content cannot navigate to Home, bypass initialization, or hold startup indefinitely.
+
 #### 1. Security objectives
 
 SharpOS should:
