@@ -235,6 +235,16 @@ The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and cl
 - Wallpaper configuration can be stored per theme; provide reset to the global wallpaper/default.
 - Personalization remains subject to storage permission boundaries, readability, safe areas, accessibility, and performance.
 
+### Settings information architecture
+
+- Settings uses a **hybrid layout** combining a searchable category list, visual overview cards, and quick controls.
+- The overview provides at-a-glance access to important settings and commonly used controls.
+- Users can search settings and open clearly grouped categories for detailed configuration.
+- Quick controls must expose only safe, understandable actions; complex or high-impact settings open their full detail screen.
+- The exact category inventory, card content, quick-control list, and search scope remain to be defined.
+- Settings owns platform preferences, installed-app controls, permission management, Appearance/Personalization, and other host-level configuration.
+- Keep the layout usable on narrow Android screens and ensure the category navigation remains clear when users drill into a setting.
+
 ### First-launch setup wizard
 
 - Mandatory on first launch, after the initial Sakura startup experience and before Home.
