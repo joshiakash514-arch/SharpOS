@@ -22,6 +22,14 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose hybrid foreground/background lifecycle policy.
 - [x] Choose hybrid capability and Android permission flow.
 - [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
+- [x] Choose hybrid navigation: bottom-left floating glass-pill toggle for Home/App Library/Recent Apps, auto-hide, and side drawer opened by left-edge swipe or Home menu button.
+- [x] Define modular Home Dashboard: grid-snapped flexible panels, multiple swipeable pages, Edit Mode via long-press, page management, selectable transitions, full/selective reset.
+- [x] Define dashboard widgets: built-in and compatible mini-app widgets, quick actions/open-app behavior, preset/custom sizes, smart refresh, individual permissions, one instance per type, failure isolation, local backup, adaptive performance and animation settings.
+- [x] Define default dashboard content: Clock, Date, Search; global search limited to installed mini-apps; favourites are separate.
+- [x] Define Home shortcut styles and App Library options: grid/list, predefined categories only, sorting/filtering/favourites; no user-created folders.
+- [x] Define Recent Apps horizontal cards, reopen/dismiss/Clear All behavior, and best-effort state restoration.
+- [x] Define wallpaper behavior: built-in and personal image sources, theme defaults, global wallpaper with per-screen overrides.
+- [x] Define mandatory first-launch setup: English-only, strict guided flow, theme selection, theme-default wallpaper with customization, default dashboard, just-in-time permissions, live/final previews, interruption resume, completion screen.
 - [x] Choose confirm-and-backup mini-app update behavior.
 - [x] Choose smart backup retention: latest three backups per mini-app, user-protected backups, and manual deletion.
 - [x] Choose validated hybrid data migration with developer-supplied routine, host validation, pre-migration backup, and user confirmation for destructive or potentially incompatible changes.
@@ -47,6 +55,12 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
 - [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
+- [ ] Finalize Settings information architecture, category inventory, quick controls, and search behavior.
+- [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
+- [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
+- [ ] Define navigation auto-hide timing, gesture conflict handling, drawer behavior, and accessibility details.
+- [ ] Finalize first-launch wizard copy, validation rules, interrupted-state recovery, and preview/apply semantics.
+- [ ] Validate dashboard blur, transitions, widgets, and adaptive performance on Android 10 target hardware.
 
 ## Phase 1 — Host application skeleton
 
