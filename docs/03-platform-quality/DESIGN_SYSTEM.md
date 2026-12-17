@@ -95,27 +95,74 @@ Custom animations must obey the exact same startup contract as Sakura: they cann
 
 ## 5. Host navigation and information architecture
 
-The approved v1 structure combines a dashboard landing screen with a dedicated app library.
+### Hybrid host navigation
+- A floating glass-style navigation pill is revealed by a toggle fixed at the bottom-left.
+- The toggle reveals/hides the pill; the pill auto-hides after inactivity and destination selection.
+- Primary destinations: Home, App Library, Recent Apps.
+- Settings and secondary controls live in a side drawer.
+- Open the drawer by left-edge swipe or the Home menu button; dismiss by outside tap or Android Back.
+- Respect safe areas, touch targets, Android Back behavior, reduced motion, and device performance.
 
 ### Home Dashboard
-The default destination after the Sakura loading experience completes. It should provide:
-- A clear SharpOS identity and entry point to search.
-- Recently used mini-apps.
-- Selected or favourite mini-app shortcuts.
-- A concise route to the full App Library.
-- Space for future dashboard modules only when they provide clear value.
+- Hybrid futuristic presentation with a modular, grid-aligned layout.
+- Multiple customizable pages; horizontal swipe switches pages.
+- Page management (add, rename, reorder, delete, default landing page) is inside Dashboard Edit Mode.
+- Enter Edit Mode by long-pressing an empty area; no permanent Edit button.
+- Each page has its own panels/widgets; prevent deleting the last page.
+- Grid snapping with flexible sizing, alignment, spacing, and no overlap/off-screen placement.
+- Page transitions: slide (default), parallax, fade; user-selectable and reduced-motion aware.
+- Full and selective dashboard reset; confirm destructive changes.
+
+### Default dashboard content
+- Default widgets only: Clock, Date, Search.
+- Global search finds installed mini-apps only.
+- Favourite app shortcuts are separate from widgets.
+- Home app shortcut styles are user-selectable: icon grid, floating glass tiles, compact list; support icon/tile size, spacing, and supported icon styles.
+
+### Widgets
+- Support built-in widgets and widgets from compatible mini-apps.
+- Mini-app widgets use a restricted Widget API, app-scoped access, and resource limits.
+- Widget interactions support quick actions and opening the full mini-app.
+- Sizes: Small/Medium/Large presets plus custom dimensions within widget-defined bounds.
+- Smart refresh adapts to widget type, visibility/activity, battery, and system conditions; manual refresh is available.
+- Each widget requests only its own required permissions; no automatic inheritance of all mini-app permissions.
+- Removing a widget removes only its dashboard instance, not its mini-app.
+- One instance per widget type.
+- Failure isolation: error placeholder with Retry/Remove; privacy-appropriate diagnostics.
+- Local dashboard backup in v1; optional cloud backup is future scope.
+- Adaptive rendering modes: High Quality, Balanced, Battery Saver.
+- Animation intensity: Off, Low, Normal, High; respect reduced motion and battery constraints.
 
 ### App Library
-A dedicated view of all installed mini-apps. In v1, these are built-in apps only. A future SharpOS Marketplace may provide discovery and installation of approved third-party `.sapp` mini-apps. The App Library should support browsing and search; categories and filters may be added where they improve discovery.
+- Grid and list views, predefined categories, search, sorting, filters, and favourites.
+- No user-created folders.
+- Remember the preferred view and presentation settings.
 
 ### Recent Apps
-A view or section for recently opened mini-apps. Reopening an app should restore its state when possible, subject to the lifecycle and Android resource constraints.
+- Horizontal cards with app icon, name, and preview when available.
+- Tap to reopen; swipe away to dismiss from history; Clear All action.
+- Restore state when possible; do not imply apps remain resident in memory.
 
-### Settings
-A host-level area for platform preferences, installed-app management, Marketplace access when available, permissions, and other SharpOS controls. Sakura appearance and performance customization belongs here.
+### Wallpapers
+- Curated built-in wallpapers and personal images selected through Android's supported picker.
+- Support solid colors, gradients, fit/fill/crop, overlays, and readability dimming.
+- Global wallpaper by default, with per-screen overrides.
+- Wallpaper preferences may be saved per theme; provide reset to global/default.
 
-These are navigation destinations and product responsibilities, not a commitment to a particular bottom bar, drawer, or visual layout. Exact navigation controls will be selected during prototyping and tested on Android.
+### First-launch setup
+- Mandatory first-launch wizard after Sakura startup and before Home.
+- English only for v1.
+- Strict guided sequence with Back navigation; no skipping ahead.
+- Theme options: Sakura, Dark, Light, and additional curated presets.
+- Theme selection applies its default wallpaper; user may customize wallpaper during setup.
+- Use default dashboard layout; detailed customization happens later in Edit Mode.
+- Explain permissions in setup; request each Android permission only when the related feature is first used.
+- Live preview during selection and final full-environment preview before confirmation.
+- Persist progress and current selections; resume from exact interrupted step where recoverable.
+- Setup preferences remain editable in Settings.
+- Finish with a short “SharpOS is ready” screen, then open Home; do not replay Sakura.
 
+These are approved product decisions and requirements, not implemented UI. Exact visual tokens, dimensions, timing thresholds, and widget/API contracts remain to be designed and tested.
 ## 6. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
