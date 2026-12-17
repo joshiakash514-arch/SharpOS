@@ -59,6 +59,13 @@ Rules:
 - Keep native secrets and privileged credentials out of the JavaScript bundle.
 - Review plugin maintenance, permissions, dependencies, and data handling before adoption.
 
+## 6. File and document access
+
+The File Manager must use Android's system document/folder picker and scoped URI permissions through a reviewed host adapter. Do not request broad storage access by default or expose unrestricted filesystem paths to mini-app code. Persist only grants Android allows and handle revocation/provider limitations.
+
+Sharing should use Android-supported sharing mechanisms. Nearby and local-network transfers require explicit user initiation, clear peer/destination confirmation, and reviewed network behavior. Any local-network listener must be opt-in, bounded, and stopped when no longer needed. Device, Android-version, and document-provider differences must be tested.
+
+
 ## 6. Application lifecycle
 
 Android may pause, recreate, or terminate the host process. SharpOS must not assume that a mini-app receives every lifecycle callback or that in-memory state survives process death.
