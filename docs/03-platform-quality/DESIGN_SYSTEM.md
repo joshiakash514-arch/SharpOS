@@ -190,6 +190,15 @@ Quick Controls use a predefined available-control list. Users can add, reorder a
 - **Navigation:** Android Back support, clear return path, touch-friendly layouts, and graceful handling of unavailable device/platform capabilities.
 
 
+## File Manager interface
+
+The File Manager uses a customizable grid/list presentation with user-selectable folder, favourites, and tag organization. It supports filename search with file-type/date filters and content search only for supported formats. File details should present name, size, type, dates, location, hashes, and available metadata in a readable hierarchy.
+
+Provide clear selection states for batch operations, destination confirmation for move/copy, overwrite confirmation, and visible progress/cancel/error states for long-running work. The Recycle Bin exposes retention and permanent-delete controls; duplicate detection presents reviewable suggestions rather than automatic cleanup. Operation history offers undo only for actions that are genuinely reversible.
+
+The default interface remains approachable. Advanced Mode is optional. Hidden files require an explicit visibility setting. Previews must clearly distinguish supported content from unsupported formats and must not execute active file content. Respect Android back behavior, safe areas, touch targets, accessibility, and performance limits.
+
+
 ## 6. Design tokens
 
 All shared visual values should be defined as centralized tokens rather than repeated one-off values.
