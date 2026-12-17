@@ -279,6 +279,20 @@ Settings always follows the active global SharpOS theme; it does not have an ind
 
 Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme. Android-version and device capability differences must be communicated clearly; unavailable features should degrade gracefully rather than appear functional when they are not.
 
+### File Manager
+
+The v1 File Manager provides a customizable **grid/list interface** and works only with files SharpOS can access under Android's storage model. Users can choose folder browsing, favourites, and tags to organize content. The UI should support filename search, file-type/date filters, and content search only for supported formats where indexing and extraction are safe and practical.
+
+Supported operations include browsing, copy, move, rename, delete, batch operations, and archive handling. Archive support is planned for ZIP, TAR, GZIP, and 7z, subject to vetted compatible libraries and resource limits. File details include name, size, type, dates, location, hashes, and supported metadata.
+
+The File Manager provides previews for images, text, common documents, audio, and video where safe codecs/renderers are available. Unsupported or risky formats should be handed off through Android-supported mechanisms or shown as unsupported; previewing must not execute file contents.
+
+Deletion uses a Recycle Bin with configurable retention and explicit permanent-delete controls. Duplicate detection offers safe cleanup suggestions but never deletes files automatically. File-operation history records supported actions and offers undo only where an operation is reliably reversible.
+
+Storage access uses Android's system-supported document/folder picker and scoped access. Do not request broad storage access by default. Cloud storage is future scope, not v1. Transfers include Android sharing, nearby transfer, and local-network transfer, with explicit user initiation, clear destination confirmation, and appropriate network/security controls.
+
+An optional Advanced Mode exposes additional file tools while keeping the default experience approachable. Hidden files can be shown through an explicit setting. A protected folder may support optional biometric unlock where Android and the device support it; protection must use a reviewed secure storage/encryption design, not merely hide files from the UI. File operations, archive extraction, imports, and local-network transfers must validate paths and inputs, defend against path traversal and decompression/resource exhaustion, and never silently overwrite or delete user data.
+
 ### First-launch setup wizard
 
 - Mandatory on first launch, after the initial Sakura startup experience and before Home.
