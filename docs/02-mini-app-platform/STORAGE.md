@@ -205,3 +205,7 @@ Before storage is considered implemented, verify that:
 ---
 
 **Specification note:** This document describes the intended storage contract. It does not mean persistent storage, encryption, backup, synchronization, quotas, or app-data management have already been implemented.
+
+## 13. Confirmed app-scoped quota policy
+
+All persistent mini-app data is managed through host-controlled, app-scoped storage APIs. Each mini-app has a separate namespace and a host-enforced quota. Quotas and resource budgets may vary by app type and device capability; exact numeric limits require measurement and later approval. The host validates every operation against the calling app identity and active runtime context. No mini-app can select another app's namespace or directly access platform-private data.
