@@ -367,3 +367,19 @@ This is a proposed logical structure; exact files will be chosen when implementa
 ## 11. Current status
 
 Documentation and directory planning only. The runtime, manager, registry, future Marketplace package installer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
+
+## 12. Confirmed mini-app architecture decisions
+
+Mini-apps use a modular structure with multiple JavaScript modules, components, services, styles, and assets. Each has a unique ID, display name, app version, and developer/publisher metadata. The host launches each mini-app in a dedicated screen and controls navigation and lifecycle; mini-apps do not own the host shell.
+
+The host provides a permission-controlled Host API. Every request is validated and routed through scoped host services; native device access is never exposed directly to mini-app code. Mini-apps may retain their own visual identity while following platform usability, accessibility, and host-integration requirements.
+
+The intended execution model gives each mini-app a separate execution context with shared host services and controlled communication. This separation is not a claim of a hardened security sandbox; the actual WebView/process boundary and its limitations must be documented and tested. Mini-apps cannot directly access another mini-app's private implementation or data. Any future inter-app data exchange must be explicit, host-mediated, and appropriately user-authorized.
+
+The host validates a complete manifest before registration, including metadata, entry points, requested permissions/capabilities, declared versioned dependencies, compatibility, assets, and resource requirements. v1 registration is for bundled built-in apps; the same validated registration pipeline should support future official Marketplace packages. No arbitrary local package sideloading is introduced in v1.
+
+Permissions are requested when a feature first needs them, then can be reviewed or revoked in Settings. Persistent data is host-managed and app-scoped, with controlled APIs and quotas. Host-enforced resource budgets and lifecycle policies vary by app type and device capability. A mini-app failure is isolated where possible, with recovery options, while the host and other apps continue running.
+
+The lifecycle contract covers initialize, launch, foreground, background, pause, resume, stop, destroy, and recovery. Saved state is restored on a best-effort basis; if restoration fails, the host uses a safe fallback. Android may terminate processes, so no guarantee of continuous runtime residency is made.
+
+Updates require validation, a version-change summary, user confirmation, and a pre-update app-data backup before safe application. Host APIs are versioned and checked for compatibility, with documented deprecation and migration guidance. App-scoped diagnostics may include logs and crash reports, with privacy controls and sensitive-data filtering.
