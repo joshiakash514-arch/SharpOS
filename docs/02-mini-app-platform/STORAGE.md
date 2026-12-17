@@ -31,6 +31,21 @@ Conceptually, data is divided into these areas:
 
 Mini-apps must not receive direct access to the host's internal storage directory or another app's storage namespace.
 
+## 3. User-selected file access (File Manager)
+
+The File Manager is distinct from mini-app private storage. It may manage files only when the user selects them or when Android grants an appropriate scoped capability.
+
+- Use Android's system document and folder picker through a reviewed Capacitor/native adapter.
+- Persist only the URI grants and access metadata Android permits; handle revoked, moved, or unavailable documents gracefully.
+- Do not expose unrestricted filesystem paths, raw storage roots, or broad storage access to mini-app JavaScript.
+- The host validates the active File Manager context and any required capability before using a granted URI.
+- Request access contextually when the user selects a file/folder; do not prompt for broad access at first launch.
+- File Manager actions must respect provider limitations: not every document provider supports rename, move, delete, metadata, seeking, or persistent grants.
+- Cloud providers are not part of v1 and may be added later through explicit integrations.
+
+The File Manager's Recycle Bin and protected folder require separate data-lifecycle and security designs. Never claim deleted external files can always be restored: restoration depends on whether the file was moved into SharpOS-managed trash or the external provider supports the operation.
+
+
 ## 3. App-scoped storage
 
 Every storage request is associated with the authenticated runtime context created by the Mini-App Manager.
