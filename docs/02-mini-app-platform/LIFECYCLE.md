@@ -176,3 +176,9 @@ Before lifecycle management is considered implemented, verify that:
 ---
 
 **Specification note:** This is an architectural contract for future implementation. It does not mean lifecycle management, multitasking, process isolation, or automatic state restoration already exists in SharpOS.
+
+## 13. Confirmed full lifecycle and recovery requirements
+
+The lifecycle model must represent initialization, launch, foreground, background, pause, resume, stop, destroy, and recovery as host-managed states/transitions. The host owns transition validation and resource cleanup; a mini-app cannot set its own manager-owned lifecycle state. Dedicated mini-app screens remain under host navigation control.
+
+When Android terminates the host process or a runtime is lost, the host may restore previously saved app state on a best-effort basis. Restoration must be validated; if state is missing, corrupt, incompatible, or cannot be restored safely, launch through a safe fallback rather than repeatedly failing. Do not promise process residency or perfect restoration. Resource budgets and scheduling policies are host-enforced and may vary by app type and device capability. A mini-app failure should be contained where possible so the host and other mini-apps remain usable.
