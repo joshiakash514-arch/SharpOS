@@ -26,6 +26,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define modular Home Dashboard: grid-snapped flexible panels, multiple swipeable pages, Edit Mode via long-press, page management, selectable transitions, full/selective reset.
 - [x] Define dashboard widgets: built-in and compatible mini-app widgets, quick actions/open-app behavior, preset/custom sizes, smart refresh, individual permissions, one instance per type, failure isolation, local backup, adaptive performance and animation settings.
 - [x] Define default dashboard content: Clock, Date, Search; global search limited to installed mini-apps; favourites are separate.
+- [x] Finalize App Library grid/list presentation, size/spacing/style customization, predefined categories with automatic categorization, favourites/pinned favourites, Recently Used, sorting and search.
+- [x] Define App Library long-press management menu, app information access, enable/disable, removal where supported, data clearing, and permission shortcuts with destructive-action confirmation.
 - [x] Define Home shortcut styles and App Library options: grid/list, predefined categories only, sorting/filtering/favourites; no user-created folders.
 - [x] Define Recent Apps horizontal cards, reopen/dismiss/Clear All behavior, and best-effort state restoration.
 - [x] Define wallpaper behavior: built-in and personal image sources, theme defaults, global wallpaper with per-screen overrides.
