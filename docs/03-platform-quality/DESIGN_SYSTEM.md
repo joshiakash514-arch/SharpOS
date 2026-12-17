@@ -170,7 +170,7 @@ Settings uses a **hybrid information architecture**:
 - Visual overview cards for important settings areas and at-a-glance status.
 - Quick controls for common, low-risk adjustments.
 - Complex or high-impact controls open their full settings detail view.
-- Exact category names, overview-card contents, quick controls, and search behavior remain open for later specification.
+- Search matches setting names, descriptions, category names, and individual settings, with direct navigation to matching controls where possible.
 - Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme.
 
 ## 6. Design tokens
