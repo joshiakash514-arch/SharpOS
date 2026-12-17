@@ -61,6 +61,20 @@ Local app-scoped storage is not automatically encrypted secret storage. Do not p
 
 SharpOS can protect data and settings managed by its own host services. It cannot claim to secure the entire Android device, protect a compromised OS, or defeat a user/device with equivalent privileged access.
 
+## 7. File Manager security requirements
+
+Treat files, archives, metadata, document-provider responses, and transfer payloads as untrusted input.
+
+- Validate archive paths after normalization; reject absolute paths, traversal sequences, unsafe links, and entries that escape the selected destination.
+- Enforce limits for archive entry count, expanded size, nesting, compression ratio, processing time, and memory.
+- Preview files as data; never execute scripts, macros, or embedded active content in the trusted host WebView.
+- Validate destination names and ask before overwriting. Batch operations must show scope and report partial failures.
+- Duplicate cleanup must be suggestion-only; no automatic deletion.
+- Recycle Bin restoration guarantees depend on whether content is stored in SharpOS-managed trash or supported by the external document provider.
+- Protected-folder claims require reviewed encryption, key management, and recovery behavior. Biometric prompts should use Android-supported authentication APIs and must not treat biometrics alone as an encryption key.
+- Local-network transfer must be opt-in, authenticated or paired, encrypted in transit, limited to the selected transfer session, and shut down after completion/timeout. Do not expose a permanent unauthenticated file server.
+
+
 ## 7. Security response
 
 Before release, define a process to:
