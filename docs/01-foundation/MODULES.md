@@ -52,6 +52,21 @@ Inter-app communication is not part of the initial API. If introduced later, it 
 
 Separate folders, IDs, and JavaScript modules do not create a hardened security sandbox. Bundled mini-apps sharing one WebView/runtime must be treated as sharing a broad execution trust boundary. Do not load untrusted remote code into that environment.
 
+## 7. File Manager responsibilities
+
+The File Manager is a first-party mini-app for managing user-selected and otherwise authorized files through host-mediated Android storage access. Its planned v1 capabilities include:
+- Customizable grid/list browsing, folders, favourites, and tags.
+- Filename search, type/date filters, and safe content search for supported formats.
+- Copy, move, rename, delete, batch operations, and supported archive operations (ZIP, TAR, GZIP, 7z).
+- File details including hashes and supported metadata.
+- Safe previews for images, text, common documents, audio, and video.
+- Recycle Bin with configurable retention, duplicate detection with suggestions, and operation history with undo only for reversible actions.
+- Android sharing, nearby transfer, and user-initiated local-network transfer.
+- Optional Advanced Mode, hidden-file visibility, and a protected folder with optional device-supported biometric unlock.
+
+The mini-app must use a host-provided storage-access service backed by Android's system document/folder picker and scoped URI grants. It must not receive unrestricted filesystem paths or direct native bridge access. Cloud storage is future scope. Archive extraction and file imports must defend against path traversal, malicious names, oversized entries, decompression bombs, and resource exhaustion. Previewers must treat file contents as untrusted data and never execute them. Protected-folder security requires a separately reviewed encryption/key-management design; hiding a folder in the UI is not protection.
+
+
 ## 7. Current status
 
 No mini-app loader, module registry, or first-party mini-app has been implemented. The current repository establishes documentation and placeholder directories only.
