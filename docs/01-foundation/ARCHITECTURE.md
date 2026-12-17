@@ -242,6 +242,7 @@ The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and cl
 - Users can search settings and open clearly grouped categories for detailed configuration.
 - Quick controls must expose only safe, understandable actions; complex or high-impact settings open their full detail screen.
 - The exact category inventory, card content, quick-control list, and search scope remain to be defined.
+- Settings search covers setting names, descriptions, category names, and individual settings; results should deep-link to the relevant setting where possible.
 - Settings owns platform preferences, installed-app controls, permission management, Appearance/Personalization, and other host-level configuration.
 - Keep the layout usable on narrow Android screens and ensure the category navigation remains clear when users drill into a setting.
 
