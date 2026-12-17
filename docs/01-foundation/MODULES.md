@@ -89,3 +89,18 @@ The mini-app must use a host-provided storage-access service backed by Android's
 ## 7. Current status
 
 No mini-app loader, module registry, or first-party mini-app has been implemented. The current repository establishes documentation and placeholder directories only.
+
+## 10. Confirmed mini-app architecture requirements
+
+- Modular app structure: multiple JavaScript modules, components, services, styles, and assets.
+- Unique app ID, name, version, and developer/publisher metadata.
+- Dedicated host-controlled app screen, navigation, and lifecycle.
+- Separate execution context per mini-app, shared host services, and controlled communication; do not describe this alone as a hardened sandbox.
+- Permission-controlled, validated Host API with scoped services; no direct native bridge access.
+- Independent app visual identity within core usability, accessibility, and host-integration requirements.
+- Complete validated manifest with entry points, permissions/capabilities, declared versioned dependencies, compatibility, assets, and resource requirements.
+- v1 registration for bundled built-in apps; design the validated registration pipeline to support future Marketplace packages.
+- First-use permission requests, review/revocation in Settings, host-managed app-scoped storage and quotas.
+- Host-enforced resource budgets and lifecycle policies; isolate app failures and offer recovery where possible.
+- Best-effort saved-state restoration with safe fallback; versioned Host API and app-scoped privacy-filtered diagnostics.
+- Safe updates require validation, version summary, user confirmation, and backup before replacement.
