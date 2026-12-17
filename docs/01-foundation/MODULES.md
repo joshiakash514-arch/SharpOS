@@ -52,6 +52,19 @@ Inter-app communication is not part of the initial API. If introduced later, it 
 
 Separate folders, IDs, and JavaScript modules do not create a hardened security sandbox. Bundled mini-apps sharing one WebView/runtime must be treated as sharing a broad execution trust boundary. Do not load untrusted remote code into that environment.
 
+## 8. App Library responsibilities
+
+The App Library is a host-level surface for discovering, organizing, launching, and managing installed mini-apps. Its requirements include:
+- Customizable grid/list view, icon/tile size, spacing, and supported visual styles; remember the user's preferred presentation.
+- Predefined categories with automatic categorization, favourites, pinned favourites, and a separate Recently Used section.
+- Sorting by name, recent use, installation date, or custom order.
+- Search by app name, description, category, and available tags.
+- Minimal main listing showing app icon and name; detailed app information is accessed through the context menu.
+- Tap to launch; long-press context menu for launch, favourite/pin, app information/settings, enable/disable, uninstall/remove where supported, clear app data, and permission management.
+
+The initial scope excludes user-created folders/categories. Management actions must respect app criticality and host policy. Confirm destructive actions and explain data-loss consequences before clearing data or removing an app. Core platform apps may be non-removable; show unavailable actions clearly. App Library is a discovery/management interface, not an installer for arbitrary local packages; v1 contains bundled built-in mini-apps only.
+
+
 ## 7. File Manager responsibilities
 
 The File Manager is a first-party mini-app for managing user-selected and otherwise authorized files through host-mediated Android storage access. Its planned v1 capabilities include:
