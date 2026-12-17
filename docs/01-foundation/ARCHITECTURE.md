@@ -135,17 +135,11 @@ The default SharpOS visual identity is **Sakura**: dark backgrounds, cherry-blos
 
 The Sakura loading experience must be **fully customizable by the user**, not a fixed hard-coded animation. Its renderer and visual configuration must be separate so appearance can be changed without rewriting the startup coordinator.
 
-The future customization controls should include, at minimum:
+Sakura Customizer is a full-screen studio with categorized controls and live preview. Users can edit the tree's trunk, branches, structure, colors, size, and visual style; configure blossom and falling-petal colors, density, size, movement, direction, and intensity; and control animation speed, duration, petal movement, bloom timing, and supported effects.
 
-- Background color or background style.
-- Foreground/tree/trunk/branch colors.
-- Blossom and falling-petal colors.
-- Particle/petal density and movement speed.
-- Animation intensity, glow/bloom, and other visual effects where supported.
-- Rendering quality or performance mode, including automatic fallback behavior.
-- Reset-to-default and preview controls.
+The studio provides individual controls for glow, bloom, lighting, and particles, with intensity sliders and presets. Users can edit built-in presets and save multiple named custom configurations, duplicate, edit, delete, and restore previous versions. Changes are previewed live but saved changes take effect on the next startup; the currently running startup animation is not interrupted.
 
-The customization scope is complete within the visual properties and effects supported by SharpOS renderers: backgrounds and styles; tree, trunk, branch, blossom and petal appearance; petal density and movement; animation speed and intensity; glow/bloom and supported effects; quality/performance settings; presets/palettes; preview; persistent preferences; and reset-to-default. Exact controls and safe ranges will be finalized during UI design. Settings must persist across launches. A chosen appearance should be applied consistently to the full Three.js animation and its 2D/static fallbacks as far as each renderer supports. Unsupported effects should degrade gracefully rather than silently changing unrelated settings.
+Rendering quality defaults to automatic device-based selection, with manual override. Users can select full Sakura, lightweight 2D Sakura, static Sakura, or an approved future custom animation. The same configuration is mapped across renderers where supported; unavailable controls are identified rather than silently changing saved preferences. Users can reset individual sections or the entire configuration after confirmation, with an option to restore the previous configuration. Sakura remains the default and safe fallback. The studio and its configuration are host-owned, persistent, and separate from the startup coordinator and renderer.
 
 ### Future user-selectable loading animations
 
