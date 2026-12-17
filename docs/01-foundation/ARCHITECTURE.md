@@ -237,23 +237,47 @@ The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and cl
 
 ### Settings information architecture
 
-- Settings uses a **hybrid layout** combining a searchable category list, visual overview cards, and quick controls.
-- The overview provides at-a-glance access to important settings and commonly used controls.
-- Users can search settings and open clearly grouped categories for detailed configuration.
-- Quick controls must expose only safe, understandable actions; complex or high-impact settings open their full detail screen.
-- Use a balanced category structure: a manageable set of main categories with related controls grouped into subcategories. The initial proposed groups are:
-  - **Appearance:** Themes; Wallpapers; Display, typography and motion; Sakura startup appearance.
-  - **Apps:** Installed mini-apps; App Library preferences; app-specific settings and defaults.
-  - **Permissions:** Permission overview; per-mini-app access; review and revocation.
-  - **Storage:** Storage usage; mini-app data and backups; cleanup and space management.
-  - **Notifications:** Global notification preferences; per-mini-app notification controls.
-  - **Security & Privacy:** App security and trust information; privacy controls; authentication/lock options where supported.
-  - **System:** Language and regional preferences; navigation; accessibility; performance and battery preferences; backup and reset.
-  - **About:** SharpOS version and build information; licenses/credits; diagnostics and support information.
-- This is the agreed balanced organizational direction; exact subcategory contents and availability remain subject to capability and Android-platform validation. Search spans setting names, descriptions, category names, and individual settings, with direct navigation to matching controls where possible.
-- Settings search covers setting names, descriptions, category names, and individual settings; results should deep-link to the relevant setting where possible.
-- Settings owns platform preferences, installed-app controls, permission management, Appearance/Personalization, and other host-level configuration.
-- Keep the layout usable on narrow Android screens and ensure the category navigation remains clear when users drill into a setting.
+Settings uses a **hybrid layout** with a searchable category list, a customizable visual overview, and configurable quick controls. Main categories open dedicated full-screen pages; complex or high-impact settings open focused detail screens. Simple, low-risk controls can be changed directly from the overview. Back navigation must behave consistently with Android Back.
+
+#### Categories and organization
+
+Use a balanced category structure with related controls grouped into subcategories:
+- **Appearance:** Themes, wallpapers, display and typography, motion, Sakura startup appearance.
+- **Apps:** Installed mini-apps, App Library preferences, app-specific settings and defaults.
+- **Permissions:** Permission overview, per-mini-app access, review and revocation, and permission-use history where Android and SharpOS can reliably observe it.
+- **Storage:** Storage usage, mini-app data, update backups, cleanup and space management.
+- **Notifications:** Global notification preferences, per-mini-app controls, notification categories and history.
+- **Security & Privacy:** App lock, biometric unlock where supported, privacy dashboard, app trust information and security events SharpOS can actually observe.
+- **System:** Language and regional preferences, navigation, accessibility, performance and battery preferences, backup and reset.
+- **About:** SharpOS version/build information, licenses and credits, diagnostics and support.
+
+Users can reorder the main categories. Settings search matches setting names, descriptions, category names and individual settings, and should deep-link to the matching control where possible. The default overview uses a **comfortable** density rather than compact or oversized spacing.
+
+#### Overview cards and quick controls
+
+The Settings landing page initially shows five cards: **Appearance, Apps, Permissions, Storage, and Security & Privacy**. Users can drag to reorder cards, hide them, restore hidden cards, and reset the overview to its default arrangement. Notifications, System and About remain available through category browsing and search.
+
+Quick Controls are configurable from a predefined set: users can add, reorder and remove controls, and restore defaults. The initial defaults are:
+- Light/Dark theme control (always follows the global SharpOS theme system).
+- Reduce Motion.
+- Notifications.
+- Battery Saver preference.
+- Haptic Feedback.
+
+Settings always follows the active global SharpOS theme; it does not have an independent theme override.
+
+#### Settings capabilities and behavior
+
+- **Permissions:** Users can review and revoke supported permissions, inspect available permission-use history, and receive alerts for unusual permission requests where SharpOS can observe the event. Do not imply visibility into Android or other apps' private activity.
+- **Storage:** Show usage, provide manual cleanup and contextual cleanup suggestions, and manage mini-app data and backups. Never silently delete user data or protected backups.
+- **Security & Privacy:** Provide app lock, biometric support where the device/API allows it, and a privacy dashboard. Security alerts and activity history must be grounded in events SharpOS can actually observe; do not claim system-wide threat detection.
+- **Notifications:** Provide global and per-mini-app controls, notification categories/channels where supported, and notification history subject to Android platform behavior and user settings.
+- **Reset and recovery:** Support selective reset and full reset with clear scope, explicit confirmation, and backup/restore and recovery tools. Preserve installed mini-apps and their data when a reset's scope does not explicitly include them; explain destructive consequences before confirmation.
+- **Recently changed settings:** Provide a history with timestamps and an undo action only for changes that can be safely and reliably reversed. Do not promise undo for irreversible actions or changes controlled externally by Android.
+- **Settings configuration export/import:** Allow users to export and import supported Settings preferences. Exports must exclude credentials, secrets, biometric material, and other sensitive data. Validate imported configuration, preview its impact, and obtain confirmation before applying it.
+- **Help and tutorials:** Include interactive tutorials, searchable help, and troubleshooting guidance.
+
+Keep the interface responsive, touch-friendly, readable, and consistent with the active SharpOS theme. Android-version and device capability differences must be communicated clearly; unavailable features should degrade gracefully rather than appear functional when they are not.
 
 ### First-launch setup wizard
 
