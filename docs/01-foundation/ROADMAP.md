@@ -47,6 +47,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Validate Android 10 against the selected Capacitor version, plugins, SDK/toolchain, and test devices.
 - [ ] Approve concrete design tokens, typography, and final Sakura palette values.
+- [x] Finalize File Manager v1 scope: customizable grid/list, folders/favourites/tags, search and filters, batch operations, archive support, file metadata/hashes, safe previews, Recycle Bin, duplicate suggestions, reversible-operation history, and Advanced Mode.
+- [x] Choose Android system document/folder picker with scoped access; defer cloud storage beyond v1.
+- [x] Define File Manager security requirements for archives, previews, protected folder, external storage providers, and user-initiated transfers.
 - [ ] Finalize File Manager storage-access scope and permission UX.
 - [ ] Define backup behavior under low-storage conditions and retention limits for protected backups.
 - [ ] Define migration metadata, execution constraints, verification, and recovery contract.
