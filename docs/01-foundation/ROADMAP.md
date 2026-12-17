@@ -52,6 +52,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Require multiple named, user-created themes with save, edit, duplicate, switch, delete, persistence, and preview behavior.
 - [x] Define Theme Studio full visual editor, starter-preset editing and scratch creation, multi-screen live preview, version history/restore, and theme file import/export.
 - [x] Defer a curated official theme gallery to a future version; require strict validation and safe handling of imported declarative theme files.
+- [x] Finalize Mini-app Architecture: modular structure, identity/metadata, host-controlled screens and lifecycle, validated permission-controlled Host API, and separate execution contexts.
+- [x] Define complete manifest requirements, declared versioned dependencies, future Marketplace registration pipeline, first-use permissions, app-scoped storage/quotas, resource budgets, failure isolation, and recovery.
+- [x] Define safe update confirmation/backup, versioned Host API compatibility/deprecation, and privacy-filtered app-scoped diagnostics.
 - [ ] Review documentation for consistency and approve remaining open decisions.
 - [ ] Validate Android 10 against the selected Capacitor version, plugins, SDK/toolchain, and test devices.
 - [ ] Approve concrete design tokens, typography, and final Sakura palette values.
