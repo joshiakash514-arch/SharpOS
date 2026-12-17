@@ -113,9 +113,9 @@ Validation does not by itself create a strong security sandbox. The runtime and 
 
 ## 8. Deliberately deferred fields
 
-The first manifest version will not include remote download URLs, arbitrary script URLs, native permission declarations, dependency installation, background execution settings, or inter-mini-app communication declarations.
+The manifest must support declared, versioned dependency metadata, compatibility requirements, resource requirements, and developer/publisher identity. The host validates declarations; it does not download arbitrary dependencies or execute remote scripts.
 
-These require separate security and lifecycle decisions and must not be added casually to the manifest.
+Remote download URLs, arbitrary script URLs, native permission declarations, background execution settings, and inter-mini-app communication declarations remain excluded from the initial manifest. Dependencies are declarations to validate, not permission to perform arbitrary installation or network access.
 
 ## 9. Compatibility and evolution
 
@@ -127,3 +127,7 @@ These require separate security and lifecycle decisions and must not be added ca
 ## 10. Current implementation status
 
 Specification only. No manifest parser, archive inspector, validator, registry, capability broker, importer, or mini-app runtime has been implemented yet.
+
+## 11. Confirmed manifest completeness requirements
+
+The manifest contract must cover unique app identity, display name, app version, developer/publisher metadata, manifest version, entry points, requested permissions/capabilities, declared versioned dependencies, host/API compatibility, assets, and resource requirements. Exact field names, types, bounds, and required/optional status must be specified in the schema before implementation. The host validates the complete manifest and referenced local assets before registration. v1 registers bundled built-in apps; future Marketplace packages use the same validation pipeline. Manifest declarations do not grant capabilities and do not create a hardened runtime sandbox.
