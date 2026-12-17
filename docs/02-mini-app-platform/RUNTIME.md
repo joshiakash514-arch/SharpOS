@@ -81,3 +81,9 @@ A stronger isolation model would require a separately designed and tested execut
 ---
 
 **Runtime note:** This is a contract for future implementation, not evidence that a runtime or sandbox currently exists.
+
+## 11. Confirmed execution-context and resource policy
+
+Each mini-app receives its own execution context and dedicated host-controlled screen. Shared host services are accessed only through the validated, permission-controlled Host API. Context separation is an architectural boundary, not automatically a hardened sandbox; document the actual WebView/process model and do not load untrusted remote JavaScript into the trusted runtime.
+
+The host enforces resource budgets and lifecycle policies based on app type and device capability. Resource limits must cover relevant memory, CPU/time, storage, concurrent work, and background activity where measurable. A resource violation should be handled as an app-scoped failure where possible, with diagnostics and recovery options rather than taking down the host. Android lifecycle and process termination rules take priority over mini-app requests.
