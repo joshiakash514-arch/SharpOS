@@ -3,7 +3,11 @@
 **Status:** Initial security model  
 **Implementation status:** Planning only; a full threat model and implementation review are still required.
 
-## 1. Security objectives
+## Imported theme files
+
+Theme files imported through Theme Studio are untrusted input. Validate the file format, schema/version, supported properties, asset types, file sizes, dimensions, and resource limits before accepting them. Reject malformed, oversized, unsupported, or suspicious content. Do not execute scripts or active content from a theme, and do not allow themes to request permissions, capabilities, or access to app data. Show a preview and require explicit user confirmation before applying an imported theme. Keep import/export scoped to theme configuration and approved assets; never include credentials, tokens, biometric material, or private app data.
+
+#### 1. Security objectives
 
 SharpOS should:
 - Protect platform-managed settings and records from accidental mini-app access.
