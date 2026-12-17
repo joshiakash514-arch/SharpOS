@@ -42,6 +42,10 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose synchronized Sakura animation and platform initialization, transitioning only after both complete.
 - [x] Choose automatic support for both lightweight 2D and static Sakura rendering fallbacks.
 - [x] Require complete supported-property customization of Sakura, including background, foreground/tree, blossoms/petals, motion, effects, quality, presets, preview, persistence, and reset.
+- [x] Finalize Sakura Customizer as a full-screen live-preview studio with tree, blossom, petal, animation, and individual effect controls.
+- [x] Choose editable built-in presets and multiple saved configurations with duplicate/edit/delete and version restore.
+- [x] Choose live preview with saved changes applied on next startup, automatic quality plus manual override, and selectable full/2D/static renderers.
+- [x] Choose section/full reset with confirmation and previous-configuration restore; retain Sakura as default and recovery option.
 - [x] Approve Sakura as the default SharpOS visual identity: dark backgrounds, cherry-blossom pink accents, elegant lighting, and restrained effects.
 - [x] Set Android 10 as the initial compatibility target, subject to toolchain/API and device validation.
 - [x] Require platform-wide appearance customization through centralized themes, colors, backgrounds, typography, component styling, layout options, and motion preferences.
@@ -61,7 +65,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Approve brand identity and concrete design tokens.
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
 - [ ] Review Sakura animation performance and fallback requirements on target Android hardware.
-- [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
+- [x] Finalize Sakura Customizer controls, configuration management, preview/apply timing, rendering-quality selection, animation choices, and reset/recovery behavior.
+- [ ] Validate Sakura control ranges, renderer mappings, and resource limits on target Android hardware.
 - [x] Choose hybrid Settings layout: searchable category list, visual overview cards, and quick controls.
 - [x] Choose comprehensive Settings search across names, descriptions, categories, and individual settings.
 - [x] Choose a balanced Settings information architecture: main categories with grouped subcategories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About).
