@@ -111,3 +111,9 @@ A public security contact and disclosure policy have not yet been selected.
 ---
 
 **Security note:** These are design requirements, not a claim that SharpOS is currently secure, audited, encrypted, or sandboxed.
+
+## Mini-app execution, diagnostics, and update safeguards
+
+Separate mini-app execution contexts and app-scoped storage reduce accidental cross-app access but do not automatically create a hardened sandbox. The actual WebView/process boundary must be threat-modeled and tested. Host API calls must be permission-checked and validated at the service boundary, and stopped/revoked contexts must lose access.
+
+Host-enforced resource budgets should limit resource exhaustion and isolate failures where possible. App-scoped logs and crash reports must apply privacy controls, bounded retention, and sensitive-data filtering; never collect credentials, tokens, private file contents, or unnecessary personal payloads. Updates must validate the incoming package, show the version change, obtain confirmation, and back up app data before replacement. Declared dependencies must be versioned and validated; arbitrary remote code/dependency execution is prohibited.
