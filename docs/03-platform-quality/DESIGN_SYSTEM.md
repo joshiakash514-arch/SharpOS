@@ -134,6 +134,15 @@ Custom animations must obey the exact same startup contract as Sakura: they cann
 - Animation intensity: Off, Low, Normal, High; respect reduced motion and battery constraints.
 
 ### App Library
+
+The App Library supports user-selectable grid and list views with remembered preferences. Users can adjust icon/tile size, spacing, and supported visual styles. The default presentation shows only an app icon and name to keep scanning simple.
+
+Provide predefined categories with automatic categorization, pinned favourites, a separate favourites section, and a Recently Used section. Sorting options include name, recent use, installation date, and custom ordering. Search covers app names, descriptions, categories, and available tags.
+
+Tap launches an app. Long-press opens a context menu for launch, favourite/pin, app information/settings, enable/disable, uninstall/remove where supported, clear app data, and permission shortcuts. Destructive actions require confirmation and clear consequences. Do not show unavailable actions as if they are supported; built-in platform-critical apps may not be removable.
+
+
+### App Library
 - Grid and list views, predefined categories, search, sorting, filters, and favourites.
 - No user-created folders.
 - Remember the preferred view and presentation settings.
