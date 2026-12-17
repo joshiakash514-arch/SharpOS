@@ -241,7 +241,16 @@ The Home Dashboard uses a **hybrid futuristic, modular design**: familiar and cl
 - The overview provides at-a-glance access to important settings and commonly used controls.
 - Users can search settings and open clearly grouped categories for detailed configuration.
 - Quick controls must expose only safe, understandable actions; complex or high-impact settings open their full detail screen.
-- The exact category inventory, card content, quick-control list, and search scope remain to be defined.
+- Use a balanced category structure: a manageable set of main categories with related controls grouped into subcategories. The initial proposed groups are:
+  - **Appearance:** Themes; Wallpapers; Display, typography and motion; Sakura startup appearance.
+  - **Apps:** Installed mini-apps; App Library preferences; app-specific settings and defaults.
+  - **Permissions:** Permission overview; per-mini-app access; review and revocation.
+  - **Storage:** Storage usage; mini-app data and backups; cleanup and space management.
+  - **Notifications:** Global notification preferences; per-mini-app notification controls.
+  - **Security & Privacy:** App security and trust information; privacy controls; authentication/lock options where supported.
+  - **System:** Language and regional preferences; navigation; accessibility; performance and battery preferences; backup and reset.
+  - **About:** SharpOS version and build information; licenses/credits; diagnostics and support information.
+- This is the agreed balanced organizational direction; exact subcategory contents and availability remain subject to capability and Android-platform validation. Search spans setting names, descriptions, category names, and individual settings, with direct navigation to matching controls where possible.
 - Settings search covers setting names, descriptions, category names, and individual settings; results should deep-link to the relevant setting where possible.
 - Settings owns platform preferences, installed-app controls, permission management, Appearance/Personalization, and other host-level configuration.
 - Keep the layout usable on narrow Android screens and ensure the category navigation remains clear when users drill into a setting.
