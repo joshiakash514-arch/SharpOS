@@ -57,7 +57,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Finalize Sakura customization controls, defaults, persistence, and accessible ranges.
 - [x] Choose hybrid Settings layout: searchable category list, visual overview cards, and quick controls.
 - [x] Choose comprehensive Settings search across names, descriptions, categories, and individual settings.
-- [ ] Finalize Settings information architecture, category inventory, quick controls, and search behavior.
+- [x] Choose a balanced Settings information architecture: main categories with grouped subcategories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About).
+- [ ] Finalize Settings subcategory inventory, overview-card contents, and quick controls.
 - [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
 - [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
 - [ ] Define navigation auto-hide timing, gesture conflict handling, drawer behavior, and accessibility details.
