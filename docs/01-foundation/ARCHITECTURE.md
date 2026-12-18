@@ -76,7 +76,7 @@ Updating an installed mini-app uses a **confirm-and-backup** flow:
 
 The selected backup retention policy is **smart retention**: keep the latest three update backups per mini-app, allow users to protect selected backups from automatic cleanup, and allow manual deletion. Protected backups must not be silently deleted. The implementation must define low-storage behavior and must not promise unlimited retention or untested rollback guarantees. Updating executable package files and migrating user data are separate operations.
 
-This is the **host-managed mini-app update snapshot** policy only. It is separate from user-managed File Manager backups, which retain five successful versions by default and follow the File Manager's own low-storage, protection, encryption, verification, and restore policy. The two backup systems must use separate ownership, metadata, and retention accounting; cleanup in one system must never delete data owned by the other.
+This is the **host-managed mini-app update snapshot** policy only. It is separate from user-managed File Manager backups, which retain five successful versions by default and follow the File Manager's own low-storage, protection, encryption, verification, and restore policy. For File Manager backups, reaching a protected backup's configured expiry requires notifying the user and asking whether to extend protection, remove protection while retaining the backup, or delete it; no silent expiry deletion or protection downgrade is allowed. The two backup systems must use separate ownership, metadata, and retention accounting; cleanup in one system must never delete data owned by the other.
 
 ### Data migration
 For schema-changing updates, use a **validated hybrid migration**:
