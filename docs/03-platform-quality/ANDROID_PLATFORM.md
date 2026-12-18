@@ -1,6 +1,6 @@
 # Android Platform & Compatibility
 
-**Status:** Planning specification  
+**Status:** Planning decisions finalized; technical validation pending  
 **Version:** 1.0  
 **Implementation status:** No Android project or APK has been built yet.
 
@@ -46,6 +46,13 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 - **Initial test matrix:** Include the Redmi 8 as a physical-device test target, an Android 10 emulator, and an emulator running a newer supported Android version.
 - **Status:** These are planning decisions. Tool versions and SDK levels are not selected or validated yet.
 
+## 3.3. Compatibility planning decisions — Round 3
+
+- **Unsupported or partially supported devices:** Show a clear compatibility warning. Block installation only when essential functionality cannot operate safely; do not treat every device below the intended baseline as an automatic hard block.
+- **Performance adaptation:** Adapt visual effects and resource usage to device capability, using safe renderer fallbacks and graceful degradation. Performance adaptation must not compromise essential functionality or data integrity.
+- **Release acceptance:** Require the full compatibility checklist before declaring Android compatibility ready, including installation, startup, lifecycle, runtime permissions, low-memory/process-termination behavior, native plugin review, and reproducible debug/release packaging.
+- **Category status:** Planning decisions are finalized. Actual compatibility remains unverified until the selected toolchain, SDK levels, plugins, and device test matrix are implemented and tested.
+
 ## 4. Device constraints
 
 The first test pass should include a lower-resource Android device. Measure:
@@ -80,13 +87,13 @@ The File Manager must use Android's system document/folder picker and scoped URI
 Sharing should use Android-supported sharing mechanisms. Nearby and local-network transfers require explicit user initiation, clear peer/destination confirmation, and reviewed network behavior. Any local-network listener must be opt-in, bounded, and stopped when no longer needed. Device, Android-version, and document-provider differences must be tested.
 
 
-## 6. Application lifecycle
+## 7. Application lifecycle
 
 Android may pause, recreate, or terminate the host process. SharpOS must not assume that a mini-app receives every lifecycle callback or that in-memory state survives process death.
 
 Use the lifecycle contract in [LIFECYCLE.md](../02-mini-app-platform/LIFECYCLE.md). Persist important user data through host storage before shutdown can occur.
 
-## 7. Packaging and signing
+## 8. Packaging and signing
 
 The eventual release process must document:
 - Debug vs release build configuration.
@@ -99,12 +106,15 @@ The eventual release process must document:
 
 Signing keys, passwords, and API credentials must never be committed to the repository.
 
-## 8. Compatibility acceptance checklist
+## 9. Compatibility acceptance checklist
 
 - [ ] Toolchain versions are pinned and documented.
 - [ ] Android 10 compatibility is validated against the selected toolchain and plugins.
 - [ ] compileSdk, targetSdk, and minSdk are recorded with rationale.
-- [ ] Android 10 test-device compatibility is checked.
+- [ ] Android 10 test-device compatibility is checked, with the Redmi 8 and Android 10 emulator included in the initial matrix.
+- [ ] A newer Android emulator is included in the initial test matrix.
+- [ ] Unsupported-device messaging and safe installation-blocking criteria are tested.
+- [ ] Adaptive performance behavior and renderer fallbacks are tested on lower-resource devices.
 - [ ] Host install, launch, background, resume, and uninstall are tested.
 - [ ] Runtime permission denial is tested.
 - [ ] Low-memory and process-termination behavior is tested.
