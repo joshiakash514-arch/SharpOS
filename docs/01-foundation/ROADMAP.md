@@ -61,7 +61,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Finalize File Manager v1 scope: customizable grid/list, folders/favourites/tags, search and filters, batch operations, archive support, file metadata/hashes, safe previews, Recycle Bin, duplicate suggestions, reversible-operation history, and Advanced Mode.
 - [x] Choose Android system document/folder picker with scoped access; defer cloud storage beyond v1.
 - [x] Define File Manager security requirements for archives, previews, protected folder, external storage providers, and user-initiated transfers.
-- [ ] Finalize File Manager storage-access scope and permission UX.
+- [x] Finalize File Manager storage-access scope and permission UX: app-private plus user-selected locations via SAF, private-file management, read-only removable-storage browsing/copying, denial/revocation recovery, private-storage quotas, conflict choices, privacy-minimized diagnostics, structured errors, and capability-aware trash.
 - [ ] Define backup behavior under low-storage conditions and retention limits for protected backups.
 - [ ] Define migration metadata, execution constraints, verification, and recovery contract.
 - [ ] Define publisher invitation/verification, package review, appeals, suspension, delisting, and revocation policies before Marketplace launch.
