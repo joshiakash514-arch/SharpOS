@@ -1,6 +1,6 @@
 # SharpOS Design System
 
-**Status:** Foundation specification; brand decisions pending.  
+**Status:** Design System & Visual Identity decisions finalized; exact token values pending visual prototyping and accessibility review.  
 **Version:** 1.0  
 **Implementation status:** No design tokens or UI components have been implemented.
 
@@ -20,7 +20,7 @@ The design system defines shared visual and interaction rules for the SharpOS ho
 
 ## 3. Approved default visual identity
 
-The default SharpOS visual identity is **Sakura**: dark backgrounds and surfaces, cherry-blossom pink accents, elegant lighting, and restrained glow/effects. It is the default starting theme, not a restriction on user-created themes. Exact color values, typography, gradients, radii, and elevation tokens remain pending visual prototyping and accessibility review.
+The default SharpOS visual identity is **Sakura**, with a pure-black foundation, vibrant neon-pink primary accent, white text, supporting accent colors, elegant lighting, and restrained effects. The overall visual language uses a modern, clean sans-serif typeface, smooth rounded components, subtle glass treatments, controlled shadows, and restrained glow. Users choose Light or Dark manually; there is no automatic system-theme-following mode. The default identity is a starting point, not a restriction on user-created themes. Exact color values, font selections, gradients, radii, and elevation values remain subject to visual prototyping and accessibility review.
 
 ## 4. Startup loading experience — Sakura
 
@@ -197,7 +197,7 @@ Token groups to establish during the visual design phase:
 | Motion | duration, easing, reduced-motion behavior |
 | Layout | content width, safe-area insets, navigation dimensions |
 
-Exact values and brand palette are intentionally not approved yet. Do not infer a final SharpOS brand color from an unrelated project or temporary visual reference.
+The design direction is approved: pure black, vibrant neon pink, white, and supporting semantic accent colors. The complete semantic palette is customizable. Exact color values, type sizes, spacing values, radii, elevation values, and motion timings remain pending visual prototyping and accessibility review. Do not infer exact token values from an unrelated project or temporary visual reference.
 
 ## 7. Platform-wide customization and themes
 
@@ -207,23 +207,23 @@ The customization system should be designed to support these areas, subject to d
 
 | Area | Customizable aspects |
 | --- | --- |
-| Colors | Global accent, backgrounds, surfaces, text, borders, and semantic status colors |
-| Themes | Light, dark, system-following, and user-created color themes/presets |
+| Colors | Full semantic palette including backgrounds, surfaces, text, borders, primary accent, supporting accents, and semantic status colors |
+| Themes | Manually selected Light or Dark modes and user-created color themes/presets; no automatic system-following mode |
 | Backgrounds | Supported host backgrounds, wallpapers, gradients, and surface treatments |
-| Typography | Supported font choices, text scale, and density/size preferences |
-| Components | Supported corner radii, card/button appearance, borders, and elevation |
+| Typography | Curated font choices, modern clean sans-serif default, and adjustable global text scale |
+| Components | Bounded customization of rounded corner radii, card/button appearance, borders, and elevation within shared design rules |
 | Icons | Supported icon styles or packs for SharpOS-owned navigation and built-in UI |
 | Layout | Available dashboard arrangements, app-grid density, and navigation presentation options |
-| Motion and effects | Transition style, animation intensity, transparency/blur where supported, and reduced-motion settings |
+| Motion and effects | Smooth, fluid, restrained transitions; subtle glass, shadows and controlled glow; transparency/blur where supported; reduced-motion settings |
 | Sakura startup | Its separate background, tree/foreground, blossom/petal, effects, motion, and performance controls described above |
 
-The eventual UI should include live preview, save/apply, reset-to-default, a theme manager for multiple named themes, and a small set of useful presets. Users must be able to create, name, save, edit, duplicate, select, and delete multiple personal themes, and switch between them whenever they want. Ship a few starter presets (for example, dark, light, Sakura, and high-contrast) while allowing users to create their own combinations. The currently active theme and all saved themes must persist across launches. Provide preview before applying and a clear reset-to-default option. Deleting the active theme must first switch to a safe default or ask the user to choose another theme. Theme Studio supports both editing starter presets and creating themes from scratch. Provide a complete visual editor for supported colors, typography, backgrounds, component styling, icons, effects, and layout properties. Provide live preview across multiple host screens before saving or applying. Theme management includes save, edit, duplicate, select, switch, delete, and version history with restore. Users can export and import theme files. Validate imported files and assets, reject malformed/unsupported content, and preview before applying; theme files must be declarative data/assets only and must never execute code or request capabilities. A curated official theme gallery is a future feature, not part of v1. Exact controls and ranges remain to be finalized during design.
+The eventual UI should include live preview, save/apply, reset-to-default, a theme manager for multiple named themes, and a small set of useful presets. Users must be able to create, name, save, edit, duplicate, select, and delete multiple personal themes, and switch between them whenever they want. Ship a few starter presets (for example, dark, light, Sakura, and high-contrast) while allowing users to create their own combinations. The currently active theme and all saved themes must persist across launches. Provide preview before applying and a clear reset-to-default option. Deleting the active theme must first switch to a safe default or ask the user to choose another theme. Theme Studio supports both editing starter presets and creating themes from scratch. Provide a complete visual editor for supported colors, typography, backgrounds, component styling, icons, effects, and layout properties. Provide live preview across multiple host screens before saving or applying. Theme management includes save, edit, duplicate, select, switch, delete, and version history with restore. Theme file import/export is not part of v1. If introduced in a future version, imported themes must be validated, previewed before applying, and limited to declarative data/assets; they must never execute code or request capabilities. A curated official theme gallery is a future feature, not part of v1. Exact controls and ranges remain to be finalized during design.
 
 Customization must not make SharpOS unusable: preserve readable contrast, touch targets, text scaling, system safe areas, and clear error/status states. Provide sensible limits and safe defaults; do not permit a theme to hide essential controls or communicate critical state through color alone. Performance-heavy effects must adapt to device capability and may be disabled automatically or by user preference.
 
 Host-owned screens and first-party mini-apps should consume shared semantic design tokens so global appearance changes are applied consistently. Third-party mini-apps may opt into the documented theming API; SharpOS cannot guarantee that an app which ignores the theme contract will follow every global visual setting. Mini-apps must not be allowed to change the host's global theme without explicit user action.
 
-The system should include light, dark, and system-following modes as baseline theme choices. Components should consume semantic values (for example, surface and text colors), not hard-code theme-specific colors. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
+The system includes manually selected Light and Dark modes; it does not automatically follow the Android system theme. Components should consume semantic values (for example, surface, text, primary accent, and supporting accent colors), not hard-code theme-specific colors. Host-owned screens and first-party mini-apps share the host design language. Mini-apps may customize within documented bounds and conventions, but must preserve usability, accessibility, and predictable interaction. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
 
 ## 8. Typography and content
 
@@ -233,7 +233,7 @@ The system should include light, dark, and system-following modes as baseline th
 - Avoid relying on long paragraphs in compact mobile interfaces.
 - Error messages should explain what happened and what the user can do next.
 
-Font selection and exact sizes remain open until visual prototypes are reviewed on the target device.
+The default direction is a modern, clean sans-serif with a curated set of font choices and an adjustable global text scale. Exact font options and size ranges remain open until visual prototypes are reviewed on the target device.
 
 ## 9. Components and interaction
 
@@ -250,7 +250,7 @@ Destructive actions require clear labels and confirmation proportional to their 
 
 ## 10. Motion
 
-Motion should communicate transitions or state changes, not merely decorate the interface.
+Motion should communicate transitions or state changes, not merely decorate the interface. The approved direction is smooth, fluid, and restrained rather than minimal to the point of feeling abrupt or expressive to the point of becoming distracting.
 
 - Keep transitions short and purposeful.
 - Respect Android and user reduced-motion preferences where available.
@@ -279,4 +279,4 @@ Before tokens are treated as final:
 
 ---
 
-**Design note:** This document defines an approved startup experience and customization requirements, not a finished brand identity or implemented UI.
+**Design note:** The visual direction and design-system decisions are finalized at the product-planning level. Exact token values and visual component specifications still require prototyping and accessibility/performance review. No design tokens or UI components have been implemented.
