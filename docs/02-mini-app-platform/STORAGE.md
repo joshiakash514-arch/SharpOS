@@ -155,11 +155,11 @@ Removing a mini-app and deleting its data are separate operations:
 
 The product must define whether removing an app preserves its data for a future reinstall or offers the user a choice. No silent data-retention or deletion behavior should be assumed.
 
-## 10. Backup, export, and import
+## 10. Mini-app app-scoped storage backup, export, and import
 
-Backup and portability are future capabilities, not part of the initial storage implementation, except for the internal recoverable snapshot required by the mini-app update flow.
+User-facing backup/export/import of **mini-app app-scoped storage** is a future capability, not part of the initial storage implementation, except for the internal recoverable snapshot required by the mini-app update flow.
 
-This statement concerns export/import and backup of **mini-app app-scoped storage**. It does not defer or redefine the separately specified user-managed File Manager backup feature, and it does not change the host-managed mini-app update snapshot policy. Keep these data domains and retention policies separate.
+This section applies only to mini-app app-scoped storage. It does not defer or redefine the separately specified user-managed File Manager backup feature. It also does not change the host-managed mini-app update snapshot policy. Keep all three data domains and their ownership, metadata, and retention policies separate.
 
 If user-facing export/import is introduced, it must:
 
