@@ -130,3 +130,16 @@ Capability separation is not equivalent to strong JavaScript sandboxing. Mini-ap
 ## 11. Confirmed permission timing and user controls
 
 A mini-app requests a capability when the user first invokes a feature that needs it, rather than presenting an upfront permission barrage. Explain the purpose in plain language at that point. Users can later review and revoke effective grants in Settings. Revocation must be enforced at the host-service boundary, including for already-running contexts. Android OS permission state is checked separately; a SharpOS capability grant does not bypass Android consent.
+## 12. Confirmed identity, validation, and continuous enforcement
+
+The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). The permission model is therefore refined as follows:
+
+- Each mini-app receives a host-derived identity bound to its registered app and active runtime instance. Caller-supplied identity values are never trusted for authorization.
+- Grants are scoped to the mini-app and to the specific service/method capability required; broad service access must not be inferred from a related grant.
+- The host checks caller identity and current permission state on every protected operation, not only when constructing the API context or displaying a UI control.
+- The gateway and each service validate the caller, permission, argument types, schema, and applicable request limits. A valid schema does not imply authorization.
+- Permission revocation takes effect at the host-service boundary for already-running contexts. Affected handles and subscriptions are invalidated, and subsequent calls are denied.
+- Permission decisions, denials, revocations, and suspicious access attempts may be recorded in privacy-aware audit diagnostics without storing sensitive request payloads.
+- Temporary restrictions used for abuse prevention are host-controlled and must not silently become permanent permission changes.
+
+The host must keep the distinction between a SharpOS capability grant and Android OS permission state. Both checks are required whenever a service depends on a protected Android feature.
