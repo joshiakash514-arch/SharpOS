@@ -257,7 +257,7 @@
 - Motion/effects: smooth, fluid, restrained animation; subtle glass, shadows, and controlled glow.
 - Mini-apps share the host design language while retaining bounded app-level customization.
 - Exact token values remain pending visual prototyping, accessibility, and performance review.
-- Updated and verified `docs/03-platform-quality/DESIGN_SYSTEM.md`; commit: `28ac53dd3164860d88b4acece52b483c0394c3ba`.
+- Updated and verified `docs/03-platform-quality/DESIGN_SYSTEM.md`; commit: `a8e72f7e146085dd80e434148bce8b712ad9f3b8` (final status update; the Sakura requirements were already present in the document).
 
 ### Sakura Startup & Customizer — finalized
 - Tree editor supports extremely detailed controls, down to individual branches and blossoms.
