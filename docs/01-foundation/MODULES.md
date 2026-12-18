@@ -101,6 +101,38 @@ The mini-app must use a host-provided storage-access service backed by Android's
 - **Errors:** Use structured, actionable errors. Preserve unaffected data, report partial results, and offer retry or recovery only when safe and supported.
 - **Category status:** Planning decisions finalized; implementation and Android/provider validation remain pending.
 
+### 7.2. Backup behavior under low storage and protected retention — finalized
+
+**Low-storage and failure handling**
+- Estimate the space required before starting a backup, warn the user when available space is insufficient, and let the user decide whether to proceed.
+- If storage runs out during a backup, pause safely where possible; otherwise stop cleanly and mark the attempt incomplete.
+- Never replace the previous successful backup until the new backup has completed and passed integrity verification.
+- Mark incomplete backups clearly and exclude them from normal restore choices.
+- After failure, remove safe temporary files while retaining recovery metadata needed to understand or recover the operation.
+- When retention cleanup is needed, warn the user and recommend eligible old backups for user-approved deletion; do not silently delete backups to make room.
+
+**Retention and protection**
+- Retain five successful backup versions by default.
+- Allow users to manually protect and unprotect individual backups.
+- When the normal retention limit is reached, automatically rotate the oldest unprotected backup.
+- Protected backups are retained separately and do not count toward the normal retention limit.
+- Support configurable expiry periods for protected backups. Explain the expiry policy and notify users according to their notification preferences; do not expire protected backups without the configured policy being visible.
+- Maintain backup metadata: creation date, size, status, integrity-verification result, and a contents summary.
+- Allow restoration from any valid retained backup, including older versions.
+- Provide configurable notifications about automatic retention cleanup.
+
+**Security, verification, and restore reliability**
+- Encrypt backups by default.
+- Store encryption keys through Android Keystore or an equivalent secure host/platform facility; do not store raw keys beside backup data or in ordinary app preferences.
+- If an encryption key or recovery credential is lost, explain the consequences and offer recovery only where a recovery method was previously configured. Never bypass encryption or claim unrecoverable data can be restored.
+- Perform periodic integrity checks when practical, in addition to verification during backup creation.
+- Mark integrity-failed backups as corrupted, warn the user, and exclude them from normal restore choices; do not silently present them as successful.
+- Provide a restore preview showing affected files, destination, and potential conflicts before changes are made.
+- If a restore fails or runs out of storage, stop safely, report partial results, preserve unaffected data, and provide recovery guidance.
+- Offer a user-initiated test restore to a separate location to validate practical restorability without overwriting original files.
+
+- **Category status:** Planning decisions finalized; encryption/key-management implementation, storage-pressure behavior, retention rotation, integrity checks, and restore flows remain subject to implementation and Android/provider validation.
+
 
 
 ## 7. Current status
