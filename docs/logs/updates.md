@@ -284,7 +284,39 @@
 - **Still pending technical validation:** Actual Capacitor/plugin/toolchain versions, SDK values, formal `minSdk`, and real-device compatibility/performance results.
 - Updated and re-fetched `docs/03-platform-quality/ANDROID_PLATFORM.md`; final category documentation commit: `63d9eba794bfa316492467911eeacb93a9151dc8`.
 
+### File Manager storage scope & permission UX — finalized
+- Storage scope: app-private storage plus user-selected files/folders through Android Storage Access Framework (SAF); no broad storage permission by default.
+- App-private files receive full File Manager management; removable/external provider locations are capability-aware and read-only/copy-oriented where supported.
+- Use just-in-time access grants; handle permission denial, revocation, provider failures, and unsupported operations with actionable recovery guidance.
+- Support bulk operations, explicit deletion, provider-dependent trash/recovery, and clear conflict choices (overwrite, keep both, skip).
+- Apply quotas only to app-managed storage; minimize diagnostics and use structured errors with partial-result reporting.
+- Updated and verified:
+  - `docs/01-foundation/MODULES.md` — `0de1eaad9510814123e40b07e76c8be8a239d67f`
+  - `docs/03-platform-quality/ANDROID_PLATFORM.md` — `04a1e42c70da5dfc1a3172b3744393134ba060ef`
+  - `docs/01-foundation/ROADMAP.md` — `b1c2603a9038aec7289f2e4db1a98dee557c7ad9`
+
+### File Manager backup behavior & protected retention — finalized
+- Preflight-estimate backup space; warn and let the user decide when space is insufficient. If storage runs out mid-operation, pause safely or stop cleanly and mark the backup incomplete.
+- Preserve the last successful backup until its replacement completes and passes integrity verification; incomplete/corrupt backups are excluded from normal restore choices.
+- Retain five successful File Manager backup versions by default. Protected backups sit outside the normal retention count; rotate the oldest unprotected backup when the limit is reached.
+- Never silently delete backups to free space. Recommend eligible older backups for user-approved cleanup; require explicit confirmation for protected-backup deletion.
+- Maintain metadata (date, size, status, verification result, contents summary); allow restore from any valid retained version and provide a separate-location test restore.
+- Encrypt backups by default; keep keys in Android Keystore or equivalent secure host facility. Lost credentials are recoverable only through a previously configured recovery method.
+- Run periodic integrity checks when practical; show restore preview and stop safely on restore failure/storage exhaustion, preserving unaffected data and reporting partial results.
+- Protected backups support configurable expiry. At expiry, notify the user and ask whether to extend protection, remove protection while retaining the backup as an ordinary backup, or delete it. Never silently delete or downgrade protection.
+- Notifications about automatic cleanup are configurable.
+- Keep File Manager backups distinct from host-managed mini-app update snapshots (three per mini-app) and any future mini-app app-scoped backup/export feature. Ownership, metadata, and retention accounting remain separate.
+- Updated and verified relevant docs:
+  - `docs/01-foundation/MODULES.md` — backup policy commit `0db606a`; expiry clarification `1dc8a03e1bfcf13560c43630f2ce8476524cf089`
+  - `docs/03-platform-quality/ANDROID_PLATFORM.md` — backup policy commit `56622a7`; expiry clarification `ee37248dd07e65dcc2e0afe3da8ebe11544adcc7`
+  - `docs/01-foundation/ROADMAP.md` — `164144d`
+  - `docs/01-foundation/ARCHITECTURE.md` — backup separation `98d00b12338ae41324d47605d129c8ee71c267e9`; expiry clarification `820e95ccb3f1ddbeef60992748d389fa1ca5750f`
+  - `docs/02-mini-app-platform/STORAGE.md` — scope clarification `6336198ce20e38f2cb258e12e369516daac93dda`, refined boundary `6d61c31386d39140b07307ecc33bbf815f663cf7`
+  - `docs/03-platform-quality/SECURITY.md` — backup security `0560c92336c36070de865c846cebe6a768242e85`; expiry clarification `86c0dfb5b5b38ef6ae26b6b90a6ec839cd9f38c4`
+- Verified final expiry-policy wording by re-fetching all four updated files.
+
 ### Planning progress and next categories
-- Design System & Visual Identity, Sakura Startup & Customizer, and Android 10 Compatibility & Minimum SDK are now complete as planning categories.
-- Six tracked planning areas remain: File Manager storage scope/permission UX; protected-backup overflow under low storage; migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; final documentation consistency review.
+- Design System & Visual Identity, Sakura Startup & Customizer, Android 10 Compatibility & Minimum SDK, File Manager storage scope/permission UX, and File Manager backup/retention are complete as planning categories.
+- Remaining tracked planning areas: migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; global documentation consistency review.
+- The global consistency review has started with backup-domain boundaries and protected-expiry wording. Roadmap-vs-spec status, security-vs-module requirements, Android permissions-vs-Host API contracts, storage ownership/data lifecycle, and remaining open decisions still need review.
 - Continue documentation-first planning; no implementation until user explicitly says to begin.
