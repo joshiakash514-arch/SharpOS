@@ -39,6 +39,13 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 - **Initial testing strategy:** Use both physical-device testing on the Redmi 8 and Android emulator testing.
 - **Status:** These are planning decisions, not verified compatibility claims. The exact `minSdk` remains unselected until the complete dependency/toolchain set is evaluated and tested.
 
+## 3.2. Compatibility planning decisions — Round 2
+
+- **Toolchain selection:** Choose mutually compatible stable versions for Capacitor, Android Gradle Plugin, Gradle, JDK, and Android SDK components; pin the selected versions rather than independently choosing each component's newest release.
+- **SDK policy:** Use the latest stable SDK level supported by the selected Capacitor/native toolchain. Choose and document `compileSdk`, `targetSdk`, and `minSdk` independently according to their purposes and compatibility requirements.
+- **Initial test matrix:** Include the Redmi 8 as a physical-device test target, an Android 10 emulator, and an emulator running a newer supported Android version.
+- **Status:** These are planning decisions. Tool versions and SDK levels are not selected or validated yet.
+
 ## 4. Device constraints
 
 The first test pass should include a lower-resource Android device. Measure:
