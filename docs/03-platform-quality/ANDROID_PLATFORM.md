@@ -99,6 +99,19 @@ Sharing should use Android-supported sharing mechanisms. Nearby and local-networ
 - Minimize access and diagnostics: expose granted locations and sensitive-operation history without logging file contents or unnecessary routine browsing activity.
 
 
+### File Manager backup and retention decisions
+
+- Estimate backup space requirements before starting; warn and let the user decide if space is insufficient. If storage runs out mid-operation, pause safely where possible or stop cleanly and mark the backup incomplete.
+- Preserve the previous successful backup until a replacement completes and passes integrity verification. Exclude incomplete backups from normal restore choices and clean up only safe temporary files while retaining necessary recovery metadata.
+- Do not silently delete backups to free space. Recommend eligible older backups for user-approved cleanup.
+- Retain five successful versions by default. Support manual protection, keep protected backups outside the normal retention limit, and rotate the oldest unprotected version when the limit is reached.
+- Support configurable expiry for protected backups and configurable notifications about automatic cleanup. Maintain creation date, size, status, verification result, and a contents summary.
+- Permit restore from any valid retained version. Encrypt backups by default and keep keys in Android Keystore or an equivalent secure host facility. Lost credentials are recoverable only through a previously configured recovery method.
+- Run periodic integrity checks when practical. Mark failed backups corrupted and exclude them from normal restore choices.
+- Show a restore preview with affected files, destination, and conflicts. On restore failure or low storage, stop safely, report partial results, preserve unaffected data, and provide recovery guidance.
+- Offer user-initiated test restores to a separate location.
+
+
 
 ## 7. Application lifecycle
 
