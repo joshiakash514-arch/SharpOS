@@ -89,3 +89,36 @@ A feature is not complete until:
 ---
 
 **Testing note:** This strategy is a plan, not evidence that tests currently exist or pass.
+## 8. Runtime & Host API contract test coverage
+
+The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). Automated coverage must be added as the runtime and services are implemented. At minimum, include:
+
+### Unit and schema tests
+- Valid and invalid caller contexts, identity binding, permission resolution, typed payloads, schema validation, and request-boundary checks.
+- Per-mini-app and per-service quota accounting, rate limiting, bounded queues, and concurrency limits.
+- Structured error mapping, retry classification, and idempotency-key behavior.
+
+### Integration and lifecycle tests
+- Gateway/registry routing to modular services without exposing internal service objects.
+- Request-response and asynchronous operation flows, including progress, cancellation, timeout, completion, and service failure.
+- Explicit event subscriptions, filter validation, queue overflow/backpressure behavior, and subscription cleanup.
+- Stop, destroy, and permission revocation while work is pending; verify handles are invalidated and stale callbacks cannot access a later runtime.
+- Safe recovery after service failures and resource-limit violations.
+
+### Compatibility tests
+- Supported and unsupported API/service versions, additive changes, breaking-version rejection, deprecation behavior, and migration paths.
+- Contract fixtures shared by host services, SDKs, examples, and mini-app integrations to detect documentation/implementation drift.
+
+### Security, abuse, and privacy tests
+- Attempts to spoof another app identity, forge permission claims, bypass the gateway, or call service internals.
+- Permission changes between context creation and method invocation.
+- Malformed types/schemas, oversized payloads, excessive request rates, concurrency floods, queue exhaustion, and anomaly-triggered temporary restrictions.
+- Audit coverage for sensitive operations, permission decisions, and failures; verify that secrets and private payloads are redacted.
+- Verify that separate execution contexts are not treated as proof of a complete sandbox.
+
+### Load and recovery tests
+- Sustained and burst request load across multiple mini-apps and services.
+- Resource quota enforcement under memory, CPU/time, storage, and concurrent-operation pressure where measurable.
+- Recovery after host/service restart, process death, interrupted async work, and partial cleanup.
+
+Passing tests must be demonstrated by an implemented automated suite; this specification does not claim that these tests or runtime controls currently exist.
