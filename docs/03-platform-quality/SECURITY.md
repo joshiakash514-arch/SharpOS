@@ -82,6 +82,9 @@ Treat files, archives, metadata, document-provider responses, and transfer paylo
 - Duplicate cleanup must be suggestion-only; no automatic deletion.
 - Recycle Bin restoration guarantees depend on whether content is stored in SharpOS-managed trash or supported by the external document provider.
 - Protected-folder claims require reviewed encryption, key management, and recovery behavior. Biometric prompts should use Android-supported authentication APIs and must not treat biometrics alone as an encryption key.
+- File Manager backups must be encrypted by default. Keep backup encryption keys in Android Keystore or an equivalent secure host/platform facility, never beside backup data or in ordinary app preferences. Define recovery only through previously configured recovery methods; do not claim lost credentials can be bypassed.
+- Verify backup integrity before marking a backup successful and perform periodic checks when practical. Mark failed backups corrupted and exclude them from normal restore choices. Preserve the last known-good backup until its replacement is verified; stop low-storage operations safely and report incomplete/partial outcomes.
+- Keep File Manager user-managed backups separate from host-managed mini-app update snapshots and their independent retention policy.
 - Local-network transfer must be opt-in, authenticated or paired, encrypted in transit, limited to the selected transfer session, and shut down after completion/timeout. Do not expose a permanent unauthenticated file server.
 
 
