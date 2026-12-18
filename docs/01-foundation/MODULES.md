@@ -85,6 +85,23 @@ The File Manager is a first-party mini-app for managing user-selected and otherw
 
 The mini-app must use a host-provided storage-access service backed by Android's system document/folder picker and scoped URI grants. It must not receive unrestricted filesystem paths or direct native bridge access. Cloud storage is future scope. Archive extraction and file imports must defend against path traversal, malicious names, oversized entries, decompression bombs, and resource exhaustion. Previewers must treat file contents as untrusted data and never execute them. Protected-folder security requires a separately reviewed encryption/key-management design; hiding a folder in the UI is not protection.
 
+### 7.1. Storage scope and permission UX — finalized
+
+- **Storage scope:** Support SharpOS app-private storage plus folders/files the user explicitly selects and grants. Do not imply unrestricted access to the device filesystem.
+- **Permission mechanism:** Use Android's Storage Access Framework (SAF) document/folder picker through a reviewed host adapter. Request access in context when the user invokes an operation that needs it. Persist only URI grants Android/provider behavior allows.
+- **App-private files:** The File Manager may fully manage SharpOS-managed private files: browse, create folders, copy, move, rename, and delete, subject to host quotas and safety checks.
+- **Removable storage:** V1 supports read-only browsing and copying from removable storage where the selected Android document provider exposes it and grants access. Do not promise provider-independent support.
+- **Operations:** Include extended operations, bulk selection, and batch operations. Show the affected scope and report partial success/failure rather than presenting a batch as all-or-nothing when providers cannot guarantee atomicity.
+- **Permission denial:** Explain why access is needed and offer a user-initiated retry. Do not repeatedly prompt or silently imply access was granted.
+- **Revocation:** Detect revoked/expired URI grants or provider failures, invalidate affected handles, explain the issue, and guide the user to reselect the location. Do not keep using stale handles.
+- **Deletion and recovery:** Confirm destructive actions and identify the target. Provide a recoverable SharpOS-managed trash area where feasible. External-provider deletion/recovery varies; disclose when restore or undo cannot be guaranteed. Permanent deletion must be explicit.
+- **Quotas:** Provide user-configurable quotas for SharpOS-managed private storage. User-selected external locations and removable storage remain governed by their provider/device capacity; SharpOS must not represent its private quota as a quota on those locations.
+- **Name conflicts:** Offer conflict choices where supported: overwrite, keep both (safe unique name), skip, and compare relevant metadata when available. Never silently overwrite.
+- **Privacy:** Follow least-privilege access and provide transparent visibility into granted locations and sensitive file operations. Do not log file contents or collect routine browsing history unnecessarily.
+- **Errors:** Use structured, actionable errors. Preserve unaffected data, report partial results, and offer retry or recovery only when safe and supported.
+- **Category status:** Planning decisions finalized; implementation and Android/provider validation remain pending.
+
+
 
 ## 7. Current status
 
