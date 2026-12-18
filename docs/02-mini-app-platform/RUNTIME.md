@@ -87,3 +87,31 @@ A stronger isolation model would require a separately designed and tested execut
 Each mini-app receives its own execution context and dedicated host-controlled screen. Shared host services are accessed only through the validated, permission-controlled Host API. Context separation is an architectural boundary, not automatically a hardened sandbox; document the actual WebView/process model and do not load untrusted remote JavaScript into the trusted runtime.
 
 The host enforces resource budgets and lifecycle policies based on app type and device capability. Resource limits must cover relevant memory, CPU/time, storage, concurrent work, and background activity where measurable. A resource violation should be handled as an app-scoped failure where possible, with diagnostics and recovery options rather than taking down the host. Android lifecycle and process termination rules take priority over mini-app requests.
+## 12. Confirmed runtime enforcement and operation management
+
+The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). The host runtime must support the following agreed behavior:
+
+- Create a host-derived identity and scoped service context for every mini-app runtime instance.
+- Route service requests through the central Host API gateway and registry; keep service implementations and registry internals private.
+- Support both request-response calls and asynchronous operations/events.
+- Validate the active caller, current permissions, types, schemas, and request limits before dispatch, with security-critical checks repeated at service boundaries.
+- Enforce per-mini-app and per-service quotas. Track concurrent work, bounded event queues, and relevant resource consumption.
+- Manage asynchronous work with progress, cancellation, timeouts, terminal outcomes, and lifecycle-aware cleanup.
+- Require explicit event subscriptions; validate event filters and remove subscriptions when the runtime stops.
+- Use structured errors, safe retry rules, and idempotency protections. Do not retry non-idempotent work automatically.
+- Continuously enforce permission state. Revocation must prevent subsequent operations and invalidate affected handles, including handles created before revocation.
+- Record privacy-aware diagnostics for security-sensitive operations, permission decisions, failures, and abuse signals.
+- Apply rate limits and anomaly detection; temporary restrictions must be host-controlled, bounded, and diagnosable.
+- Support versioned service contracts, deprecation notices, and migration guidance.
+
+### 12.1 Host-enforced security boundary
+
+The host—not the mini-app—owns identity, permission decisions, request validation, quota accounting, service routing, and revocation. A caller cannot select another app identity, claim a permission, raise its quota, or bypass the gateway by calling a service implementation directly.
+
+Separate execution contexts are not a complete security boundary. The actual WebView/process arrangement must be threat-modeled and tested; do not claim a hardened sandbox unless the implementation provides and verifies one. Runtime context separation must be paired with host-side authorization, schema validation, resource controls, and continuous permission checks.
+
+### 12.2 Lifecycle behavior for asynchronous work
+
+Every operation and subscription is owned by its originating runtime. On pause, the host applies the documented service-specific policy; on stop, destruction, or revocation, it cancels or terminates work where supported, clears queued events, removes subscriptions, invalidates handles, and releases resources. If an operation cannot be cancelled after dispatch, its completion must not regain access to a stopped runtime or deliver data to a later runtime instance.
+
+Progress and terminal notifications must be bounded and delivered only while the originating context remains authorized. Timeout, cancellation, service failure, and runtime termination must remain distinguishable outcomes.
