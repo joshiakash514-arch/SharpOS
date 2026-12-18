@@ -116,7 +116,7 @@ The mini-app must use a host-provided storage-access service backed by Android's
 - Allow users to manually protect and unprotect individual backups.
 - When the normal retention limit is reached, automatically rotate the oldest unprotected backup.
 - Protected backups are retained separately and do not count toward the normal retention limit.
-- Support configurable expiry periods for protected backups. Explain the expiry policy and notify users according to their notification preferences; do not expire protected backups without the configured policy being visible.
+- Support configurable expiry periods for protected backups. Before expiry, notify the user according to notification preferences; when expiry is reached, prompt the user to choose whether to extend protection, remove protection while retaining the backup as an ordinary backup, or delete it. Do not silently delete the backup or silently remove its protection.
 - Maintain backup metadata: creation date, size, status, integrity-verification result, and a contents summary.
 - Allow restoration from any valid retained backup, including older versions.
 - Provide configurable notifications about automatic retention cleanup.
