@@ -42,20 +42,29 @@ The host coordinates these completion signals; the transition must not depend on
 
 ### Rendering fallbacks
 
-The host supports both fallback modes and should select an appropriate mode automatically based on device capability/performance:
+The host selects rendering quality automatically based on device capability/performance by default, with a manual override in Sakura Customizer or the relevant visual settings:
 
-1. **Lightweight 2D Sakura animation** when the full Three.js scene is too demanding.
-2. **Static Sakura illustration with subtle falling petals** when animated rendering is unsuitable.
+1. **Full Sakura / Three.js scene** when the device can sustain it responsively.
+2. **Lightweight 2D Sakura animation** when the full scene is too demanding.
+3. **Static Sakura illustration with subtle falling petals** when animated rendering is unsuitable or cannot be used safely.
 
-A user-selectable performance/visual preference may be offered in Settings. Every renderer must follow the same startup completion contract and preserve the selected appearance as far as its capabilities allow.
+Every renderer must follow the same startup completion contract and preserve the selected appearance as far as its capabilities allow. Reduced-motion mode retains animation with reduced movement and effects; static rendering remains the fallback when animation is unsuitable.
 
 ### Sakura Customizer studio
 
-Sakura Customizer is a full-screen studio with categorized controls and live preview. It supports editing built-in presets and creating multiple named custom configurations. Users can edit the tree's trunk, branches, structure, colors, size, and visual style; control blossom and falling-petal colors, density, size, movement, direction, and intensity; and adjust animation speed, duration, petal movement, bloom timing, and supported effects.
+Sakura Customizer is a full-screen studio organized into categorized panels with sliders, toggles, and color pickers. Changes update the live preview immediately. It supports editing the built-in presets and creating multiple named custom configurations.
 
-Provide individual controls for glow, bloom, lighting, and particles, including intensity sliders and presets. Users can save, duplicate, edit, delete, and restore previous configuration versions. Live preview changes immediately, but saved changes apply on the next startup; never interrupt the currently running startup animation when a configuration is saved.
+The initial built-in preset collection contains three options: the default Sakura experience and two alternative visual presets. The initial set is intentionally small; additional presets may be considered later.
 
-Rendering quality is automatic based on device capability by default, with a manual override. Users may keep Sakura, choose a built-in alternative loading-screen experience when available, or select an approved custom loading experience when that future capability exists. Full Sakura, lightweight 2D Sakura, and static Sakura are rendering modes/fallbacks for Sakura itself. Map settings consistently across renderers where possible and clearly mark unsupported controls without overwriting saved values. Support section-level and full reset, require confirmation, and offer restoration of the previous configuration. Persist saved configurations across launches. Sakura remains the default and recovery option, while users may choose another supported loading-screen experience.
+Tree customization is highly detailed and may extend to individual branch and blossom-level controls, including trunk and branch structure, branch appearance, blossom placement, colors, size, and visual style. Falling-petal controls cover color, size, density, direction, movement, and intensity. Additional supported animation/effect controls include animation speed and startup duration, petal movement, bloom timing, glow, bloom, lighting, and particles, with appropriate intensity controls and presets.
+
+Animation speed and startup duration are adjustable within bounded ranges and have sensible defaults. Rendering quality is selected automatically based on device capability by default, with a manual override. The host should choose the most capable suitable renderer while preserving responsiveness and the startup completion contract.
+
+Reduced-motion mode keeps the Sakura animation but reduces movement and visual effects. It must remain consistent with the platform's reduced-motion preference and must not interfere with startup synchronization. If a device cannot safely render animation, the existing static Sakura fallback remains available.
+
+Users save configurations manually. Saved changes apply on the next startup; saving must never interrupt or replace the currently running startup animation. Keep previous saved configuration versions so users can restore an earlier version. Support section-level and full reset; both require confirmation and provide a way to restore the previous configuration. Persist saved configurations across launches.
+
+Full Sakura, lightweight 2D Sakura, and static Sakura are rendering modes/fallbacks for Sakura itself. Map settings consistently across renderers where possible and clearly mark unsupported controls without overwriting saved values. Sakura remains the default and recovery option, while users may choose another supported loading-screen experience.
 
 
 ### Future custom loading animations
