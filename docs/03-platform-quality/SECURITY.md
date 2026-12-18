@@ -85,6 +85,7 @@ Treat files, archives, metadata, document-provider responses, and transfer paylo
 - File Manager backups must be encrypted by default. Keep backup encryption keys in Android Keystore or an equivalent secure host/platform facility, never beside backup data or in ordinary app preferences. Define recovery only through previously configured recovery methods; do not claim lost credentials can be bypassed.
 - Verify backup integrity before marking a backup successful and perform periodic checks when practical. Mark failed backups corrupted and exclude them from normal restore choices. Preserve the last known-good backup until its replacement is verified; stop low-storage operations safely and report incomplete/partial outcomes.
 - Keep File Manager user-managed backups separate from host-managed mini-app update snapshots and their independent retention policy.
+- Protected File Manager backups may have a user-configured expiry. At expiry, notify the user and require an explicit choice to extend protection, remove protection while retaining the backup as an ordinary backup, or delete it. Never silently delete an expired protected backup or silently downgrade its protection.
 - Local-network transfer must be opt-in, authenticated or paired, encrypted in transit, limited to the selected transfer session, and shut down after completion/timeout. Do not expose a permanent unauthenticated file server.
 
 
