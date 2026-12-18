@@ -1,6 +1,6 @@
 # SharpOS Design System
 
-**Status:** Design System & Visual Identity decisions finalized; exact token values pending visual prototyping and accessibility review.  
+**Status:** Design System & Visual Identity and Sakura Startup & Customizer planning decisions finalized; exact token values and renderer-specific control mappings pending visual prototyping and accessibility review.  
 **Version:** 1.0  
 **Implementation status:** No design tokens or UI components have been implemented.
 
@@ -288,4 +288,4 @@ Before tokens are treated as final:
 
 ---
 
-**Design note:** The visual direction and design-system decisions are finalized at the product-planning level. Exact token values and visual component specifications still require prototyping and accessibility/performance review. No design tokens or UI components have been implemented.
+**Design note:** The visual direction, design-system decisions, and Sakura Startup & Customizer behavior are finalized at the product-planning level. Exact token values and visual component specifications still require prototyping and accessibility/performance review. No design tokens or UI components have been implemented.
