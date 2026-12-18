@@ -117,3 +117,21 @@ A public security contact and disclosure policy have not yet been selected.
 Separate mini-app execution contexts and app-scoped storage reduce accidental cross-app access but do not automatically create a hardened sandbox. The actual WebView/process boundary must be threat-modeled and tested. Host API calls must be permission-checked and validated at the service boundary, and stopped/revoked contexts must lose access.
 
 Host-enforced resource budgets should limit resource exhaustion and isolate failures where possible. App-scoped logs and crash reports must apply privacy controls, bounded retention, and sensitive-data filtering; never collect credentials, tokens, private file contents, or unnecessary personal payloads. Updates must validate the incoming package, show the version change, obtain confirmation, and back up app data before replacement. Declared dependencies must be versioned and validated; arbitrary remote code/dependency execution is prohibited.
+## 9. Confirmed Runtime & Host API security controls
+
+The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). The host must enforce the following controls independently of mini-app cooperation:
+
+1. **Trusted identity:** Derive the calling mini-app identity and active runtime from host-owned state. Never authorize from caller-supplied identity or permission claims.
+2. **Gateway and service enforcement:** Route calls through the host gateway/registry and enforce permissions again at each service boundary. Do not expose direct service internals or unrestricted native bridges.
+3. **Complete validation:** Check caller, current permissions, method, types, schemas, payload bounds, and request limits before processing.
+4. **Continuous authorization:** Re-check grants for protected operations and invalidate handles/subscriptions after revocation or runtime termination.
+5. **Resource isolation:** Enforce quotas per mini-app and per service, including applicable request rates, concurrency, queue depth, payload size, and resource consumption.
+6. **Async/event controls:** Require explicit subscriptions, validate filters, bound queues, and tie operations and subscriptions to the originating runtime lifecycle.
+7. **Reliability controls:** Use structured errors, safe retry policies, and idempotency protections. Do not blindly retry operations that may have side effects.
+8. **Abuse prevention:** Apply rate limits and anomaly detection. Temporary restrictions must be scoped, time-bounded, and logged without collecting unnecessary personal data.
+9. **Privacy-aware auditing:** Record security-sensitive operations, permission decisions, and failures with data minimization, bounded retention, and sensitive-field redaction.
+10. **Compatibility governance:** Version contracts and document deprecations, supported transitions, and migration guidance.
+
+### 9.1 Isolation is not authorization
+
+Separate execution contexts alone do not establish a complete security boundary. They do not replace host-enforced caller validation, permission checks, schema validation, resource quotas, or continuous revocation enforcement. The project must document and test the actual WebView/process isolation model and must not claim a hardened sandbox unless that property is demonstrated by the implementation and security review.
