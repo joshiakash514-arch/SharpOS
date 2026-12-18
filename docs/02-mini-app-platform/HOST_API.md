@@ -181,3 +181,58 @@ Specification only. The host API context, storage service, notification service,
 The Host API is a versioned contract. The host checks the mini-app's required API version and compatibility before launch. Breaking changes require a new major API version. Deprecations must be documented with a migration path and reasonable transition policy; do not silently remove a supported contract. Mini-app dependencies must be declared and versioned in metadata and checked by the host before registration/launch; the host must not perform arbitrary dependency downloads or execute remote scripts.
 
 Logging and diagnostics are app-scoped. The host may collect bounded logs and crash/error reports for troubleshooting, subject to privacy controls, retention policy, and sensitive-data filtering. Credentials, tokens, private file contents, and other sensitive payloads must not be recorded. Diagnostic access and export must follow user-facing privacy controls.
+## 13. Confirmed Runtime & Host API decisions — Round 1–3
+
+The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, with every decision set to the recommended option (C). This section is the consolidated decision record and is authoritative when refining the proposed contracts below. These are design decisions, not evidence of implementation.
+
+| Area | Confirmed direction |
+| --- | --- |
+| API architecture | Modular services behind a central gateway and service registry. |
+| Communication | Support request-response calls and asynchronous events. |
+| Identity and access | Give each mini-app a host-derived identity, scoped capabilities, and fine-grained permissions. |
+| Validation | Validate caller identity, permissions, argument types, schemas, and request limits. |
+| Data exchange | Use typed, schema-validated JSON and explicitly approved binary formats. |
+| Resource controls | Apply quotas per mini-app and per service. |
+| Async operations | Define progress reporting, cancellation, timeouts, and lifecycle-aware operation handling. |
+| Events | Require explicit subscriptions, support filtering, and deliver through controlled queues. |
+| Reliability | Use structured errors, safe retry rules, and idempotency for operations where retries are permitted. |
+| Security | Enforce policy in the host, maintain resource isolation, and re-check permissions continuously. |
+| Auditing | Keep privacy-aware records for sensitive operations, permission decisions, and failures. |
+| Abuse prevention | Apply rate limits, anomaly detection, and temporary restrictions when needed. |
+| Compatibility | Version contracts and provide deprecation and migration guidance. |
+| Developer tools | Provide documentation, SDKs, examples, test utilities, and runtime debugging support. |
+| Testing | Plan automated unit, integration, compatibility, security, load, and recovery tests. |
+
+### 13.1 Gateway, registry, and service modules
+
+The host exposes one controlled API gateway to each mini-app. The gateway resolves requests through a host-owned registry of modular services. Mini-apps must not access the registry or service implementations directly. The registry is an internal routing and policy mechanism, not a capability-grant mechanism: every resolved operation still requires host-side authorization and validation.
+
+Each service must publish a versioned contract describing its methods, input/output schemas, required capabilities, request limits, error codes, async behavior, and lifecycle rules. Only services and methods supported by the running host version may be resolved.
+
+### 13.2 Request and event contracts
+
+Request-response operations return a documented typed result or a structured error. Long-running operations use an operation handle with documented progress events, cancellation behavior, timeout policy, and terminal outcome. Handles are bound to the caller's active runtime and become unusable when that runtime stops or loses the required grant.
+
+Events are delivered only to explicitly registered subscriptions. Subscriptions declare the event types and supported filters; the host validates them, applies bounded queue and delivery policies, and removes subscriptions during teardown. Event payloads use the same typed schema and permission checks as request-response data.
+
+### 13.3 Validation, quotas, and reliability
+
+Before dispatch, the host validates the active caller identity, current capability grants, method availability, argument types and schema, payload bounds, and per-caller/per-service request limits. Services must repeat security-critical checks at their own boundary; validation at the gateway does not replace service-level enforcement.
+
+Quotas are tracked per mini-app and per service. Limits may cover request rate, concurrent operations, queue depth, payload size, storage, and execution/resource consumption as applicable. Exact numeric limits are implementation decisions to be measured and documented; they must not be invented in this specification.
+
+Errors use stable machine-readable codes and safe messages. Retry guidance must distinguish transient failures from permanent failures. Retried operations must be idempotent or use an explicit idempotency key; the host must not automatically retry non-idempotent actions. Cancellation and timeout outcomes must be explicit and must not imply that an external side effect was rolled back unless that is guaranteed.
+
+### 13.4 Observability and developer experience
+
+The host provides bounded, privacy-aware diagnostics for sensitive operations, permission decisions, validation failures, service failures, quota enforcement, and suspicious request patterns. Logs must identify the relevant app/service/operation without recording credentials, tokens, private file contents, or unnecessary payload data. Retention and user-facing diagnostic controls must be documented before collection is enabled.
+
+Developer-facing documentation, SDKs, examples, contract fixtures, test utilities, and runtime debugging tools should be derived from the same versioned contracts to reduce drift. Debugging tools must not bypass production authorization checks.
+
+### 13.5 Compatibility and deprecation
+
+Every public service contract is versioned. The host checks compatibility before launch and at service resolution where relevant. Breaking changes require a new major contract version. Deprecations must include notice, a supported transition period where practical, and migration guidance. Unsupported contracts fail clearly rather than being silently mapped to different behavior.
+
+### 13.6 Implementation boundary
+
+All security-critical enforcement belongs to the host. A mini-app's identity, permission set, quotas, and service access must be derived from trusted host state, never accepted from caller-supplied fields. Separate execution contexts are useful but do not, by themselves, form a complete security boundary. Runtime isolation must be assessed against the actual WebView/process model and must not be described as a hardened sandbox without evidence.
