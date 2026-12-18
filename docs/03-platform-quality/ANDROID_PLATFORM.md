@@ -32,6 +32,13 @@ Before implementation is considered stable, record:
 
 Use a supported, mutually compatible toolchain rather than independently choosing the newest version of each component.
 
+## 3.1. Compatibility planning decisions — Round 1
+
+- **Baseline:** Android 10 (API 29) and newer is the intended compatibility baseline.
+- **Dependency policy:** Preserve Android 10 as the target. If a required Capacitor version, plugin, or native toolchain dependency makes Android 10 impractical, document the specific conflict and ask for approval before raising the minimum Android version.
+- **Initial testing strategy:** Use both physical-device testing on the Redmi 8 and Android emulator testing.
+- **Status:** These are planning decisions, not verified compatibility claims. The exact `minSdk` remains unselected until the complete dependency/toolchain set is evaluated and tested.
+
 ## 4. Device constraints
 
 The first test pass should include a lower-resource Android device. Measure:
