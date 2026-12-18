@@ -144,3 +144,106 @@
 - Planning/documentation only.
 - No application code, Vite setup, Capacitor Android project, APK, runtime, mini-apps, Marketplace, or Publisher Dashboard implemented.
 
+---
+
+## 2026-12-18 — Platform surfaces and mini-app architecture
+
+### Settings — finalized
+- Hybrid settings experience: searchable category navigation, customizable visual overview, and configurable Quick Controls.
+- Categories: Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About; user can reorder categories.
+- Search covers setting names, descriptions, and categories; deep-link to settings where supported.
+- Overview cards default to Appearance, Apps, Permissions, Storage, Security & Privacy; users can reorder, hide, restore, and reset.
+- Quick Controls are predefined and customizable; defaults include Light/Dark, Reduce Motion, Notifications, Battery Saver preference, and Haptic Feedback.
+- Settings follows the active global theme.
+- Permissions can be reviewed/revoked; history and alerts only where the platform can actually observe them.
+- Storage view covers usage, cleanup, mini-app data, and backups; never silently delete user data or protected backups.
+- Security scope includes app lock, supported biometrics, and a privacy dashboard; do not claim system-wide detection/control.
+- Notifications support global/per-app controls and categories/history subject to Android capabilities.
+- Reset operations are selective or full, with explicit scope and confirmation; backup/restore/recovery supported where feasible.
+- Recently changed settings are timestamped; undo only when safely reversible.
+- Settings import/export excludes credentials, secrets, biometric data, and sensitive information; validate, preview, and confirm imports.
+- Include searchable interactive tutorials and troubleshooting.
+
+### File Manager — finalized
+- Customizable grid/list, folders, favourites, tags, and search by filename/type/date plus safe content search for supported formats.
+- File operations: copy, move, rename, delete, batch operations, and archive handling for ZIP/TAR/GZIP/7z.
+- Metadata and file hashes; safe previews for images, text, common documents, audio, and video. Never execute file content.
+- Recycle Bin with configurable retention and permanent-delete controls; restore from external providers is not guaranteed.
+- Duplicate detection is advisory only; never auto-delete.
+- Operation history and undo for reversible operations only.
+- Android sharing; nearby and local-network transfers are user-initiated, authenticated/paired, encrypted, and session-bounded.
+- Optional Advanced Mode exposes hidden files explicitly.
+- Protected folders require real encryption/key management; optional biometric unlock, not simple hiding.
+- Use Android Storage Access Framework/scoped URI access; no broad storage permission by default.
+- Cloud support is future scope.
+- Defend against archive path traversal, decompression bombs, and resource exhaustion.
+
+### App Library — finalized
+- Customizable grid/list with remembered preferred view.
+- Predefined categories and automatic categorization; no user-created folders/categories.
+- Pinned favourites and a separate favourites section; Recently Used section without usage-based suggestions.
+- Sorting by name, recent use, install date, or custom order.
+- Search app names, descriptions, categories, and tags.
+- Main listing shows icon/name; details are accessed through the context menu.
+- Tap launches; long-press menu supports launch, favourite/pin, info, settings, enable/disable, uninstall/remove where supported, clear data, and permissions.
+- Clear-data/removal actions explain data loss and require confirmation; offer backup where appropriate.
+- Core apps may not be uninstallable; explain restrictions clearly.
+- Users can customize icon/tile size, spacing, and supported styles.
+- Documentation for Settings, File Manager, and App Library was updated in GitHub and re-fetched to verify.
+
+### Mini-app architecture — finalized
+- Modular mini-app structure with multiple JS modules, components, services, styles, and assets.
+- Every mini-app has a unique ID plus name, version, and developer/publisher metadata.
+- Each app runs in a dedicated host-controlled screen with lifecycle and navigation management.
+- Host API is permission-controlled; requests are validated and services are scoped.
+- Apps retain their own UI identity while meeting core usability, accessibility, and host-integration requirements.
+- Lifecycle states cover initialize, launch, foreground, background, pause, resume, stop, destroy, and recovery.
+- Separate JS execution contexts with shared host services and controlled communication; this is not automatically a hardened security sandbox.
+- Manifest declares metadata, entry points, permissions/capabilities, dependencies, compatibility, assets, and resource requirements.
+- Request permissions when the relevant feature is first used; review/revoke through Settings.
+- App-scoped storage is host-managed, quota-limited, and accessed through controlled APIs.
+- No direct inter-app access; future communication only through explicit host-mediated APIs and user-approved data sharing.
+- Isolate app failures and provide recovery while keeping host/other apps running where possible.
+- Host enforces resource budgets and lifecycle policies based on app type/device capability.
+- v1 uses built-in apps; future Marketplace packages enter through a validated registration pipeline.
+- Dependencies are declared/versioned and checked by host for compatibility.
+- Updates validate, show versions, ask confirmation, back up app data, and apply safely.
+- State restoration is best-effort with safe fallback if restoration fails.
+- Host API is versioned, with compatibility checks, deprecation policy, and migration guidance.
+- App-scoped logs/crash reports/diagnostics include privacy controls and sensitive-data filtering.
+- Security requirement: do not load untrusted remote JavaScript into the trusted runtime; document actual WebView/process boundaries rather than claiming JS contexts alone are secure sandboxes.
+
+### GitHub documentation updated and verified
+- Mini-app architecture documentation updated across:
+  - `docs/01-foundation/ARCHITECTURE.md`
+  - `docs/01-foundation/MODULES.md`
+  - `docs/01-foundation/ROADMAP.md`
+  - `docs/02-mini-app-platform/HOST_API.md`
+  - `docs/02-mini-app-platform/LIFECYCLE.md`
+  - `docs/02-mini-app-platform/MINI_APP_MANIFEST.md`
+  - `docs/02-mini-app-platform/PERMISSIONS.md`
+  - `docs/02-mini-app-platform/RUNTIME.md`
+  - `docs/02-mini-app-platform/STORAGE.md`
+  - `docs/03-platform-quality/SECURITY.md`
+- Each of the ten files was fetched after the update and checked for the relevant finalized section.
+- Key update commits:
+  - Architecture: `010d77c8fbe76204e999663a48c5b4a5d00dd49c`
+  - Modules: `0776126cb691a1f3115e5a67353ce4fd6acd9f82`
+  - Host API: `c96cab0bf4626c03f2f72daad2fee4a77727f377`
+  - Lifecycle: `9bd2aa652bd98b0de46cd2981b7cb238aa744dbc`
+  - Manifest: `d4fbee0ffea9aded2f4281a1b109cf7643cfe8cb`
+  - Permissions: `f08d4b6cbce16ecba47d4d1d041e56fd12446644`
+  - Runtime: `2b28585202bfb80ddf82423b89e4195ad19e0d31`
+  - Storage: `29fb6485b9dce579293a39a6ab543ea1aadc7715`
+  - Security: `0b36764c8035c5fcd97b71598ba657068498131c`
+  - Roadmap: `15e3988be1714c8aea86a75f33315715c7da9fa8`
+- Settings, File Manager, and App Library docs were also updated and verified; exact commit IDs were not retained in the session summary.
+
+### Planning workflow and next steps
+- Continue finalizing one platform category at a time through multi-question rounds.
+- Each round should show all questions together with tappable options; preselect recommended answers and give a brief reason under each. User changes selections if needed and submits once.
+- Do not ask the user to type option letters or answer one question at a time.
+- Batch-update relevant GitHub docs only after the category is finalized; fetch latest SHA, update, then fetch again to verify.
+- Do not update this daily log again until user sends `WRAP`.
+- Next likely category: Mini-app Runtime & Host API details. Avoid repeating decisions already settled in the architecture section; focus on concrete API contracts, events, navigation calls, state/context, and error handling.
+- Implementation remains unstarted; planning and documentation only.
