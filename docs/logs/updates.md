@@ -247,3 +247,33 @@
 - Do not update this daily log again until user sends `WRAP`.
 - Next likely category: Mini-app Runtime & Host API details. Avoid repeating decisions already settled in the architecture section; focus on concrete API contracts, events, navigation calls, state/context, and error handling.
 - Implementation remains unstarted; planning and documentation only.
+
+
+### Design System & Visual Identity — finalized
+- Theme modes: manual Light/Dark selection; no automatic system-theme following.
+- Sakura default identity: pure black, vibrant neon pink, white, plus supporting accent colors; full semantic palette customization.
+- Typography: modern clean sans-serif with curated font choices and adjustable global text scale.
+- Components: smooth rounded shapes and bounded styling customization.
+- Motion/effects: smooth, fluid, restrained animation; subtle glass, shadows, and controlled glow.
+- Mini-apps share the host design language while retaining bounded app-level customization.
+- Exact token values remain pending visual prototyping, accessibility, and performance review.
+- Updated and verified `docs/03-platform-quality/DESIGN_SYSTEM.md`; commit: `28ac53dd3164860d88b4acece52b483c0394c3ba`.
+
+### Sakura Startup & Customizer — finalized
+- Tree editor supports extremely detailed controls, down to individual branches and blossoms.
+- Petal controls cover color, size, density, direction, movement, and intensity.
+- Initial presets: Sakura default plus two alternatives.
+- Categorized editor panels use sliders, toggles, and color pickers; changes update live preview immediately.
+- Rendering quality adapts automatically to device capability, with manual override.
+- Animation speed and startup duration are adjustable within bounded ranges and sensible defaults.
+- Reduced-motion mode retains animation while reducing movement and visual effects.
+- Configurations are saved manually and take effect on the next startup; saving never interrupts the current animation.
+- Keep previous configuration versions for restoration.
+- Section-level and full reset both require confirmation and offer restoration of the previous configuration.
+- Existing synchronized startup, renderer fallback, and recoverable initialization-failure requirements remain unchanged.
+
+### Planning progress and next categories
+- Design System & Visual Identity and Sakura Startup & Customizer are now complete.
+- Remaining tracked planning areas: Android 10/toolchain compatibility and minimum SDK; File Manager storage scope/permission UX; protected-backup overflow under low storage; migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; final documentation consistency review.
+- Seven tracked areas remain; the list may evolve if planning surfaces additional requirements.
+- Continue documentation-first planning; no implementation until user explicitly says to begin.
