@@ -86,6 +86,19 @@ The File Manager must use Android's system document/folder picker and scoped URI
 
 Sharing should use Android-supported sharing mechanisms. Nearby and local-network transfers require explicit user initiation, clear peer/destination confirmation, and reviewed network behavior. Any local-network listener must be opt-in, bounded, and stopped when no longer needed. Device, Android-version, and document-provider differences must be tested.
 
+### File Manager storage-access decisions
+
+- Use SAF document/folder pickers and scoped URI grants for user-selected locations. Request access just in time, explain denials, and offer a user-controlled retry.
+- Support SharpOS app-private storage and explicitly selected user locations; do not request broad storage access by default or expose unrestricted paths to mini-apps.
+- The File Manager may fully manage SharpOS-managed private files. V1 removable-storage support is read-only browsing and copying where the Android provider permits it.
+- Detect grant revocation/provider failures, invalidate stale handles, and guide users to reselect the location.
+- Apply user-configurable quotas only to SharpOS-managed private storage. External/provider storage capacity and capabilities remain provider-controlled.
+- Confirm destructive actions. Offer recoverable SharpOS-managed trash where feasible; external-provider recovery is capability-dependent and must not be promised universally.
+- On name conflicts, offer overwrite, keep both, skip, and comparison where supported; never silently overwrite.
+- Use structured errors, preserve unaffected data, report partial batch results, and offer retry/recovery only when safe.
+- Minimize access and diagnostics: expose granted locations and sensitive-operation history without logging file contents or unnecessary routine browsing activity.
+
+
 
 ## 7. Application lifecycle
 
