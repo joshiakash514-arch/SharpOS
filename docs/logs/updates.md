@@ -272,8 +272,19 @@
 - Section-level and full reset both require confirmation and offer restoration of the previous configuration.
 - Existing synchronized startup, renderer fallback, and recoverable initialization-failure requirements remain unchanged.
 
+### Android 10 Compatibility & Minimum SDK — finalized
+- **Baseline:** Android 10 (API 29) and newer is the intended compatibility baseline; this is not yet a verified guarantee for every Android 10 device.
+- **Dependency policy:** Preserve Android 10 as the target. If a required Capacitor version, plugin, or native toolchain makes it impractical, document the conflict and ask before raising the minimum.
+- **Toolchain:** Choose mutually compatible stable versions for Capacitor, Android Gradle Plugin, Gradle, JDK, and Android SDK components; pin versions.
+- **SDK policy:** Use the latest stable SDK level supported by the selected toolchain. Select and document `compileSdk`, `targetSdk`, and `minSdk` independently.
+- **Initial test matrix:** Redmi 8 physical device, Android 10 emulator, and a newer Android emulator.
+- **Unsupported devices:** Show a clear compatibility warning; block installation only if essential functionality cannot work safely.
+- **Performance:** Adapt effects and resource use to device capability with safe renderer fallbacks.
+- **Release acceptance:** Require the full compatibility checklist: installation/startup, lifecycle, permissions, low-memory/process termination, plugin review, and reproducible debug/release packaging.
+- **Still pending technical validation:** Actual Capacitor/plugin/toolchain versions, SDK values, formal `minSdk`, and real-device compatibility/performance results.
+- Updated and re-fetched `docs/03-platform-quality/ANDROID_PLATFORM.md`; final category documentation commit: `63d9eba794bfa316492467911eeacb93a9151dc8`.
+
 ### Planning progress and next categories
-- Design System & Visual Identity and Sakura Startup & Customizer are now complete.
-- Remaining tracked planning areas: Android 10/toolchain compatibility and minimum SDK; File Manager storage scope/permission UX; protected-backup overflow under low storage; migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; final documentation consistency review.
-- Seven tracked areas remain; the list may evolve if planning surfaces additional requirements.
+- Design System & Visual Identity, Sakura Startup & Customizer, and Android 10 Compatibility & Minimum SDK are now complete as planning categories.
+- Six tracked planning areas remain: File Manager storage scope/permission UX; protected-backup overflow under low storage; migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; final documentation consistency review.
 - Continue documentation-first planning; no implementation until user explicitly says to begin.
