@@ -70,11 +70,12 @@ jobs:
 
       - name: Inspect Android 17 prerelease SDK packages
         run: |
+          "$SDKMANAGER" --list --channel=0 | grep -E 'platforms;android-37|build-tools;37' || true
           "$SDKMANAGER" --list --channel=3 | grep -E 'platforms;android-37|build-tools;37'
 
       - name: Install Android 17 prerelease SDK packages
         run: |
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" --channel=3
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" --channel=3
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
