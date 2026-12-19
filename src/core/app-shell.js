@@ -1,6 +1,7 @@
 import { createNavigation } from "../components/navigation.js";
 import { isRouteId, ROUTES } from "../config/app.js";
 import { readThemePreference, writeThemePreference } from "../services/preferences.js";
+import { coordinateStartup } from "../startup/startup-coordinator.js";
 
 const routes = ROUTES;
 
@@ -30,6 +31,49 @@ export function mountAppShell(root) {
   root.innerHTML = '<div class="app-frame" data-theme="' + theme + '"><aside class="drawer" aria-hidden="true" inert><div class="drawer-head"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span> SharpOS</a><button class="icon-button" type="button" data-action="close-drawer" aria-label="Close menu">' + icons.close + '</button></div><span class="eyebrow drawer-label">PLATFORM</span><button class="drawer-link" type="button" data-route="settings">' + icons.settings + ' Settings <span>›</span></button><div class="drawer-divider"></div><span class="eyebrow drawer-label">APPEARANCE</span><p class="drawer-copy">Choose how SharpOS looks. Your preference stays on this device.</p><div class="theme-switch" role="group" aria-label="Appearance theme"><button type="button" data-theme-choice="dark" aria-pressed="' + (theme === "dark") + '">◐ Dark</button><button type="button" data-theme-choice="light" aria-pressed="' + (theme === "light") + '">☼ Light</button></div><div class="drawer-footer"><i></i> SHARPOS UI FOUNDATION <span>v0.1</span></div></aside><button class="drawer-scrim" type="button" data-action="close-drawer" aria-label="Close menu"></button><header class="topbar"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span><span>SharpOS</span></a><div class="topbar-right"><span class="build-label"><i></i> UI FOUNDATION</span><button class="avatar-button" type="button" data-action="open-drawer" aria-label="Open settings menu">S</button></div></header><main class="main-content"><div class="page-meta"><span class="eyebrow" id="page-eyebrow">YOUR SPACE</span><span class="page-date">A NEW WAY TO WORK</span></div><div id="route-content">' + destinationView(activeRoute) + '</div></main><div class="nav-anchor"><button class="nav-toggle" type="button" data-action="toggle-nav" aria-expanded="false" aria-controls="primary-navigation" aria-label="Show navigation">' + icons.menu + '</button><nav class="nav-pill" id="primary-navigation" aria-label="Primary navigation" aria-hidden="true"><button type="button" class="nav-item active" data-route="home" aria-current="page">' + icons.home + '<span>Home</span></button><button type="button" class="nav-item" data-route="library">' + icons.library + '<span>Library</span></button><button type="button" class="nav-item" data-route="recent">' + icons.recent + '<span>Recent</span></button></nav></div></div>';
 
   const frame = root.querySelector(".app-frame");
+  const mainContent = root.querySelector(".main-content");
+  frame.insertAdjacentHTML("afterbegin", '<section class="sakura-startup" role="status" aria-live="polite" aria-label="Starting SharpOS"><div class="sakura-startup__scene" aria-hidden="true"><span class="sakura-startup__halo"></span><span class="sakura-startup__branch"></span><span class="sakura-startup__symbol">桜</span><span class="sakura-startup__petal sakura-startup__petal--one"></span><span class="sakura-startup__petal sakura-startup__petal--two"></span><span class="sakura-startup__petal sakura-startup__petal--three"></span><span class="sakura-startup__petal sakura-startup__petal--four"></span></div><p class="sakura-startup__brand">SHARPOS</p><p class="sakura-startup__message">A moment to bloom.</p><span class="sakura-startup__error" hidden>SharpOS could not finish starting. Refresh to try again.</span></section>');
+  const startupScreen = frame.querySelector(".sakura-startup");
+  mainContent.inert = true;
+  mainContent.setAttribute("aria-hidden", "true");
+
+  function playStartupAnimation() {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return Promise.resolve();
+    }
+    const symbol = startupScreen.querySelector(".sakura-startup__symbol");
+    return new Promise(resolve => {
+      symbol.addEventListener("animationend", event => {
+        if (event.target === symbol && event.animationName === "sakura-bloom-in") resolve();
+      });
+    });
+  }
+
+  async function initializeBrowserPreview() {
+    // The real host bootstrap will replace this browser-preview placeholder.
+    return { status: "ready", environment: "browser-preview" };
+  }
+
+  coordinateStartup({
+    initialize: initializeBrowserPreview,
+    playAnimation: playStartupAnimation
+  }).then(() => {
+    startupScreen.classList.add("is-leaving");
+    startupScreen.addEventListener("transitionend", event => {
+      if (event.target !== startupScreen) return;
+      startupScreen.remove();
+      mainContent.inert = false;
+      mainContent.removeAttribute("aria-hidden");
+    }, { once: true });
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      startupScreen.remove();
+      mainContent.inert = false;
+      mainContent.removeAttribute("aria-hidden");
+    }
+  }).catch(() => {
+    startupScreen.classList.add("has-error");
+    startupScreen.querySelector(".sakura-startup__error").hidden = false;
+  });
   const content = root.querySelector("#route-content");
   const eyebrow = root.querySelector("#page-eyebrow");
   const drawer = root.querySelector(".drawer");
