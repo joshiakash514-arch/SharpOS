@@ -107,7 +107,7 @@ npm test
 npm run build
 ```
 
-The exact direct dependency versions are pinned in `package.json`. The [Core platform CI workflow](.github/workflows/ci.yml) installs dependencies with Node 24, runs the unit tests, and builds the browser application on pushes to `core-platform` and pull requests targeting `main`. Until `package-lock.json` is committed, CI creates its lockfile only on the runner; transitive dependency resolution is therefore not yet reproducible across clean installs. Commit a reviewed lockfile from the supported Node 24 environment before treating installs as deterministic. The Capacitor configuration is present, but the native Android project still needs to be generated and validated; no APK is available yet.
+The exact direct dependency versions are pinned in `package.json`, and `package-lock.json` records the resolved dependency tree. Use `npm ci` for reproducible clean installs. The [Core platform CI workflow](.github/workflows/ci.yml) uses Node 24, performs a lockfile-based install, runs the unit tests, and builds the browser application on pushes to `core-platform` and pull requests targeting `main`. The Capacitor configuration is present, but the native Android project still needs to be generated and validated; no APK is available yet.
 
 ## License
 
