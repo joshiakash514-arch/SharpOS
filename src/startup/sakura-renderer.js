@@ -30,8 +30,10 @@ export function createSakuraRenderer({ canvas, quality = "auto", reducedMotion =
     const width = Math.max(1, bounds.width || canvas.clientWidth || 320);
     const height = Math.max(1, bounds.height || canvas.clientHeight || 320);
     const scale = Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    const pixelWidth = Math.round(width * scale);
+    const pixelHeight = Math.round(height * scale);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     return { width, height };
   }
