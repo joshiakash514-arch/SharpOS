@@ -37,14 +37,14 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 - **Baseline:** Android 10 (API 29) and newer is the intended compatibility baseline.
 - **Dependency policy:** Preserve Android 10 as the target. If a required Capacitor version, plugin, or native toolchain dependency makes Android 10 impractical, document the specific conflict and ask for approval before raising the minimum Android version.
 - **Initial testing strategy:** Use both physical-device testing on the Redmi 8 and Android emulator testing.
-- **Status:** These are planning decisions, not verified compatibility claims. The exact `minSdk` remains unselected until the complete dependency/toolchain set is evaluated and tested.
+- **Status:** These are planning decisions, not verified compatibility claims. The proposed `minSdk` is API 29; it remains provisional until every native dependency and target device is validated.
 
 ## 3.2. Compatibility planning decisions — Round 2
 
 - **Toolchain selection:** Choose mutually compatible stable versions for Capacitor, Android Gradle Plugin, Gradle, JDK, and Android SDK components; pin the selected versions rather than independently choosing each component's newest release.
 - **SDK policy:** Use the latest stable SDK level supported by the selected Capacitor/native toolchain. Choose and document `compileSdk`, `targetSdk`, and `minSdk` independently according to their purposes and compatibility requirements.
 - **Initial test matrix:** Include the Redmi 8 as a physical-device test target, an Android 10 emulator, and an emulator running a newer supported Android version.
-- **Status:** These are planning decisions. Tool versions and SDK levels are not selected or validated yet.
+- **Status:** Capacitor and Vite package versions are now pinned; native Gradle/SDK values and Android compatibility remain unvalidated.
 
 ## 3.3. Compatibility planning decisions — Round 3
 
@@ -61,7 +61,8 @@ The repository now has an initial Vite/JavaScript scaffold and Capacitor configu
 | --- | --- | --- |
 | Capacitor packages | `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` 9.2.0 | Exact versions are pinned in `package.json`; keep all three aligned. |
 | Node.js | 24+ (`.nvmrc` selects major 24) | Capacitor 9 requires Node 24+. Pin an exact patch runtime in developer setup/CI when the team standardizes its environment. |
-| Vite | 8.4.4 | Exact version pinned in `package.json`; Vite 8 supports modern Node 20.19+/22.12+ runtimes, while this project uses Node 24 for Capacitor. |\n| Android Studio | 2026.1.4 or newer | Capacitor 9's documented minimum. |
+| Vite | 8.4.4 | Exact version pinned in `package.json`; Vite 8 supports modern Node 20.19+/22.12+ runtimes, while this project uses Node 24 for Capacitor. |
+| Android Studio | 2026.1.4 or newer | Capacitor 9's documented minimum. |
 | Android Gradle Plugin | 9.4.1 | Capacitor 9's upgrade guide directs projects to AGP 9.4.1. |
 | Gradle wrapper | 9.8.2 | Capacitor 9's upgrade guide specifies Gradle 9.8.2 with AGP 9.4.1. |
 | Gradle runtime JDK | 17 | AGP 9.4's documented JDK requirement/default is 17; select it explicitly for reproducible local and CI builds. |
@@ -91,6 +92,8 @@ Once the Vite/Capacitor project exists, the first reproducible Android build sho
 7. Build a release variant in CI with signing material supplied securely outside the repository; verify the artifact and install/upgrade path.
 
 Do not claim Android 10 compatibility from a successful compile alone. It requires the device/emulator acceptance matrix in §9, including native plugins, WebView, permissions, storage, lifecycle, and low-memory behavior.
+
+The application ID in `capacitor.config.js` is currently a provisional reverse-domain identifier and must be confirmed before the first public/release build.
 
 References reviewed for this candidate:
 - [Capacitor 9 support policy](https://capacitorjs.com/docs/main/reference/support-policy)
