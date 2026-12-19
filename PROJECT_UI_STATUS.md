@@ -80,25 +80,21 @@ Foundation behavior includes a browser-first host shell, provisional semantic Li
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
-- Startup overlay and CSS/2D Sakura preview integrated into `src/core/app-shell.js` and `src/styles/global.css`.
+- `src/startup/sakura-renderer.js` — Canvas 2D renderer adapter with `start`, `stop`, and `destroy` lifecycle methods.
+- Startup overlay and Canvas 2D Sakura preview integrated into `src/core/app-shell.js` and `src/styles/global.css`.
+- Renderer draws a procedural blossom tree and drifting petals; particle count has low/auto/high quality presets and device-pixel ratio is capped.
+- Reduced-motion mode renders a still scene; missing Canvas 2D support degrades to a static no-op fallback.
+- `tests/unit/sakura-renderer.test.js` covers invalid input, no-Canvas fallback and reduced-motion rendering.
 - Home content remains unavailable until startup animation and placeholder browser initialization both complete.
-- Reduced-motion mode skips the decorative animation.
 - README and Testing documentation describe current limitations.
 
-The browser initialization is deliberately a placeholder. Three.js renderer, renderer selection/fallbacks, real host bootstrap, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**.
+The browser initialization is deliberately a placeholder. Three.js primary renderer, automatic renderer selection/quality adaptation, real host bootstrap, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**.
 
 ## 6. Current testing status
 
-### User-confirmed local verification before Sakura additions
-The user previously ran the initial foundation locally:
-- `npm install` completed.
-- `npm run check` passed: 9 tests passed and Vite production build succeeded.
-- User confirmed the browser UI worked.
-
-### Latest Sakura changes
-- User has now downloaded/updated the project in the same local folder, extracted/overwritten the files and confirmed: **“yea its working”**.
-- The assistant has not independently run the latest Sakura branch test/build in its own environment. Do not state that the latest version's automated tests are verified until `npm run check` is run on the latest files.
-- The user should run `npm run check` after updates, then `npm run dev` for browser preview.
+### User-confirmed local verification
+- The user ran `npm run check` on the latest Sakura startup coordinator version: **12 tests passed, 0 failed**, and Vite production build succeeded.
+- The user has not yet run the newly added Canvas 2D renderer commits locally; request a fresh `npm run check` after syncing those changes.
 - Node.js 22.12+ is required by the project. A fresh extracted folder needs `npm install`; overwriting source files in an existing folder normally does not require reinstalling unless dependencies changed.
 - A local `package-lock.json` may exist from the user's install, but it was not included in the earlier GitHub foundation commits. Check repository state before changing lockfile/dependency setup.
 
@@ -110,7 +106,7 @@ The user previously ran the initial foundation locally:
 ## 7. Known gaps / not yet built
 
 - Real host bootstrap and platform initialization.
-- Three.js Sakura renderer and 2D/static fallback selection.
+- Three.js Sakura primary renderer and automatic quality/renderer selection (Canvas 2D adapter is implemented; static fallback is present).
 - Sakura Customizer UI and persistence/history.
 - Full Home dashboard, app library, recent apps and settings functionality (current screens are scaffolds/placeholders).
 - Mini-app manifest validation, registry, lifecycle manager and runtime.
@@ -123,11 +119,11 @@ The user previously ran the initial foundation locally:
 
 ## 8. Immediate next steps
 
-1. Run `npm run check` on the latest local checkout and report the result.
-2. Review the current Sakura startup preview in the browser: animation completion, transition to Home, reduced-motion behavior and error handling.
-3. Inspect the latest branch and existing UI before selecting the next focused implementation task.
-4. Improve the startup visual/behavior based on actual browser feedback; then implement the Sakura renderer/fallback architecture behind a clear interface.
-5. Keep docs and this handover file synchronized with real implementation and verification.
+1. Sync the latest `product-ui` branch and run `npm run check` to verify the Canvas 2D renderer additions.
+2. Review the startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion behavior.
+3. Implement the Three.js renderer behind the existing adapter contract, preserving Canvas 2D/static fallback behavior.
+4. Add automatic quality selection only after defining measurable device/performance signals.
+5. Keep docs and this handover file synchronized with verified implementation.
 6. Move to Android packaging only after the browser foundation and proposed toolchain are ready for validation.
 
 ## 9. Working with this handover in a new chat
