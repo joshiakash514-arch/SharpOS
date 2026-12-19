@@ -67,6 +67,7 @@ function buildTree(scene, random) {
       skeletonMaterial
     );
     line.userData.order = branch.order;
+    line.material = skeletonMaterial.clone();
     scene.add(line);
 
     const tube = new THREE.Mesh(
@@ -74,6 +75,7 @@ function buildTree(scene, random) {
       barkMaterial
     );
     tube.userData.order = branch.order;
+    tube.material = barkMaterial.clone();
     scene.add(tube);
     branchMeshes.push({ line, tube, depth: branch.depth, order: branch.order });
   });
@@ -198,8 +200,9 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     tree.flowerMaterial.opacity = bloomProgress;
     for (let index = 0; index < tree.flowerMesh.count; index += 1) {
       const scale = bloomProgress * (0.82 + (index % 5) * 0.045);
-      dummy.position.set(0, 0, 0);
-      dummy.scale.setScalar(scale);
+      tree.flowerMesh.getMatrixAt(index, dummy.matrix);
+      dummy.matrix.decompose(dummy.position, dummy.quaternion, dummy.scale);
+      dummy.scale.multiplyScalar(scale);
       dummy.updateMatrix();
       tree.flowerMesh.setMatrixAt(index, dummy.matrix);
     }
