@@ -212,3 +212,66 @@ Before storage is considered implemented, verify that:
 ## 13. Confirmed app-scoped quota policy
 
 All persistent mini-app data is managed through host-controlled, app-scoped storage APIs. Each mini-app has a separate namespace and a host-enforced quota. Quotas and resource budgets may vary by app type and device capability; exact numeric limits require measurement and later approval. The host validates every operation against the calling app identity and active runtime context. No mini-app can select another app's namespace or directly access platform-private data.
+
+## 14. Mini-app data schema migration contract
+
+Mini-app semantic version, manifest version, and persistent data schema version are separate values. The host owns the recorded data schema version for each app namespace; a mini-app cannot change that metadata by writing an ordinary storage key.
+
+### 14.1 Manifest declaration
+
+A manifest may declare a target `data.schemaVersion` and explicit migration records. Each record identifies one supported source version, one target version, and a bundled migration entry point. The proposed field shape and validation rules are defined in [MINI_APP_MANIFEST.md](./MINI_APP_MANIFEST.md).
+
+The host must find a direct migration from the installed data version to the incoming manifest's target version. It must not guess, skip unknown versions, run a downgrade automatically, or chain unreviewed routines. If no exact supported migration exists, the update is deferred and existing package/data remain available.
+
+### 14.2 Trust and execution constraints
+
+- V1 migration routines are bundled first-party code reviewed with the host release. They are not downloaded or dynamically fetched.
+- A migration routine runs only when the user confirms an update and only through a host-controlled migration interface.
+- The routine receives read access to a consistent source snapshot and write access to a separate staging destination for the same mini-app.
+- It cannot select another app's namespace, access platform-private records, obtain raw filesystem/database handles, invoke the unrestricted native bridge, or grant itself capabilities.
+- Migration work is bounded by host-enforced time, memory, storage, record-count, and payload limits where measurable. Cancellation, timeout, process death, and quota exhaustion are explicit failure outcomes.
+- The host validates the declared routine path, source/target versions, compatibility, output structure, and storage limits before accepting results.
+- Migration code is not a sandbox. V1 is limited to trusted bundled first-party code; support for third-party migration code requires a separate threat model and execution-boundary review.
+
+### 14.3 Transaction and recovery sequence
+
+1. Validate the incoming app bundle, manifest, compatibility, and exact migration path without executing the routine.
+2. Show the current and incoming app versions and explain any data-schema change. Require explicit confirmation for destructive, potentially incompatible, or otherwise high-impact migrations.
+3. Check available storage. Create and verify a recoverable snapshot of the existing app data and preserve the currently installed package. If the snapshot cannot be completed and verified, stop the update without changing live data.
+4. Run the migration against the source snapshot and a separate staging namespace. The original live namespace remains unchanged.
+5. Validate staged records, schema version, quota compliance, and the migration's declared target. A routine cannot self-certify success merely by returning a success flag.
+6. Prepare package activation and data promotion as one host-managed transaction. Use an atomic namespace/version switch where the storage engine supports it; otherwise use a durable journal and recoverable commit protocol.
+7. Mark the update committed only after the new package is registered and its required startup/health checks succeed. Keep the pre-update snapshot under the independent three-snapshot retention policy.
+
+The host records durable transaction phases so startup recovery can distinguish an update that was not started, was staged, was being committed, or was committed. After process death, recovery must either finish a verified commit or return to the previous consistent package/data pair. It must never expose a partially migrated live namespace.
+
+### 14.4 Failure and rollback rules
+
+- Validation, confirmation, backup, migration, verification, or activation failure leaves the old package and live data unchanged.
+- Discard incomplete staging data only when it is safe to do so; retain the transaction record and recovery snapshot until recovery is resolved.
+- If storage is insufficient for the required snapshot or staging area, defer the update and explain what space or user action is needed. Do not silently delete user data or protected snapshots.
+- A failed migration must not trigger a destructive reset or an automatic downgrade.
+- Automatic rollback is permitted only before the updated app has been accepted as healthy and before it has been allowed to create new user data. After that point, restoring an older package/data snapshot is a user-directed recovery action with a clear warning about changes made since the update.
+- If recovery cannot establish a consistent state, keep the app unavailable rather than launching it against uncertain data; provide a clear recovery diagnostic.
+
+### 14.5 Retention and separation
+
+Keep the latest three successful host-managed update snapshots per mini-app by default. User-protected snapshots are excluded from automatic cleanup; manual deletion remains user-controlled. Retention cleanup must never remove the only recovery snapshot for an unresolved update transaction.
+
+These snapshots are separate from File Manager's five-version user-managed backups and from any future user-facing mini-app export. They have separate ownership, metadata, and cleanup rules.
+
+### 14.6 Acceptance tests
+
+- Exact source/target migration is selected; missing, mismatched, duplicate, downgrade, and unsupported migration declarations are rejected.
+- Migration cannot read or write another app's namespace or platform-private records.
+- Source data remains unchanged while staged output is produced.
+- Invalid, oversized, malformed, or out-of-quota output is rejected.
+- Destructive/high-impact migration requires confirmation.
+- Snapshot failure, low storage, timeout, cancellation, process death, and verification failure preserve the old consistent state.
+- Recovery after interruption never exposes a partially migrated namespace.
+- Successful activation records the target schema version only as part of the committed transaction.
+- Automatic rollback does not discard data created after the updated app has been accepted as healthy.
+- Snapshot retention does not delete protected backups or the only snapshot needed by an unresolved transaction.
+
+---
+
