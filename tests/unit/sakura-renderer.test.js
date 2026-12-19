@@ -37,7 +37,7 @@ test("reduced-motion renderer draws a still scene without scheduling animation",
 
   assert.equal(renderer.mode, "canvas-2d");
   await renderer.start();
-  assert.ok(calls.some(([name]) => name === "bezierCurveTo"));
+  assert.ok(calls.some(([name]) => name === "arc"));
   assert.ok(calls.some(([name]) => name === "ellipse"));
   renderer.destroy();
   assert.ok(calls.some(([name]) => name === "clearRect"));
