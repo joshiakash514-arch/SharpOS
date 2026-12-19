@@ -288,7 +288,7 @@ Before tokens are treated as final:
 
 ---
 
-**Design note:** The visual direction, design-system decisions, and Sakura Startup & Customizer behavior are finalized at the product-planning level. Exact token values and visual component specifications still require prototyping and accessibility/performance review. No design tokens or UI components have been implemented.
+**Design note:** The visual direction, design-system decisions, and Sakura Startup & Customizer behavior are finalized at the product-planning level. Initial semantic tokens and host-shell UI components are scaffolded; exact values and visual specifications still require prototyping and accessibility/performance review.
 
 
 ## 13. Initial UI foundation implementation

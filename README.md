@@ -10,7 +10,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 🚧 **Foundation stage — architecture is established and the first browser-first UI shell has been scaffolded.**
 
-This repository currently contains planning documents and placeholder directories. It does not yet contain an installable app, runtime, mini-app manager, registry, or build pipeline. Goals in the documentation are not claims of implemented functionality.
+The repository contains planning documents and an initial browser-first UI scaffold. It does not yet contain an installable Android app, runtime, mini-app manager, app registry, or Android build pipeline. Goals in the documentation are not claims of implemented functionality.
 
 ## What SharpOS is — and is not
 
