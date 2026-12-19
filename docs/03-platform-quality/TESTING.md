@@ -14,7 +14,7 @@ Testing must verify the host platform, mini-app contracts, security boundaries, 
 Test small deterministic functions such as manifest validation, ID/path validation, state transitions, capability matching, and serialization.
 
 ### Contract tests
-Verify that runtime and mini-app interactions follow [HOST_API.md](../02-mini-app-platform/HOST_API.md), [MINI_APP_MANIFEST.md](../01-foundation/MINI_APP_MANIFEST.md), and [LIFECYCLE.md](../02-mini-app-platform/LIFECYCLE.md).
+Verify that runtime and mini-app interactions follow [HOST_API.md](../02-mini-app-platform/HOST_API.md), [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md), and [LIFECYCLE.md](../02-mini-app-platform/LIFECYCLE.md).
 
 ### Integration tests
 Verify discovery, registration, launch, host-service calls, pause/resume, stop, cleanup, and error recovery across platform modules.
@@ -27,8 +27,9 @@ Verify install, launch, background/resume, process death, storage, permissions, 
 
 ## 3. Critical test scenarios
 
-- Invalid JSON, missing manifest fields, duplicate IDs, unsupported manifest versions.
-- Path traversal attempts and invalid entry/icon paths.
+- Invalid bundled manifest JSON, missing fields, duplicate IDs, unsupported manifest versions, and invalid entry/icon paths.
+- Verify v1 registration is limited to bundled built-in mini-apps; local `.sapp` import and installation remain unavailable.
+- If a future package importer is introduced, test archive traversal, unsafe entries, package-size limits, and validation before registration.
 - Unknown, denied, and revoked capabilities.
 - Cross-app storage access attempts.
 - Duplicate start requests and invalid lifecycle transitions.
