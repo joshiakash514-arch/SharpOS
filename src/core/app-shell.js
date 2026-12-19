@@ -133,7 +133,19 @@ export function mountAppShell(root) {
     }
   });
 
-  function updateClock() {\n    const now = new Date();\n    const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });\n    const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });\n    const statusTime = root.querySelector("#status-time");\n    const homeClock = root.querySelector("#home-clock");\n    const homeDate = root.querySelector("#home-date");\n    if (statusTime) statusTime.textContent = time;\n    if (homeClock) homeClock.textContent = time;\n    if (homeDate) homeDate.textContent = date.toUpperCase();\n  }\n  updateClock();\n  const clockTimer = window.setInterval(updateClock, 30000);\n  function onKeyDown(event) { if (event.key === "Escape") { closeDrawer(); nav.hide(); } }
+  function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+    const statusTime = root.querySelector("#status-time");
+    const homeClock = root.querySelector("#home-clock");
+    const homeDate = root.querySelector("#home-date");
+    if (statusTime) statusTime.textContent = time;
+    if (homeClock) homeClock.textContent = time;
+    if (homeDate) homeDate.textContent = date.toUpperCase();
+  }
+  updateClock();
+  const clockTimer = window.setInterval(updateClock, 30000);\n  function onKeyDown(event) { if (event.key === "Escape") { closeDrawer(); nav.hide(); } }
   document.addEventListener("keydown", onKeyDown);
   return () => { sakuraRenderer.destroy(); window.clearInterval(clockTimer); document.removeEventListener("keydown", onKeyDown); nav.destroy(); };
 }
