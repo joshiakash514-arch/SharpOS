@@ -79,16 +79,10 @@ The selected backup retention policy is **smart retention**: keep the latest thr
 This is the **host-managed mini-app update snapshot** policy only. It is separate from user-managed File Manager backups, which retain five successful versions by default and follow the File Manager's own low-storage, protection, encryption, verification, and restore policy. For File Manager backups, reaching a protected backup's configured expiry requires notifying the user and asking whether to extend protection, remove protection while retaining the backup, or delete it; no silent expiry deletion or protection downgrade is allowed. The two backup systems must use separate ownership, metadata, and retention accounting; cleanup in one system must never delete data owned by the other.
 
 ### Data migration
-For schema-changing updates, use a **validated hybrid migration**:
-1. The developer supplies a migration routine and declares source/target data versions.
-2. SharpOS validates migration metadata, compatibility, and execution requirements.
-3. SharpOS backs up existing app data before migration.
-4. SharpOS asks the user to confirm when migration is destructive, potentially incompatible, or otherwise high impact.
-5. The migration runs in a controlled environment with bounded resources and app-scoped access.
-6. SharpOS verifies the resulting data against the declared target version and expected structure.
-7. Recovery options are retained if migration or verification fails.
 
-Migration code and trust boundaries require security review before third-party packages are supported. A mini-app cannot migrate another app's data.
+Use the validated hybrid migration contract in [STORAGE.md](../02-mini-app-platform/STORAGE.md) and the optional manifest metadata in [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md). The host owns each app's committed data-schema version, validates an exact declared source-to-target migration, snapshots existing data before execution, and runs trusted bundled v1 routines against a source snapshot and separate staging namespace. High-impact/destructive changes require explicit user confirmation. The host validates staged output and promotes package plus data through a recoverable transaction; failure or process death must preserve a consistent old or new state, never a partially migrated live namespace.
+
+Migration routines are not a sandbox. V1 is limited to trusted bundled first-party code with host-enforced app-scoped access and resource limits. Third-party migration code requires a separate threat model and execution-boundary review.
 
 ## 5. Mini-app execution and multitasking
 
