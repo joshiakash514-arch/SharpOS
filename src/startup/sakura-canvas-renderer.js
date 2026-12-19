@@ -1,287 +1,61 @@
-/**
- * Lightweight 2D fallback for the Sakura startup tree.
- * Uses a curved trunk, staggered branch hierarchy and a wide asymmetric canopy.
- */
-export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMotion = false } = {}) {
-  if (!canvas || typeof canvas.getContext !== "function") {
-    throw new TypeError("Sakura renderer requires a canvas element.");
-  }
-  const context = canvas.getContext("2d");
-  if (!context) return { mode: "static", start: () => Promise.resolve(), stop: () => {}, destroy: () => {} };
+import { buildTree, QUALITY, radiusAt, smooth } from './sakuraTreeModel.js';
+const BARK = ['#2e2120', '#38262a', '#45303a', '#4d3641', '#523a46'];
 
-  const petalCount = quality === "low" ? 18 : quality === "high" ? 58 : 36;
-  const trunk = {
-    from: [0, 0], c1: [-0.035, -0.2], c2: [0.035, -0.48], to: [0.045, -0.7],
-    start: 0, end: 0.32, width: 0.043
+// Canvas 2D fallback: same tree model, orthographic-ish projection, pre-tinted blossom sprites.
+export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMotion = false, seed = 7, onComplete } = {}) {
+  const M = buildTree(seed, quality === 'high' ? 'medium' : quality), tm = M.times, ctx = canvas.getContext('2d');
+  const sprites = Array.from({ length: 8 }, (_, i) => {
+    const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'), k = i / 7;
+    x.translate(20, 20); x.fillStyle = `rgb(255,${Math.round(148 + 90 * k)},${Math.round(184 + 60 * k)})`;
+    for (let n = 0; n < 5; n++) { x.rotate(1.2566); x.beginPath(); x.ellipse(0, -9, 6.5, 9.5, 0, 0, 6.283); x.fill(); }
+    x.fillStyle = '#c0607c'; x.beginPath(); x.arc(0, 0, 2, 0, 6.283); x.fill(); return c;
+  });
+  const order = M.blossoms.map((_, i) => i).sort((a, b) => M.blossoms[a].p[2] - M.blossoms[b].p[2]);
+  const seeds = M.petals.map(() => [Math.random(), Math.random(), Math.random(), Math.random()]);
+  let W = 800, H = 600, sc = 40, T = 0, raf = 0, last = 0, done = false, running = false;
+  const resize = (w = canvas.clientWidth || 800, h = canvas.clientHeight || 600) => {
+    const d = Math.min(window.devicePixelRatio || 1, (QUALITY[quality] || QUALITY.low).dpr);
+    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); W = w; H = h; sc = Math.min(w / 13.6, h / 11.5);
   };
-  const branches = [];
-  const terminals = [];
-  // Separate surface roots flare outward before the lower trunk narrows.
-  [
-    [-1, 0.26, 0.035], [1, 0.29, 0.04],
-    [-0.45, 0.2, 0.03], [0.5, 0.22, 0.035]
-  ].forEach(([side, reach, width], index) => {
-    branches.push({
-      from: [0, -0.005],
-      c1: [side * reach * 0.25, 0.015],
-      c2: [side * reach * 0.7, 0.035],
-      to: [side * reach, 0.005],
-      start: 0.025 + index * 0.035,
-      end: 0.22 + index * 0.035,
-      width,
-      tipWidth: 0.0025
-    });
-  });
-  const primary = [
-    [-1, 0.29, 0.31, -0.12, 0.17, 0.39],
-    [1, 0.33, 0.34, 0.12, 0.2, 0.41],
-    [-1, 0.43, 0.28, -0.16, 0.3, 0.53],
-    [1, 0.48, 0.3, 0.15, 0.34, 0.57],
-    [-1, 0.57, 0.22, -0.12, 0.45, 0.65],
-    [1, 0.6, 0.24, 0.1, 0.48, 0.68],
-    [1, 0.66, 0.15, 0.08, 0.55, 0.72]
-  ];
-  primary.forEach(([side, y, reach, bend, start, end], index) => {
-    const from = [0.045 + (index % 2) * 0.012, -y];
-    const to = [side * reach, -y - 0.14 - (index % 3) * 0.025];
-    const branch = {
-      from,
-      c1: [side * reach * 0.25, -y - 0.01],
-      c2: [side * reach * 0.68, -y - 0.1 + bend],
-      to,
-      start,
-      end,
-      width: 0.018 - index * 0.001
-    };
-    branches.push(branch);
-    for (let fork = 0; fork < 3; fork += 1) {
-      const t = 0.34 + fork * 0.22;
-      const anchor = cubicPoint(branch, t);
-      const forkSide = fork === 1 ? -side : side;
-      const forkReach = 0.09 + (fork % 2) * 0.025;
-      const secondary = {
-        from: anchor,
-        c1: [anchor[0] + forkSide * forkReach * 0.2, anchor[1] - 0.035],
-        c2: [anchor[0] + forkSide * forkReach * 0.7, anchor[1] - 0.08],
-        to: [anchor[0] + forkSide * forkReach, anchor[1] - 0.12],
-        start: start + 0.13 + fork * 0.018,
-        end: end + 0.12,
-        width: 0.009,
-        tipWidth: 0.0018
-      };
-      branches.push(secondary);
-      terminals.push({ point: secondary.to, seed: index * 10 + fork });
-      for (let twig = 0; twig < 2; twig += 1) {
-        const twigAnchor = cubicPoint(secondary, 0.52 + twig * 0.2);
-        const twigSide = twig === 0 ? -forkSide : forkSide;
-        const twigBranch = {
-          from: twigAnchor,
-          c1: [twigAnchor[0] + twigSide * 0.025, twigAnchor[1] - 0.025],
-          c2: [twigAnchor[0] + twigSide * 0.06, twigAnchor[1] - 0.055],
-          to: [twigAnchor[0] + twigSide * 0.085, twigAnchor[1] - 0.075],
-          start: start + 0.25 + twig * 0.02,
-          end: end + 0.24,
-          width: 0.0045,
-          tipWidth: 0.0008
-        };
-        branches.push(twigBranch);
-        terminals.push({ point: twigBranch.to, seed: index * 20 + fork * 2 + twig });
+  const X = (p) => W / 2 + p[0] * sc * (1 + p[2] * 0.02), Y = (p) => H * 0.88 - p[1] * sc * (1 + p[2] * 0.02);
+  const draw = () => {
+    ctx.fillStyle = '#07050b'; ctx.fillRect(0, 0, W, H);
+    const bl = smooth(tm.bloomBegin, tm.bloomEnd, T), g = ctx.createRadialGradient(W / 2, H * 0.88, 0, W / 2, H * 0.88, sc * 7);
+    g.addColorStop(0, `rgba(255,120,170,${0.3 * bl})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.translate(0, H * 0.88 * 0.4); ctx.scale(1, 0.55); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 2); ctx.restore();
+    ctx.lineCap = 'round';
+    for (const b of [...M.branches].sort((a, c) => a.level - c.level)) {
+      const u = Math.min(1, Math.max(0, (T - b.start) / b.dur)); if (u <= 0) continue;
+      const f = u * (2 - u) * (b.pts.length - 1); ctx.strokeStyle = BARK[b.level];
+      for (let i = 0; i < b.pts.length - 1 && i < f; i++) {
+        const k = Math.min(1, f - i), a = b.pts[i], c = b.pts[i + 1], e = [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k];
+        ctx.lineWidth = Math.max(0.7, radiusAt(b, i / (b.pts.length - 1)) * sc * 2); ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(e), Y(e)); ctx.stroke();
       }
     }
-  });
-
-  function cubicPoint(curve, t) {
-    const u = 1 - t;
-    return [
-      u * u * u * curve.from[0] + 3 * u * u * t * curve.c1[0] + 3 * u * t * t * curve.c2[0] + t * t * t * curve.to[0],
-      u * u * u * curve.from[1] + 3 * u * u * t * curve.c1[1] + 3 * u * t * t * curve.c2[1] + t * t * t * curve.to[1]
-    ];
-  }
-
-  function dimensions() {
-    const bounds = canvas.getBoundingClientRect();
-    const width = Math.max(1, bounds.width || canvas.clientWidth || 320);
-    const height = Math.max(1, bounds.height || canvas.clientHeight || 320);
-    const scale = Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 1.5);
-    const pixelWidth = Math.round(width * scale);
-    const pixelHeight = Math.round(height * scale);
-    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    return { width, height };
-  }
-
-  function strokeCurve(curve, progress, cx, groundY, unit, lineWidth, color, tipWidth = lineWidth * 0.18) {
-    if (progress <= 0) return;
-    const steps = Math.max(3, Math.ceil(30 * Math.min(1, progress)));
-    const points = [];
-    for (let index = 0; index <= steps; index += 1) {
-      const point = cubicPoint(curve, progress * index / steps);
-      points.push([cx + point[0] * unit, groundY + point[1] * unit]);
+    for (const i of order) {
+      const b = M.blossoms[i], s = smooth(0, 1, (T - b.bloom) / 2.2); if (s <= 0) continue;
+      const z = 1 + b.p[2] * 0.02, d = b.size * sc * s * 1.9 * z; ctx.globalAlpha = Math.min(1, s * (0.55 + 0.45 * b.shade));
+      ctx.drawImage(sprites[Math.max(0, Math.min(7, Math.floor(((b.c[1] - 0.58) / 0.4) * 7)))], X(b.p) - d / 2, Y(b.p) - d / 2, d, d);
     }
-    context.strokeStyle = color;
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    // Draw small tapered segments so roots, trunk and branches have distinct silhouettes.
-    for (let index = 1; index < points.length; index += 1) {
-      const t = (index - 1) / Math.max(1, points.length - 2);
-      context.beginPath();
-      context.moveTo(points[index - 1][0], points[index - 1][1]);
-      context.lineTo(points[index][0], points[index][1]);
-      context.lineWidth = Math.max(0.8, (lineWidth + (tipWidth - lineWidth) * t) * unit);
-      context.stroke();
-    }
-  }
-
-  function drawBlossom(x, y, radius, seed, alpha) {
-    context.save();
-    context.globalAlpha = alpha;
-    const palette = ["#f2a0bd", "#ffc0d5", "#ffd9e5", "#e98eae", "#ffe8ed"];
-    for (let petal = 0; petal < 5; petal += 1) {
-      const angle = petal * Math.PI * 2 / 5 + seed * 0.17;
-      context.save();
-      context.translate(x + Math.cos(angle) * radius * 0.42, y + Math.sin(angle) * radius * 0.42);
-      context.rotate(angle);
-      context.fillStyle = palette[(seed + petal) % palette.length];
-      context.beginPath();
-      context.ellipse(0, 0, radius * 0.52, radius * 0.28, 0, 0, Math.PI * 2);
-      context.fill();
-      context.restore();
-    }
-    context.fillStyle = "#f7d6a5";
-    context.beginPath();
-    context.arc(x, y, Math.max(1, radius * 0.12), 0, Math.PI * 2);
-    context.fill();
-    context.restore();
-  }
-
-  function draw(progress = 1, elapsed = 0) {
-    const { width, height } = dimensions();
-    context.clearRect(0, 0, width, height);
-    const unit = Math.min(width * 1.1, height * 0.9);
-    const cx = width * 0.5;
-    const groundY = height * 0.83;
-    const trunkProgress = smooth((progress - trunk.start) / (trunk.end - trunk.start));
-    const branchProgress = smooth((progress - 0.12) / 0.58);
-    const blossomProgress = smooth((progress - 0.48) / 0.2);
-    const shedding = smooth((progress - 0.72) / 0.24);
-
-    context.save();
-    const groundGlow = context.createRadialGradient(cx, groundY, 2, cx, groundY, unit * 0.55);
-    groundGlow.addColorStop(0, "rgba(255,155,190,.19)");
-    groundGlow.addColorStop(1, "rgba(255,155,190,0)");
-    context.fillStyle = groundGlow;
-    context.fillRect(0, groundY - unit * 0.2, width, unit * 0.45);
-    context.fillStyle = "rgba(12,10,14,.9)";
-    context.beginPath();
-    context.ellipse(cx, groundY + 4, unit * 0.48, unit * 0.045, 0, 0, Math.PI * 2);
-    context.fill();
-
-    // A continuous, curved trunk rises from the ground.
-    strokeCurve(trunk, easeOut(trunkProgress), cx, groundY, unit, trunk.width, "#594238", 0.008);
-    strokeCurve({
-      ...trunk,
-      from: [-0.009, -0.012],
-      c1: [-0.04, -0.2],
-      c2: [0.006, -0.48],
-      to: [0.032, -0.69]
-    }, easeOut(trunkProgress), cx, groundY, unit, 0.006, "rgba(190,143,116,.42)");
-
-    // Branches start at their natural attachment points and grow along curved paths.
-    branches.forEach(branch => {
-      const local = smooth((progress - branch.start) / (branch.end - branch.start));
-      strokeCurve(branch, easeOut(local), cx, groundY, unit, branch.width, "#67483b", branch.tipWidth);
+    ctx.globalAlpha = 1;
+    if (!reducedMotion) M.petals.forEach((o, i) => {
+      const [a, b2, c, e] = seeds[i], v = 0.32 + a * 0.28, P = o[1] / v + 2.5, t = T - tm.petalStart - b2 * P * 0.9; if (t < 0) return;
+      const tau = t % P, al = smooth(0, 0.8, tau) * (1 - smooth(P - 1.4, P, tau)); if (al < 0.02) return;
+      const p = [o[0] + 0.55 * tau * (0.25 + c * 0.3) + Math.sin(tau * 0.9 + e * 6.28) * 0.35, Math.max(o[1] - v * tau, 0.03), o[2]];
+      ctx.save(); ctx.translate(X(p), Y(p)); ctx.rotate(tau * (0.8 + a) + e * 6.28); ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#ffc8d8';
+      ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.05, sc * (0.09 + c * 0.04), 0, 0, 6.283); ctx.fill(); ctx.restore();
     });
-
-    // Blossoms form a broad, uneven canopy that follows the twig tips.
-    if (blossomProgress > 0) {
-      const count = quality === "low" ? 34 : 58;
-      for (let index = 0; index < count; index += 1) {
-        const terminal = terminals[index % terminals.length];
-        const point = terminal.point;
-        const spreadX = Math.sin(index * 2.13) * 0.055;
-        const spreadY = Math.cos(index * 1.61) * 0.045;
-        const local = smooth((blossomProgress - (index % 11) * 0.012) / 0.24) * (1 - shedding * 0.3);
-        drawBlossom(cx + (point[0] + spreadX) * unit, groundY + (point[1] + spreadY) * unit, unit * (0.012 + (index % 3) * 0.002), index, local * 0.92);
-      }
-    }
-
-    if (shedding > 0) {
-      for (let index = 0; index < petalCount; index += 1) {
-        const t = (elapsed * 0.000055 + index * 0.173) % 1;
-        const breeze = Math.sin(t * 5 + index * 1.8);
-        const x = cx + breeze * unit * 0.25 + Math.sin(index * 4.1) * unit * 0.12;
-        const y = groundY - unit * 0.72 + t * unit * 0.84;
-        context.save();
-        context.globalAlpha = Math.min(1, t * 4, (1 - t) * 2.5) * shedding * 0.78;
-        context.translate(x, y);
-        context.rotate(breeze * 0.9);
-        context.fillStyle = index % 3 === 0 ? "#ffe0e9" : "#f7a9c5";
-        context.beginPath();
-        context.ellipse(0, 0, unit * 0.006, unit * 0.012, 0, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-      }
-    }
-    context.restore();
-  }
-
-  function smooth(value) {
-    const t = Math.max(0, Math.min(1, value));
-    return t * t * (3 - 2 * t);
-  }
-
-  let frameId = null;
-  let resolveRun = null;
-  let running = false;
-  let startedAt = 0;
-  let durationMs = 14500;
-
-  function stop() {
-    running = false;
-    if (frameId !== null) cancelAnimationFrame(frameId);
-    frameId = null;
-    if (resolveRun) {
-      resolveRun();
-      resolveRun = null;
-    }
-  }
-
-  function start({ duration = 14500 } = {}) {
-    stop();
-    durationMs = Math.max(1000, duration);
-    if (reducedMotion) {
-      draw(1, durationMs);
-      return Promise.resolve();
-    }
-    running = true;
-    startedAt = performance.now();
-    return new Promise(resolve => {
-      resolveRun = resolve;
-      const tick = now => {
-        if (!running) return;
-        const elapsed = now - startedAt;
-        draw(Math.min(1, elapsed / durationMs), elapsed);
-        if (elapsed >= durationMs) {
-          running = false;
-          frameId = null;
-          resolveRun?.();
-          resolveRun = null;
-          return;
-        }
-        frameId = requestAnimationFrame(tick);
-      };
-      frameId = requestAnimationFrame(tick);
-    });
-  }
-
+    ctx.globalAlpha = 1;
+  };
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame); T += Math.min(0.05, (now - last) / 1000); last = now; draw();
+    if (!done && T >= tm.done) { done = true; onComplete?.(); }
+  };
+  resize();
   return {
-    mode: "canvas-2d",
-    start,
-    stop,
-    destroy() {
-      stop();
-      context.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    duration: tm.done, resize,
+    start() { if (running) return; running = true; last = performance.now(); if (reducedMotion) { T = tm.petalStart; draw(); done = true; onComplete?.(); } else raf = requestAnimationFrame(frame); },
+    stop() { running = false; cancelAnimationFrame(raf); },
+    dispose() { this.stop(); ctx.clearRect(0, 0, W, H); },
   };
 }
