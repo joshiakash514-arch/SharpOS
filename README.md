@@ -10,7 +10,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 🚧 **Foundation stage — architecture and project structure are being established.**
 
-This repository currently contains planning documents and placeholder directories. It does not yet contain an installable app, runtime, mini-app manager, registry, or build pipeline. Goals in the documentation are not claims of implemented functionality.
+This repository contains the planning specifications and the initial Vite browser scaffold. It does not yet contain an implemented host runtime, mini-app manager, registry, native Android project, or installable APK. Goals in the documentation are not claims of implemented functionality.
 
 ## What SharpOS is — and is not
 
@@ -89,7 +89,25 @@ All specifications are proposals until implementation and testing confirm their 
 
 ## Development
 
-Implementation has not started. Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages it as an Android application through Capacitor.
+The initial browser scaffold is now present. It uses Vite, Vanilla JavaScript ES modules, and a minimal host bootstrap boundary. It is intentionally not the finished SharpOS interface or runtime.
+
+### Local development
+
+Use Node.js 24 or newer (see `.nvmrc`), then run:
+
+```bash
+npm install
+npm run dev
+```
+
+Run the scaffold test and production browser build with:
+
+```bash
+npm test
+npm run build
+```
+
+The exact dependency versions are pinned in `package.json`. Commit the generated `package-lock.json` when dependencies are installed in the supported Node 24 environment. The Capacitor configuration is present, but the native Android project still needs to be generated and validated; no APK is available yet.
 
 ## License
 
