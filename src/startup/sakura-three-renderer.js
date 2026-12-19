@@ -18,42 +18,89 @@ function seeded(seed = 1717) {
 function buildTree(scene, random) {
   const branches = [];
   const blossoms = [];
-  const origin = new THREE.Vector3(0, 0, 0);
+  const up = new THREE.Vector3(0, 1, 0);
 
-  function grow(start, direction, length, radius, depth, order) {
+  // A gently curved central trunk gives the tree a visible, continuous backbone.
+  const trunkPoints = [
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.05, 0.85, -0.015),
+    new THREE.Vector3(0.02, 1.75, 0.035),
+    new THREE.Vector3(-0.08, 2.7, 0.06),
+    new THREE.Vector3(-0.04, 3.65, 0.02),
+    new THREE.Vector3(0.08, 4.55, -0.035),
+    new THREE.Vector3(0.12, 5.25, -0.02)
+  ];
+  branches.push({ points: trunkPoints, radius: 0.2, depth: 0, order: 0 });
+
+  function makeBranch(start, direction, length, radius, depth, order, azimuth) {
     const points = [start.clone()];
     let point = start.clone();
-    let heading = direction.clone();
-    const steps = depth < 2 ? 7 : 4;
+    let heading = direction.clone().normalize();
+    const steps = depth === 1 ? 6 : 5;
+
     for (let step = 0; step < steps; step += 1) {
+      const outward = new THREE.Vector3(Math.cos(azimuth), 0, Math.sin(azimuth));
+      heading.addScaledVector(outward, 0.025 + random() * 0.035);
       heading.add(new THREE.Vector3(
-        (random() - 0.5) * (depth < 2 ? 0.12 : 0.24),
-        0.035 + random() * 0.06,
-        (random() - 0.5) * (depth < 2 ? 0.12 : 0.24)
+        (random() - 0.5) * 0.11,
+        0.018 + random() * 0.045,
+        (random() - 0.5) * 0.11
       )).normalize();
       point = point.clone().addScaledVector(heading, length / steps);
       points.push(point);
     }
-    branches.push({ points, radius, depth, order: depth * 0.13 + random() * 0.04 });
-    if (depth >= 5 || radius < 0.018) {
+
+    branches.push({ points, radius, depth, order });
+    if (depth >= 3 || radius < 0.012) {
       blossoms.push(point.clone());
       return;
     }
 
-    const count = depth < 2 ? 3 : 2;
-    for (let index = 0; index < count; index += 1) {
-      const spread = (index - (count - 1) / 2) * 0.62 + (random() - 0.5) * 0.3;
-      const next = heading.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spread);
-      next.x += (random() - 0.5) * 0.35;
-      next.y += depth < 2 ? 0.18 : -0.04;
-      next.normalize();
-      grow(point, next, length * (0.68 + random() * 0.08), radius * 0.68, depth + 1, order + (index + 1) / (count + 1));
+    // Split along the limb rather than sending every branch to one crown point.
+    const splitPoint = points[Math.max(2, Math.floor(points.length * 0.68))];
+    const childCount = depth === 1 ? 2 : 2;
+    for (let child = 0; child < childCount; child += 1) {
+      const side = child === 0 ? -1 : 1;
+      const spread = side * (0.48 + random() * 0.22);
+      const childDirection = heading.clone()
+        .applyAxisAngle(up, spread)
+        .addScaledVector(new THREE.Vector3(Math.cos(azimuth), 0, Math.sin(azimuth)), 0.22)
+        .add(new THREE.Vector3(0, 0.16 + random() * 0.12, 0))
+        .normalize();
+      makeBranch(
+        splitPoint,
+        childDirection,
+        length * (0.62 + random() * 0.08),
+        radius * 0.62,
+        depth + 1,
+        order + 0.13 + random() * 0.035,
+        azimuth + spread
+      );
     }
   }
 
-  grow(origin, new THREE.Vector3(0.05, 1, 0).normalize(), 2.15, 0.19, 0, 0);
+  // Primary limbs start at several heights around the trunk and fan in all directions.
+  const levels = [1.55, 2.15, 2.75, 3.35, 3.95, 4.5, 4.95];
+  levels.forEach((height, level) => {
+    const count = level < 2 ? 3 : 4;
+    for (let index = 0; index < count; index += 1) {
+      const azimuth = (Math.PI * 2 * index) / count + level * 0.73 + (random() - 0.5) * 0.28;
+      const outward = new THREE.Vector3(Math.cos(azimuth), 0, Math.sin(azimuth));
+      const start = new THREE.Vector3(
+        Math.sin(height * 0.7) * 0.09,
+        height,
+        Math.cos(height * 0.55) * 0.05
+      );
+      const direction = outward.clone().multiplyScalar(0.78 + random() * 0.12)
+        .add(new THREE.Vector3(0, 0.48 + random() * 0.18, 0))
+        .normalize();
+      makeBranch(start, direction, 1.25 + random() * 0.48, 0.085 - level * 0.004, 1, 0.12 + level * 0.012, azimuth);
+    }
+  });
+
+  // The early growth pass is a muted bud/branch tint, not a glowing lime wireframe.
   const skeletonMaterial = new THREE.LineBasicMaterial({
-    color: 0x8cff9b, transparent: true, opacity: 0, blending: THREE.AdditiveBlending
+    color: 0x78906d, transparent: true, opacity: 0
   });
   const barkMaterial = new THREE.MeshStandardMaterial({
     color: 0x795044, roughness: 0.94, metalness: 0.02, transparent: true, opacity: 0
@@ -64,18 +111,14 @@ function buildTree(scene, random) {
     const curve = new THREE.CatmullRomCurve3(branch.points);
     const line = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(branch.points),
-      skeletonMaterial
+      skeletonMaterial.clone()
     );
-    line.userData.order = branch.order;
-    line.material = skeletonMaterial.clone();
     scene.add(line);
 
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, branch.points.length * 3, branch.radius, branch.depth < 2 ? 7 : 5, false),
-      barkMaterial
+      new THREE.TubeGeometry(curve, branch.points.length * 4, branch.radius, branch.depth === 0 ? 9 : 6, false),
+      barkMaterial.clone()
     );
-    tube.userData.order = branch.order;
-    tube.material = barkMaterial.clone();
     scene.add(tube);
     branchMeshes.push({ line, tube, depth: branch.depth, order: branch.order });
   });
@@ -86,14 +129,15 @@ function buildTree(scene, random) {
     color: 0xff8fba, emissive: 0x6c173d, emissiveIntensity: 0.65,
     roughness: 0.62, transparent: true, opacity: 0
   });
-  const flowerCount = Math.min(150, blossoms.length * 3);
+  const flowerCount = Math.min(190, Math.max(90, blossoms.length * 2));
   const flowerMesh = new THREE.InstancedMesh(petalGeometry, flowerMaterial, flowerCount * 5);
   flowerMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const dummy = new THREE.Object3D();
   let instance = 0;
   for (let flower = 0; flower < flowerCount; flower += 1) {
-    const base = blossoms[flower % blossoms.length].clone().add(new THREE.Vector3(
-      (random() - 0.5) * 0.62, (random() - 0.5) * 0.46, (random() - 0.5) * 0.62
+    const anchor = blossoms[flower % blossoms.length];
+    const base = anchor.clone().add(new THREE.Vector3(
+      (random() - 0.5) * 0.5, (random() - 0.5) * 0.36, (random() - 0.5) * 0.5
     ));
     for (let petal = 0; petal < 5; petal += 1) {
       const angle = petal * Math.PI * 2 / 5 + random() * 0.2;
@@ -200,7 +244,7 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
 
     for (const branch of tree.branchMeshes) {
       const reveal = smooth((growth - branch.order * 0.12) / 0.72);
-      branch.line.material.opacity = (1 - wood) * reveal * 0.9;
+      branch.line.material.opacity = (1 - wood) * reveal * (branch.depth === 0 ? 0.16 : 0.28);
       branch.tube.material.opacity = wood * reveal;
     }
     tree.flowerMaterial.opacity = bloomProgress;
