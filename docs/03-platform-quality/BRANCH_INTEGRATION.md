@@ -68,6 +68,12 @@ The core branch now has an internal `createHostRuntime({ initialize })` coordina
 
 This is not yet the complete UI composition contract. The initializer must return only an explicitly approved UI-facing adapter; the runtime does not expose the service registry, capability authority, native plugin handles, or service implementations. The UI mount/disposer integration and real service initialization remain follow-up work.
 
+## 3.2 Launcher-facing adapter boundary
+
+The core branch now defines `createUiHostAdapter({ navigation, preferences? })`. It accepts a required `navigation.open(routeId, params)` facade and an optional preferences facade with `getSnapshot()` and `subscribe(listener)`. The resulting object and nested facades are frozen and host-branded in a private `WeakSet`.
+
+`createHostRuntime` rejects arbitrary objects and accepts only an adapter issued by this factory. This is an API-shape guard, not a substitute for authorization: every facade method must still delegate to a host service that validates the active runtime, route, capability, arguments, and lifecycle state. Do not pass the registry, capability authority, native plugin handles, or unrestricted DOM/browser objects into the adapter.
+
 ## 4. Dependency and toolchain reconciliation
 
 The current branch candidates differ:
