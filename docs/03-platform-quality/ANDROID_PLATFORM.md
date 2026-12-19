@@ -77,7 +77,7 @@ Important compatibility rules:
 - Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible versions; current core/CLI/android packages are pinned to 9.2.0. Generate and commit `package-lock.json` from a clean Node 24 install before treating dependency resolution as reproducible.
 - Do not add Google Services, Kotlin, Cordova, NDK, or other build plugins unless a selected feature actually requires them. Capacitor 9 makes Cordova compatibility optional; avoid carrying unused Cordova modules or stale Gradle references.
 - Use the Gradle wrapper committed with the project and a documented JDK selection. AGP 9.4 requires Gradle 9.6.0 or newer; the candidate pins the minimum compatible 9.6.0 baseline. Local Android Studio and CI must use the same Gradle/JDK combination.
-- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded. The current API 37 SDK candidate is preview-only; revisit release targeting when Android 17 reaches platform stability.
+- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded. The current API 37 SDK candidate is preview-only; revisit release targeting when Android 17 reaches platform stability. The optional Android scaffold smoke-test job in GitHub Actions is manual-only because the standard runner's stable SDK package channel does not expose the Android 17 preview platform package. Do not interpret its current failure to provision API 37 as an application compile failure.
 
 ### Initial build smoke-test sequence
 
