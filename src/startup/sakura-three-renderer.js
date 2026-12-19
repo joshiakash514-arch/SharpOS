@@ -137,8 +137,9 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x030205);
   scene.fog = new THREE.FogExp2(0x100711, 0.035);
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
-  camera.position.set(7.2, 3.8, 9.4);
+  const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 100);
+  // Frame the complete tree canopy with breathing room on desktop and narrow mobile canvases.
+  camera.position.set(10.2, 5.0, 11.4);
   const ambient = new THREE.HemisphereLight(0xffd7e8, 0x24121d, 1.0);
   const key = new THREE.DirectionalLight(0xffe4ed, 2.1);
   key.position.set(5, 8, 5);
@@ -228,11 +229,14 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     });
     falling.instanceMatrix.needsUpdate = true;
 
-    const orbit = seconds * 0.035;
-    const radius = 9.4 - smooth((seconds - 11) / 3.5) * 2.2;
-    camera.position.set(Math.cos(orbit) * radius, 3.1 + smooth(seconds / 9) * 0.7, Math.sin(orbit) * radius);
-    camera.lookAt(0, 2.05 + smooth((seconds - 10) / 4) * 0.45, 0);
-    bloom.strength = 0.35 + bloomProgress * 0.58;
+    // A restrained, eased orbit and gentle push-in keep the whole tree in frame.
+    const cameraProgress = smooth(seconds / 14.5);
+    const orbit = cameraProgress * 0.42 - 0.22;
+    const radius = 14.8 - cameraProgress * 1.35;
+    const cameraHeight = 5.0 + smooth(seconds / 14.5) * 0.35;
+    camera.position.set(Math.cos(orbit) * radius, cameraHeight, Math.sin(orbit) * radius);
+    camera.lookAt(0, 3.15 + smooth((seconds - 9) / 5.5) * 0.18, 0);
+    bloom.strength = 0.28 + bloomProgress * 0.42;
     composer.render();
   }
 
