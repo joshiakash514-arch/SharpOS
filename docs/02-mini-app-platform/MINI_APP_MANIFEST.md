@@ -168,3 +168,12 @@ This is a proposed manifest contract. Exact JSON Schema, numeric bounds, and imp
 
 ---
 
+## 13. Dashboard widget declarations
+
+A manifest may include an optional `widgets` array for dashboard widget types provided by the mini-app. The host validates every declaration before making that widget type available. V1 providers are bundled first-party mini-apps only.
+
+Each declaration must describe a stable provider-local widget ID, display metadata, provider entry reference, minimum/maximum/default dimensions, configuration schema/defaults, refresh class, requested widget capabilities/data sources, and declared action IDs with input schemas. The authoritative provider identity is the app ID validated by the host; a widget declaration cannot nominate another provider.
+
+Widget declarations do not grant permissions. Widget capabilities are requested and granted independently from the parent mini-app's general capabilities. A widget cannot inherit every parent-app grant. Unknown widget capabilities, unsupported refresh classes, duplicate IDs, invalid schemas, and out-of-bounds dimensions are rejected. Invalid widget declarations should make only the affected widget unavailable where the manifest remains structurally valid.
+
+The exact field names, JSON Schema dialect, numeric bounds, and provider entry interface must be finalized with the Widget API contract in [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md). Widget code returns validated data snapshots; it does not supply executable markup or arbitrary navigation.
