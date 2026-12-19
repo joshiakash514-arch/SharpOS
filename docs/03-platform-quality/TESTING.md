@@ -131,3 +131,23 @@ The Runtime & Host API questionnaire is complete: **18 decisions across three ro
 - Recovery after host/service restart, process death, interrupted async work, and partial cleanup.
 
 Passing tests must be demonstrated by an implemented automated suite; this specification does not claim that these tests or runtime controls currently exist.
+
+## 9. Mini-app update and migration tests
+
+Before update/migration behavior is considered implemented, automate coverage for:
+
+- Manifest schema validation, exact source/target matching, duplicate/ambiguous declarations, unsupported versions, missing routines, and downgrade rejection.
+- Package validation and compatibility checks before any migration code executes.
+- Host-owned data-schema metadata; mini-app code cannot change the committed schema version directly.
+- Source snapshot immutability and staging writes restricted to the originating app namespace.
+- Rejection of cross-app access, platform-private access, raw filesystem/native bridge access, and undeclared migration entry paths.
+- Output validation, malformed records, quota/size limits, bounded execution, cancellation, and timeout behavior.
+- User confirmation for destructive, potentially incompatible, or high-impact migrations.
+- Snapshot creation and integrity verification before migration; low-storage and snapshot-failure behavior.
+- Failures at each transaction phase, including process death during snapshot, migration, verification, activation, and commit.
+- Recovery that yields either the previous consistent package/data pair or the fully verified new pair, never a partially migrated live namespace.
+- Automatic rollback only before the updated app is accepted as healthy; user-directed recovery after that point must disclose potential loss of post-update changes.
+- Retention behavior for the latest three update snapshots, protected snapshots, manual deletion, and unresolved transaction recovery snapshots.
+- Separation between host-managed mini-app update snapshots and File Manager user-managed backups.
+
+A passing specification checklist is not evidence that migration code or automated tests already exist.
