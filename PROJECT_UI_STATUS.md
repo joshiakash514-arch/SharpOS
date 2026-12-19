@@ -76,7 +76,21 @@ The following foundation files have been added on `product-ui`:
 
 Foundation behavior includes a browser-first host shell, provisional semantic Light/Dark tokens, basic navigation surfaces/placeholders, route metadata and a safe theme-preference adapter. It is a scaffold, not a functioning Android host or mini-app runtime.
 
-### Mobile OS launcher UI (latest implementation)\n- Replaced the website-style top header and welcome/quick-card dashboard with an OS-style full-screen shell.\n- Added a status bar, live local clock/date, Sakura identity widget, home app icons, persistent bottom dock and gesture indicator.\n- Added responsive mobile-first wallpaper styling and safe-area-aware dock positioning.\n- App Library, Recent Apps and Settings remain foundation destinations; Files is visibly marked as coming soon.\n- Browser visual review and interaction/accessibility checks are still required.\n\n### Sakura startup scene (latest implementation)
+### Mobile OS launcher UI (current browser foundation)
+
+The first mobile-OS visual pass is implemented in `src/core/app-shell.js` and `src/styles/global.css`:
+- Replaced the conventional website-style welcome/dashboard presentation with a full-screen, phone-shaped launcher shell.
+- Added a status bar with a live local clock, device-style indicator placeholders, and a quick-settings/menu entry point.
+- Added a large Home clock/date, Sakura identity widget, app-icon grid, persistent bottom dock, and gesture navigation indicator.
+- Added a slide-out drawer with manual Light/Dark selection.
+- Added responsive sizing and Android safe-area-aware spacing.
+- App Library, Recent Apps, and Settings are still placeholder destinations; Files is visibly marked as coming soon.
+- The current status, Wi-Fi, and battery symbols are visual placeholders, not readings from Android system services.
+- Browser visual review has been performed by the user at a basic level and the current pass was accepted as good for now. Interaction, accessibility, viewport, and Android WebView checks remain outstanding.
+
+This is a mobile-OS-inspired host UI running in a browser preview. It is not an Android launcher or an installable OS.
+
+### Sakura startup scene (current implementation)
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
@@ -123,12 +137,16 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 
 ## 8. Immediate next steps
 
-1. Sync the latest `product-ui` branch and run `npm run check` to verify the tree geometry revision and vendor chunk split.
-2. Review the Three.js startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion and WebGL fallback behavior.
-3. Tune the tree silhouette, branch spread, camera framing, bloom intensity and sequence timing from the next visual review.
-4. Add automatic quality selection only after defining measurable device/performance signals.
-5. Keep docs and this handover file synchronized with verified implementation.
-6. Move to Android packaging only after the browser foundation and proposed toolchain are ready for validation.
+1. Continue refining the mobile OS Home screen: app icon system, dock behavior, wallpaper/background, responsive layouts, and touch interactions.
+2. Build a functional full-screen App Library with search, categories, sorting, favourites, and empty states using real registered app metadata when available.
+3. Build the Settings information architecture and functional appearance/device preference screens; keep unavailable native settings clearly marked.
+4. Add a Quick Settings / notification shade with honest browser-preview behavior and a documented native integration contract for real Android status.
+5. Add Recent Apps behavior and Android-style Back / Escape handling across overlays and destinations.
+6. Add browser UI and interaction tests, keyboard/accessibility checks, and viewport screenshots.
+7. Re-verify the latest Sakura tree geometry, startup fallback, reduced-motion behavior, and chunk split in the browser and on lower-resource Android hardware.
+8. Define and implement real host bootstrap, app registry, lifecycle, and Host API contracts before connecting production mini-apps.
+9. Validate the Capacitor/Android toolchain and API 29 baseline, then test emulator and physical devices before claiming Android compatibility.
+10. Keep this handover and the relevant docs synchronized with verified implementation.
 
 ## 9. Working with this handover in a new chat
 
