@@ -25,38 +25,7 @@ jobs:
         with:
           node-version: 24
 
-      # Until package-lock.json is committed, install resolves the exact
-      # direct versions from package.json and creates a runner-local lockfile.
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Build browser application
-        run: npm run build
-
-  reproducible-install:
-    name: Lockfile and clean-install validation
-    if: github.event_name == 'push' && github.ref == 'refs/heads/core-platform'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out core-platform
-        uses: actions/checkout@v4
-        with:
-          ref: core-platform
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Generate or refresh package lock
-        run: npm install --package-lock-only --no-audit --no-fund
-
-      - name: Verify clean lockfile install
+      - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Run unit tests
@@ -64,15 +33,3 @@ jobs:
 
       - name: Build browser application
         run: npm run build
-
-      - name: Commit lockfile when changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "package-lock.json is already up to date."
-          else
-            git commit -m "build: add reproducible npm lockfile"
-            git push origin HEAD:core-platform
-          fi
