@@ -2,6 +2,7 @@ import { createNavigation } from "../components/navigation.js";
 import { isRouteId, ROUTES } from "../config/app.js";
 import { readThemePreference, writeThemePreference } from "../services/preferences.js";
 import { coordinateStartup } from "../startup/startup-coordinator.js";
+import { createSakuraRenderer } from "../startup/sakura-renderer.js";
 
 const routes = ROUTES;
 
@@ -32,21 +33,28 @@ export function mountAppShell(root) {
 
   const frame = root.querySelector(".app-frame");
   const mainContent = root.querySelector(".main-content");
-  frame.insertAdjacentHTML("afterbegin", '<section class="sakura-startup" role="status" aria-live="polite" aria-label="Starting SharpOS"><div class="sakura-startup__scene" aria-hidden="true"><span class="sakura-startup__halo"></span><span class="sakura-startup__branch"></span><span class="sakura-startup__symbol">桜</span><span class="sakura-startup__petal sakura-startup__petal--one"></span><span class="sakura-startup__petal sakura-startup__petal--two"></span><span class="sakura-startup__petal sakura-startup__petal--three"></span><span class="sakura-startup__petal sakura-startup__petal--four"></span></div><p class="sakura-startup__brand">SHARPOS</p><p class="sakura-startup__message">A moment to bloom.</p><span class="sakura-startup__error" hidden>SharpOS could not finish starting. Refresh to try again.</span></section>');
+  frame.insertAdjacentHTML("afterbegin", '<section class="sakura-startup" role="status" aria-live="polite" aria-label="Starting SharpOS"><div class="sakura-startup__scene" aria-hidden="true"><canvas class="sakura-startup__canvas"></canvas><span class="sakura-startup__halo"></span><span class="sakura-startup__branch"></span><span class="sakura-startup__symbol">桜</span><span class="sakura-startup__petal sakura-startup__petal--one"></span><span class="sakura-startup__petal sakura-startup__petal--two"></span><span class="sakura-startup__petal sakura-startup__petal--three"></span><span class="sakura-startup__petal sakura-startup__petal--four"></span></div><p class="sakura-startup__brand">SHARPOS</p><p class="sakura-startup__message">A moment to bloom.</p><span class="sakura-startup__error" hidden>SharpOS could not finish starting. Refresh to try again.</span></section>');
   const startupScreen = frame.querySelector(".sakura-startup");
   mainContent.inert = true;
   mainContent.setAttribute("aria-hidden", "true");
 
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const sakuraRenderer = createSakuraRenderer({
+    canvas: startupScreen.querySelector(".sakura-startup__canvas"),
+    quality: "auto",
+    reducedMotion
+  });
+
   function playStartupAnimation() {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      return Promise.resolve();
-    }
+    const renderTask = sakuraRenderer.start({ duration: 2400 });
+    if (reducedMotion) return renderTask;
     const symbol = startupScreen.querySelector(".sakura-startup__symbol");
-    return new Promise(resolve => {
+    const symbolTask = new Promise(resolve => {
       symbol.addEventListener("animationend", event => {
         if (event.target === symbol && event.animationName === "sakura-bloom-in") resolve();
       });
     });
+    return Promise.all([renderTask, symbolTask]);
   }
 
   async function initializeBrowserPreview() {
@@ -61,16 +69,19 @@ export function mountAppShell(root) {
     startupScreen.classList.add("is-leaving");
     startupScreen.addEventListener("transitionend", event => {
       if (event.target !== startupScreen) return;
+      sakuraRenderer.destroy();
       startupScreen.remove();
       mainContent.inert = false;
       mainContent.removeAttribute("aria-hidden");
     }, { once: true });
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion) {
+      sakuraRenderer.destroy();
       startupScreen.remove();
       mainContent.inert = false;
       mainContent.removeAttribute("aria-hidden");
     }
   }).catch(() => {
+    sakuraRenderer.destroy();
     startupScreen.classList.add("has-error");
     startupScreen.querySelector(".sakura-startup__error").hidden = false;
   });
@@ -132,5 +143,5 @@ export function mountAppShell(root) {
 
   function onKeyDown(event) { if (event.key === "Escape") { closeDrawer(); nav.hide(); } }
   document.addEventListener("keydown", onKeyDown);
-  return () => { document.removeEventListener("keydown", onKeyDown); nav.destroy(); };
+  return () => { sakuraRenderer.destroy(); document.removeEventListener("keydown", onKeyDown); nav.destroy(); };
 }
