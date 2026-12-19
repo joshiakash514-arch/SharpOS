@@ -29,7 +29,7 @@ The repository is `joshiakash514-arch/SharpOS`.
 - HTML5, CSS3, vanilla JavaScript ES modules.
 - Vite + Node.js/npm for browser-first development.
 - Capacitor and native Android project for future Android packaging.
-- Three.js is the planned primary Sakura startup renderer, with lightweight 2D and static fallbacks.
+- Three.js is implemented as the primary Sakura startup renderer, with a retained Canvas 2D fallback and a still-scene reduced-motion path.
 - Android 10 / API 29 is the intended minimum compatibility baseline. The exact toolchain and SDK candidate still need validation; no APK build has yet verified it.
 
 ### Design identity
@@ -76,25 +76,27 @@ The following foundation files have been added on `product-ui`:
 
 Foundation behavior includes a browser-first host shell, provisional semantic Light/Dark tokens, basic navigation surfaces/placeholders, route metadata and a safe theme-preference adapter. It is a scaffold, not a functioning Android host or mini-app runtime.
 
-### Sakura startup preview (latest implementation)
+### Sakura startup scene (latest implementation)
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
-- `src/startup/sakura-renderer.js` — Canvas 2D renderer adapter with `start`, `stop`, and `destroy` lifecycle methods.
-- Startup overlay and Canvas 2D Sakura preview integrated into `src/core/app-shell.js` and `src/styles/global.css`.
-- Renderer draws a procedural blossom tree and drifting petals; particle count has low/auto/high quality presets and device-pixel ratio is capped.
-- Reduced-motion mode renders a still scene; missing Canvas 2D support degrades to a static no-op fallback.
-- `tests/unit/sakura-renderer.test.js` covers invalid input, no-Canvas fallback and reduced-motion rendering.
+- `src/startup/sakura-three-renderer.js` — procedural Three.js tree, staged branch growth and bark reveal, blossom clusters, falling petals, camera motion and bloom post-processing.
+- `src/startup/sakura-renderer.js` — renderer adapter that selects Three.js and falls back to the Canvas 2D renderer if WebGL setup fails.
+- `src/startup/sakura-canvas-renderer.js` — retained lightweight 2D fallback.
+- Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
+- The scene is a finite ~14.5-second sequence rather than a loop; startup coordination still waits for animation and browser initialization.
+- Reduced-motion mode renders a still completed scene; device-pixel ratio and particle count are capped.
+- `tests/unit/sakura-renderer.test.js` covers Canvas fallback, no-Canvas behavior, reduced motion, and adapter fallback when WebGL setup fails.
 - Home content remains unavailable until startup animation and placeholder browser initialization both complete.
 - README and Testing documentation describe current limitations.
 
-The browser initialization is deliberately a placeholder. Three.js primary renderer, automatic renderer selection/quality adaptation, real host bootstrap, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**.
+The browser initialization is deliberately a placeholder. Real host bootstrap, measured automatic quality adaptation, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**. Three.js is now a runtime dependency; run `npm install` after syncing.
 
 ## 6. Current testing status
 
 ### User-confirmed local verification
 - The user ran `npm run check` on the latest Sakura startup coordinator version: **12 tests passed, 0 failed**, and Vite production build succeeded.
-- The user has not yet run the newly added Canvas 2D renderer commits locally; request a fresh `npm run check` after syncing those changes.
+- The user has not yet run the Three.js renderer update locally; request `npm install` followed by `npm run check`, then a browser visual review.
 - Node.js 22.12+ is required by the project. A fresh extracted folder needs `npm install`; overwriting source files in an existing folder normally does not require reinstalling unless dependencies changed.
 - A local `package-lock.json` may exist from the user's install, but it was not included in the earlier GitHub foundation commits. Check repository state before changing lockfile/dependency setup.
 
@@ -120,8 +122,8 @@ The browser initialization is deliberately a placeholder. Three.js primary rende
 ## 8. Immediate next steps
 
 1. Sync the latest `product-ui` branch and run `npm run check` to verify the Canvas 2D renderer additions.
-2. Review the startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion behavior.
-3. Implement the Three.js renderer behind the existing adapter contract, preserving Canvas 2D/static fallback behavior.
+2. Review the new Three.js startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion and WebGL fallback behavior.
+3. Tune tree silhouette, camera framing, bloom intensity and sequence timing from the user's visual feedback.
 4. Add automatic quality selection only after defining measurable device/performance signals.
 5. Keep docs and this handover file synchronized with verified implementation.
 6. Move to Android packaging only after the browser foundation and proposed toolchain are ready for validation.
