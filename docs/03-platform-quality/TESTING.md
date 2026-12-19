@@ -122,7 +122,7 @@ A feature is not complete until:
 
 ---
 
-**Testing note:** The initial unit suite covers pure configuration and preference helpers only. It is not evidence that browser UI, platform contracts, or Android behavior have been verified.
+**Testing note:** Unit tests cover pure configuration and preference helpers, startup coordination, and the Canvas 2D renderer adapter with mocked canvas contexts. They are not evidence that the rendered browser UI, platform contracts, or Android behavior have been verified.
 
 
 ## Sakura startup preview
