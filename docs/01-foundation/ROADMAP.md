@@ -14,6 +14,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define capability and permission management.
 - [x] Define runtime responsibilities and security limitations.
 - [x] Define Android platform planning and compatibility approach.
+- [x] Research and document a provisional Capacitor 9 / Android 10+ toolchain candidate; actual project pinning and build validation remain pending.
 - [x] Define design-system principles.
 - [x] Define testing and release strategies.
 - [x] Choose built-in mini-apps only for v1; no local `.sapp` sideloading.
