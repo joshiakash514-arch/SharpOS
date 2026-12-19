@@ -18,6 +18,10 @@ This repository currently contains planning documents and placeholder directorie
 - **It is not:** an Android launcher, a replacement operating system, or simply a website.
 - **It is not:** a collection of unrelated full Android APKs. Its mini-apps are designed to run inside the SharpOS environment.
 
+## Version 1 mini-app scope
+
+SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sapp` package importing/installation and Marketplace distribution are deferred to a future release; the manifest specification does not enable those features.
+
 ## Core concepts
 
 | Concept | Responsibility |
