@@ -379,3 +379,9 @@ Permissions are requested when a feature first needs them, then can be reviewed 
 The lifecycle contract covers initialize, launch, foreground, background, pause, resume, stop, destroy, and recovery. Saved state is restored on a best-effort basis; if restoration fails, the host uses a safe fallback. Android may terminate processes, so no guarantee of continuous runtime residency is made.
 
 Updates require validation, a version-change summary, user confirmation, and a pre-update app-data backup before safe application. Host APIs are versioned and checked for compatibility, with documented deprecation and migration guidance. App-scoped diagnostics may include logs and crash reports, with privacy controls and sensitive-data filtering.
+
+## Dashboard and widget platform boundary
+
+The Home Dashboard is host-owned platform functionality. Its versioned layout document, widget instances, scheduling, permissions, failure handling, and local backups are governed by [DASHBOARD_WIDGETS.md](../02-mini-app-platform/DASHBOARD_WIDGETS.md). Mini-app widget providers may publish validated data snapshots and declared actions; they do not own dashboard persistence or receive unrestricted background execution.
+
+The host navigation coordinator owns route registration, history, mini-app launch transitions, and Android Back behavior. Mini-app navigation requests are allowlisted and validated as defined in [NAVIGATION.md](../02-mini-app-platform/NAVIGATION.md).
