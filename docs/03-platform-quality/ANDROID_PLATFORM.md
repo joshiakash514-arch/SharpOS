@@ -55,13 +55,13 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 
 ## 3.4. Provisional toolchain candidate (reviewed 2026-12-19)
 
-The repository has no `package.json`, Capacitor config, Android project, Gradle wrapper, or dependency lockfile yet. Therefore the following is a **provisional, evidence-based candidate**, not a pinned or built toolchain:
+The repository now has an initial Vite/JavaScript scaffold and Capacitor configuration. Exact web package versions are pinned in `package.json`, but no `package-lock.json`, native Android project, Gradle wrapper, or APK exists yet. Therefore this is a **partially pinned toolchain candidate**, not a built or validated Android toolchain:
 
 | Component | Candidate | Rationale / status |
 | --- | --- | --- |
-| Capacitor packages | Major version 9; pin matching exact versions for `@capacitor/core`, `@capacitor/cli`, and `@capacitor/android` | Capacitor 9 is currently listed as active; do not mix major versions. Exact patch versions must be pinned together when the project is initialized. |
-| Node.js | 24 or newer within the supported Node 24 line | Capacitor 9 requires Node 24+. Pin the selected patch/runtime in the developer setup and CI. |
-| Android Studio | 2026.1.4 or newer | Capacitor 9's documented minimum. |
+| Capacitor packages | `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` 9.2.0 | Exact versions are pinned in `package.json`; keep all three aligned. |
+| Node.js | 24+ (`.nvmrc` selects major 24) | Capacitor 9 requires Node 24+. Pin an exact patch runtime in developer setup/CI when the team standardizes its environment. |
+| Vite | 8.4.4 | Exact version pinned in `package.json`; Vite 8 supports modern Node 20.19+/22.12+ runtimes, while this project uses Node 24 for Capacitor. |\n| Android Studio | 2026.1.4 or newer | Capacitor 9's documented minimum. |
 | Android Gradle Plugin | 9.4.1 | Capacitor 9's upgrade guide directs projects to AGP 9.4.1. |
 | Gradle wrapper | 9.8.2 | Capacitor 9's upgrade guide specifies Gradle 9.8.2 with AGP 9.4.1. |
 | Gradle runtime JDK | 17 | AGP 9.4's documented JDK requirement/default is 17; select it explicitly for reproducible local and CI builds. |
@@ -73,7 +73,7 @@ Important compatibility rules:
 - Keep `minSdk`, `compileSdk`, and `targetSdk` independent. A target of API 37 does not mean the app requires Android 17 to install.
 - Capacitor 9's target-SDK contract is tied to its major version. Avoid custom target SDK overrides; with AGP 9, the app target may be inferred from `compileSdk` when not explicitly configured. Keep the generated template behavior aligned with the official Capacitor 9 guide.
 - Use the Capacitor 9 template and migration guidance as the source of truth for generated Gradle settings. Do not copy an older Capacitor 8/AGP 8 template into a v9 project.
-- Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible major versions; pin exact package versions and commit the package-manager lockfile.
+- Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible versions; current core/CLI/android packages are pinned to 9.2.0. Generate and commit `package-lock.json` from a clean Node 24 install before treating dependency resolution as reproducible.
 - Do not add Google Services, Kotlin, Cordova, NDK, or other build plugins unless a selected feature actually requires them. Capacitor 9 makes Cordova compatibility optional; avoid carrying unused Cordova modules or stale Gradle references.
 - Use the Gradle wrapper committed with the project and a documented JDK selection. Local Android Studio and CI must use the same Gradle/JDK combination.
 - Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded.
