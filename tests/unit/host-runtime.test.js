@@ -77,3 +77,30 @@ test('rejects invalid initializers and non-object UI adapters', async () => {
   await assert.rejects(runtime.ready, TypeError);
   assert.equal(runtime.state, 'failed');
 });
+
+test('rejects cleanup registration after initialization has completed', async () => {
+  let registerCleanup;
+  const runtime = createHostRuntime({
+    initialize: (context) => {
+      registerCleanup = context.registerCleanup;
+      return { ready: true };
+    },
+  });
+
+  await runtime.ready;
+  assert.throws(() => registerCleanup(() => {}), TypeError);
+  await runtime.destroy();
+});
+
+test('reports cleanup failures while still completing shutdown', async () => {
+  const runtime = createHostRuntime({
+    initialize: ({ registerCleanup }) => {
+      registerCleanup(() => { throw new Error('cleanup failed'); });
+      return { ready: true };
+    },
+  });
+
+  await runtime.ready;
+  await assert.rejects(runtime.destroy(), AggregateError);
+  assert.equal(runtime.state, 'stopped');
+});
