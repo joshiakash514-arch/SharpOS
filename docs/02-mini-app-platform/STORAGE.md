@@ -33,12 +33,13 @@ Mini-apps must not receive direct access to the host's internal storage director
 
 ## 3. User-selected file access (File Manager)
 
-The File Manager is distinct from mini-app private storage. It may manage files only when the user selects them or when Android grants an appropriate scoped capability.
+The File Manager is distinct from mini-app private storage and receives a **dedicated first-party-only, host-mediated storage-access service**. This service is available to the File Manager as a trusted built-in feature; it is not automatically exposed to third-party or other mini-apps through the general mini-app Host API.
 
-- Use Android's system document and folder picker through a reviewed Capacitor/native adapter.
-- Persist only the URI grants and access metadata Android permits; handle revoked, moved, or unavailable documents gracefully.
-- Do not expose unrestricted filesystem paths, raw storage roots, or broad storage access to mini-app JavaScript.
-- The host validates the active File Manager context and any required capability before using a granted URI.
+- The host service uses Android's system document and folder picker through a reviewed Capacitor/native adapter.
+- The host owns native SAF integration, URI-grant persistence, grant validation, and provider interaction. It persists only the URI grants and access metadata Android permits, and handles revoked, moved, or unavailable documents gracefully.
+- The File Manager invokes the dedicated service through its approved first-party integration. It receives scoped operation results, not unrestricted filesystem paths, raw storage roots, or direct native bridge access.
+- The host validates the File Manager's trusted first-party identity and the relevant operation authorization before every access to a granted URI.
+- Other mini-apps cannot invoke this File Manager service or inherit its grants. Any future third-party file-access API requires a separate capability contract, permission UX, and security review.
 - Request access contextually when the user selects a file/folder; do not prompt for broad access at first launch.
 - File Manager actions must respect provider limitations: not every document provider supports rename, move, delete, metadata, seeking, or persistent grants.
 - Cloud providers are not part of v1 and may be added later through explicit integrations.
