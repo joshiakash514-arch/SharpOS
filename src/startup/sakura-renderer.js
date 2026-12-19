@@ -1,20 +1,49 @@
 import { createSakuraThreeRenderer } from "./sakura-three-renderer.js";
 import { createSakuraCanvasRenderer } from "./sakura-canvas-renderer.js";
 
-export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto", reducedMotion = false } = {}) {
+export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto", reducedMotion = false, seed = 7 } = {}) {
+  if (!canvas) throw new TypeError("Sakura renderer requires a WebGL canvas.");
+  let renderer;
+  let resolveCompletion = null;
+  let started = false;
+  let destroyed = false;
+  const complete = () => {
+    if (!resolveCompletion) return;
+    const resolve = resolveCompletion;
+    resolveCompletion = null;
+    resolve();
+  };
+  const options = { canvas, quality: quality === "auto" ? "medium" : quality, reducedMotion, seed, onComplete: complete };
   try {
-    const renderer = createSakuraThreeRenderer({ canvas, quality, reducedMotion });
+    renderer = createSakuraThreeRenderer(options);
     if (fallbackCanvas) fallbackCanvas.hidden = true;
-    return renderer;
   } catch (error) {
     if (!fallbackCanvas) throw error;
     canvas.hidden = true;
     fallbackCanvas.hidden = false;
-    const renderer = createSakuraCanvasRenderer({ canvas: fallbackCanvas, quality, reducedMotion });
-    return {
-      ...renderer,
-      mode: "canvas-fallback",
-      fallbackReason: error instanceof Error ? error.message : "WebGL unavailable"
-    };
+    renderer = createSakuraCanvasRenderer({ ...options, canvas: fallbackCanvas, quality: quality === "auto" ? "low" : quality });
   }
+  return {
+    get duration() { return renderer.duration; },
+    get mode() { return renderer.mode || "webgl"; },
+    resize: (...args) => renderer.resize?.(...args),
+    start() {
+      if (destroyed) return Promise.reject(new Error("Sakura renderer has been disposed."));
+      if (started) return Promise.resolve();
+      started = true;
+      return new Promise((resolve, reject) => {
+        resolveCompletion = resolve;
+        try { renderer.start(); }
+        catch (error) { resolveCompletion = null; reject(error); }
+      });
+    },
+    stop() { renderer.stop?.(); complete(); },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      renderer.stop?.();
+      renderer.dispose?.();
+      complete();
+    }
+  };
 }
