@@ -182,3 +182,11 @@ Before lifecycle management is considered implemented, verify that:
 The lifecycle model must represent initialization, launch, foreground, background, pause, resume, stop, destroy, and recovery as host-managed states/transitions. The host owns transition validation and resource cleanup; a mini-app cannot set its own manager-owned lifecycle state. Dedicated mini-app screens remain under host navigation control.
 
 When Android terminates the host process or a runtime is lost, the host may restore previously saved app state on a best-effort basis. Restoration must be validated; if state is missing, corrupt, incompatible, or cannot be restored safely, launch through a safe fallback rather than repeatedly failing. Do not promise process residency or perfect restoration. Resource budgets and scheduling policies are host-enforced and may vary by app type and device capability. A mini-app failure should be contained where possible so the host and other mini-apps remain usable.
+
+## 13. Dashboard widget lifecycle
+
+The host owns widget refresh scheduling and widget-instance lifecycle. A widget provider cannot keep itself alive, create autonomous polling loops, or assume background execution.
+
+Widget provider work is bounded and associated with the host-verified provider/runtime and widget instance. Refresh requests are coalesced and subject to host scheduling, visibility, battery, background, and resource policies. When the dashboard becomes inactive or the host is backgrounded, refresh may be reduced or suspended. Android process termination may discard in-memory widget provider state; the host retains the last valid persisted snapshot where policy allows.
+
+When a provider app is stopped, disabled, unavailable, or loses a required widget grant, the host prevents further protected calls, invalidates widget handles, and presents an unavailable state or cached snapshot as appropriate. A widget failure must not keep the provider app alive or crash the dashboard. See [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md) for refresh, quota, stale-data, and failure contracts.
