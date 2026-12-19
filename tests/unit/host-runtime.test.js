@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createHostRuntime } from '../../src/core/host-runtime.js';
+import { createUiHostAdapter } from '../../src/core/ui-host-adapter.js';
 
 test('exposes the UI adapter only after host initialization succeeds', async () => {
   let finishInitialization;
@@ -11,7 +12,7 @@ test('exposes the UI adapter only after host initialization succeeds', async () 
 
   assert.equal(runtime.state, 'starting');
   await Promise.resolve();
-  finishInitialization({ navigation: Object.freeze({ open: async () => true }) });
+  finishInitialization(createUiHostAdapter({ navigation: { open: async () => true } }));
 
   const host = await runtime.ready;
   assert.equal(runtime.state, 'ready');
@@ -25,7 +26,7 @@ test('runs registered cleanup handlers in reverse order exactly once', async () 
     initialize: ({ registerCleanup }) => {
       registerCleanup(() => calls.push('first'));
       registerCleanup(async () => calls.push('second'));
-      return { ready: true };
+      return createUiHostAdapter({ navigation: { open: async () => true } });
     },
   });
 
@@ -62,7 +63,7 @@ test('cancels startup and cleans up if destroy is requested while initializing',
   });
 
   const destroying = runtime.destroy();
-  finishInitialization({ ready: true });
+  finishInitialization(createUiHostAdapter({ navigation: { open: async () => true } }));
 
   await destroying;
   await assert.rejects(runtime.ready, { code: 'STARTUP_CANCELLED' });
