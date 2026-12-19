@@ -96,6 +96,22 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug
 
+      - name: Archive generated Android project source
+        run: |
+          tar -czf sharpos-android-project-source.tar.gz \
+            --exclude='android/.gradle' \
+            --exclude='android/build' \
+            --exclude='android/app/build' \
+            android
+
+      - name: Upload generated Android project source
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharpos-android-project-source
+          path: sharpos-android-project-source.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload debug APK smoke-test artifact
         uses: actions/upload-artifact@v4
         with:
