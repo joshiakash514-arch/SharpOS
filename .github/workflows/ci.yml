@@ -1,0 +1,37 @@
+name: Core platform CI
+
+on:
+  push:
+    branches:
+      - core-platform
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-scaffold:
+    name: Browser scaffold (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Until package-lock.json is committed, install resolves the exact
+      # direct versions from package.json and creates a runner-local lockfile.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build browser application
+        run: npm run build
