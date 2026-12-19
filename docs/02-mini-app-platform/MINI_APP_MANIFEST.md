@@ -155,7 +155,7 @@ The app's semantic version does not identify the schema of its persistent user d
 
 Contract:
 
-- `schemaVersion` is a non-negative integer identifying the target persistent-data schema for this app version. The host stores the currently committed schema version in host-owned metadata, not in a mini-app-controlled key.
+- `schemaVersion` is a non-negative integer identifying the target persistent-data schema for this app version. If the optional `data` object is omitted, the manifest is treated as schema version `0` with no declared migration routine. The host stores the currently committed schema version in host-owned metadata, not in a mini-app-controlled key.
 - Each migration record declares one exact `fromVersion`, one `toVersion`, and a bundle-relative `entry` path to the migration routine.
 - A migration must move forward from its declared source to its declared target. The host selects only a direct migration matching the installed schema version and the incoming target schema version; it does not infer or automatically chain migrations.
 - Duplicate, ambiguous, unsupported, downgrade, missing, or mismatched migration declarations are rejected. If no exact safe migration exists, the update is deferred without changing the installed package or live data.
