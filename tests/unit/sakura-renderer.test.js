@@ -32,6 +32,7 @@ test("reduced-motion renderer draws a still scene without scheduling animation",
     "bezierCurveTo", "stroke", "quadraticCurveTo", "arc", "fill", "translate",
     "rotate", "ellipse"
   ].map(name => [name, (...args) => calls.push([name, ...args])]));
+  context.createRadialGradient = () => ({ addColorStop() {} });
   const canvas = createCanvas(context);
   const renderer = createSakuraCanvasRenderer({ canvas, reducedMotion: true });
 
@@ -49,6 +50,7 @@ test("renderer adapter selects Canvas fallback when WebGL initialization fails",
     "bezierCurveTo", "stroke", "quadraticCurveTo", "arc", "fill", "translate",
     "rotate", "ellipse"
   ].map(name => [name, () => {}]));
+  context.createRadialGradient = () => ({ addColorStop() {} });
   const webglCanvas = {
     hidden: false,
     style: {},
