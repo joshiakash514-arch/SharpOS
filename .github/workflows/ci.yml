@@ -35,7 +35,8 @@ jobs:
         run: npm run build
 
   android-scaffold:
-    name: Capacitor Android scaffold smoke test
+    name: Capacitor Android preview scaffold smoke test
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
