@@ -108,6 +108,13 @@ Added on `product-ui`:
 
 The browser initialization is deliberately a placeholder. Real host bootstrap, measured automatic quality adaptation, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**. Three.js is now a runtime dependency; run `npm install` after syncing.
 
+### Latest Sakura visual review — 2026-12-19
+- The user confirmed that the revised growth animation is smooth.
+- The latest browser screenshot still reads as a small, umbrella-shaped tree rather than the intended mature Sakura silhouette. Remaining visual issues: the trunk needs more natural character and a stronger root flare; the canopy needs more depth and rounded, irregular volume; branches should have more varied upward and outward directions; blossom coverage should feel fuller and less like evenly spaced individual clusters.
+- The latest geometry pass was pushed in commit `8ac1dc6` (followed by README, Testing and handover documentation updates). It thickens and curves the trunk, adds crown leaders and varied primary boughs, and increases blossom density. The user considers it good enough to pause for today but explicitly wants another visual improvement later.
+- Do not treat the Sakura tree as visually finished. Resume from the user's latest screenshot and focus on silhouette, trunk character, canopy depth and blossom massing before changing animation timing again.
+- The latest geometry revision has not yet been confirmed by a fresh user-reported `npm run check`; the earlier 16-test/build result predates these later tree changes.
+
 ## 6. Current testing status
 
 ### User-confirmed local verification
@@ -143,7 +150,7 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 4. Add a Quick Settings / notification shade with honest browser-preview behavior and a documented native integration contract for real Android status.
 5. Add Recent Apps behavior and Android-style Back / Escape handling across overlays and destinations.
 6. Add browser UI and interaction tests, keyboard/accessibility checks, and viewport screenshots.
-7. Re-verify the latest Sakura tree geometry, startup fallback, reduced-motion behavior, and chunk split in the browser and on lower-resource Android hardware.
+7. Revisit the Sakura tree visual design later: use the latest screenshot as the baseline and improve the mature-tree silhouette, sculpted trunk/root flare, layered canopy depth and natural blossom massing. Preserve the already-smooth growth timing; verify the latest geometry with `npm run check` and browser testing before calling it done.
 8. Define and implement real host bootstrap, app registry, lifecycle, and Host API contracts before connecting production mini-apps.
 9. Validate the Capacitor/Android toolchain and API 29 baseline, then test emulator and physical devices before claiming Android compatibility.
 10. Keep this handover and the relevant docs synchronized with verified implementation.
