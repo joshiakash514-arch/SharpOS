@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildTree, QUALITY, smooth } from './sakuraTreeModel.js';
+import { buildTree, QUALITY, smooth } from './sakura-tree-model.js';
 
 const tex = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const radial = (size, stops) => tex(size, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, s, s); });
