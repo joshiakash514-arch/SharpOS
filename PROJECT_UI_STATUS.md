@@ -29,7 +29,7 @@ The repository is `joshiakash514-arch/SharpOS`.
 - HTML5, CSS3, vanilla JavaScript ES modules.
 - Vite + Node.js/npm for browser-first development.
 - Capacitor and native Android project for future Android packaging.
-- Three.js is implemented as the primary abstract glass Sakura startup renderer, with a matching Canvas 2D fallback and a still-emblem reduced-motion path.
+- Three.js is implemented as the primary procedural Sakura tree startup renderer: trunk and branch growth, blossom canopy reveal, and falling petals. A matching Canvas 2D fallback and a completed-tree reduced-motion still are included.
 - Android 10 / API 29 is the intended minimum compatibility baseline. The exact toolchain and SDK candidate still need validation; no APK build has yet verified it.
 
 ### Design identity
