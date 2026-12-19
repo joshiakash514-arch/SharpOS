@@ -133,3 +133,38 @@ Specification only. No manifest parser, archive inspector, validator, registry, 
 ## 11. Confirmed manifest completeness requirements
 
 The manifest contract must cover unique app identity, display name, app version, developer/publisher metadata, manifest version, entry points, requested permissions/capabilities, declared versioned dependencies, host/API compatibility, assets, and resource requirements. Exact field names, types, bounds, and required/optional status must be specified in the schema before implementation. The host validates the complete manifest and referenced local assets before registration. v1 registers bundled built-in apps; future Marketplace packages use the same validation pipeline. Manifest declarations do not grant capabilities and do not create a hardened runtime sandbox.
+
+## 12. Persistent data schema and migration declarations
+
+The app's semantic version does not identify the schema of its persistent user data. A manifest may therefore include an optional `data` object:
+
+```json
+{
+  "data": {
+    "schemaVersion": 2,
+    "migrations": [
+      {
+        "fromVersion": 1,
+        "toVersion": 2,
+        "entry": "migrations/1-to-2.js"
+      }
+    ]
+  }
+}
+```
+
+Contract:
+
+- `schemaVersion` is a non-negative integer identifying the target persistent-data schema for this app version. The host stores the currently committed schema version in host-owned metadata, not in a mini-app-controlled key.
+- Each migration record declares one exact `fromVersion`, one `toVersion`, and a bundle-relative `entry` path to the migration routine.
+- A migration must move forward from its declared source to its declared target. The host selects only a direct migration matching the installed schema version and the incoming target schema version; it does not infer or automatically chain migrations.
+- Duplicate, ambiguous, unsupported, downgrade, missing, or mismatched migration declarations are rejected. If no exact safe migration exists, the update is deferred without changing the installed package or live data.
+- Migration entry paths use the same normalized bundle-relative path rules as `entry` and `icon`. The host validates the path and bundle before any routine is executed.
+- Migration routines are trusted bundled first-party code in v1. They execute only through the host-controlled migration interface, with read access to a source snapshot and write access to a separate staging namespace for the same app. They receive no raw filesystem/database access, unrestricted native bridge, or cross-app access.
+- The host enforces resource limits, validates staged output, and commits the new data schema version only as part of a successful package/data update transaction.
+- A manifest declaration is not proof that a migration is safe. Third-party migration code requires a separate threat model and execution-boundary review before Marketplace support.
+
+This is a proposed manifest contract. Exact JSON Schema, numeric bounds, and implementation details must be finalized alongside the storage service before runtime implementation. See [STORAGE.md](./STORAGE.md) for backup, transaction, verification, and recovery requirements.
+
+---
+
