@@ -73,13 +73,32 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
   const tubeSegments = quality === "low" ? 12 : 20;
   const radialSegments = quality === "low" ? 5 : 7;
 
-  function addLimb({ parent = world, origin, points, radius, material = bark, start, end }) {
+  function addLimb({
+    parent = world, origin, points, radius, tipRadius = radius * 0.28,
+    material = bark, start, end
+  }) {
     const group = new THREE.Group();
     group.position.copy(origin);
     parent.add(group);
 
     const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+    // TubeGeometry is reshaped ring-by-ring so every limb tapers organically
+    // from its thicker attachment to a fine tip instead of reading as a cylinder.
     const geometry = new THREE.TubeGeometry(curve, tubeSegments, radius, radialSegments, false);
+    const positions = geometry.attributes.position;
+    for (let ring = 0; ring <= tubeSegments; ring += 1) {
+      const t = ring / tubeSegments;
+      const center = curve.getPointAt(t);
+      const taper = THREE.MathUtils.lerp(1, tipRadius / radius, Math.pow(t, 0.82));
+      for (let side = 0; side <= radialSegments; side += 1) {
+        const vertex = ring * (radialSegments + 1) + side;
+        const point = new THREE.Vector3().fromBufferAttribute(positions, vertex);
+        point.sub(center).multiplyScalar(taper).add(center);
+        positions.setXYZ(vertex, point.x, point.y, point.z);
+      }
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
     const mesh = new THREE.Mesh(geometry, material);
     group.add(mesh);
     group.scale.setScalar(0.0001);
@@ -88,31 +107,73 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     return { group, curve };
   }
 
-  // The trunk is one continuous, gently bending form, not a stack of visible cylinders.
+  // Exposed roots flare from the base in separate curved limbs, grounding the tree.
+  const rootSpecs = [
+    { x: -1, z: 0.2, reach: 1.0, lift: 0.08 },
+    { x: 1, z: 0.25, reach: 1.12, lift: 0.06 },
+    { x: -0.35, z: -1, reach: 0.88, lift: 0.045 },
+    { x: 0.42, z: 1, reach: 0.92, lift: 0.07 }
+  ];
+  rootSpecs.forEach((root, index) => {
+    addLimb({
+      origin: new THREE.Vector3(0, 0.04, 0),
+      points: [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(root.x * 0.22, root.lift, root.z * 0.2),
+        new THREE.Vector3(root.x * root.reach * 0.62, root.lift * 0.45, root.z * root.reach * 0.62),
+        new THREE.Vector3(root.x * root.reach, -0.015, root.z * root.reach)
+      ],
+      radius: 0.16 - index * 0.012,
+      tipRadius: 0.018,
+      material: bark,
+      start: 0.05 + index * 0.08,
+      end: 1.55 + index * 0.08
+    });
+  });
+
+  // The trunk has a broad root flare, a narrowing lower bole and a thinner upper leader.
   const trunkPoints = [
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(-0.12, 1.15, 0.02),
-    new THREE.Vector3(0.08, 2.35, 0.04),
-    new THREE.Vector3(0.02, 3.55, 0.02),
-    new THREE.Vector3(0.34, 4.7, -0.02),
-    new THREE.Vector3(0.48, 5.55, -0.05)
+    new THREE.Vector3(-0.12, 1.05, 0.02),
+    new THREE.Vector3(0.08, 2.15, 0.04),
+    new THREE.Vector3(0.02, 3.25, 0.02),
+    new THREE.Vector3(0.34, 4.25, -0.02),
+    new THREE.Vector3(0.48, 5.05, -0.05),
+    new THREE.Vector3(0.42, 5.55, -0.08)
   ];
   const trunk = addLimb({
     origin: new THREE.Vector3(0, 0, 0),
     points: trunkPoints,
-    radius: 0.235,
+    radius: 0.34,
+    tipRadius: 0.075,
     material: bark,
-    start: 0,
-    end: 3.15
+    start: 0.18,
+    end: 3.5
   });
-  // Fine bark highlight follows the same continuous trunk curve.
-  addLimb({
-    origin: new THREE.Vector3(-0.035, 0.02, 0.035),
-    points: trunkPoints.map(point => point.clone().add(new THREE.Vector3(0.025, 0, 0))),
-    radius: 0.045,
-    material: barkHighlight,
-    start: 0.35,
-    end: 3.35
+
+  // Two smaller crown leaders split from the upper trunk, creating a real forked crown.
+  const crownLeaders = [
+    { at: 0.76, side: -1, reach: 0.92, height: 1.18, start: 2.55 },
+    { at: 0.86, side: 1, reach: 0.82, height: 0.92, start: 2.85 }
+  ];
+  crownLeaders.forEach((leader, index) => {
+    const attachment = trunk.curve.getPointAt(leader.at);
+    const limb = addLimb({
+      origin: attachment,
+      points: [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(leader.side * 0.18, 0.32, 0),
+        new THREE.Vector3(leader.side * leader.reach * 0.62, leader.height * 0.72, -0.025),
+        new THREE.Vector3(leader.side * leader.reach, leader.height, -0.04)
+      ],
+      radius: 0.105,
+      tipRadius: 0.025,
+      material: bark,
+      start: leader.start,
+      end: leader.start + 2.1
+    });
+    // Crown leader terminals become blossom-bearing twigs in the same canopy system.
+    terminalPoints.push({ point: attachment.clone().add(limb.curve.getPointAt(0.96)), seed: 80 + index });
   });
 
   const terminalPoints = [];
@@ -138,7 +199,8 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     const primary = addLimb({
       origin,
       points: primaryPoints,
-      radius: 0.125 - branchIndex * 0.006,
+      radius: 0.145 - branchIndex * 0.008,
+      tipRadius: 0.028,
       start: spec.start,
       end: spec.start + 2.2
     });
@@ -157,7 +219,8 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
           new THREE.Vector3(forkSide * forkLength * 0.7, forkRise * 0.58, 0.035),
           new THREE.Vector3(forkSide * forkLength, forkRise, 0.045)
         ],
-        radius: 0.052,
+        radius: 0.068,
+        tipRadius: 0.012,
         material: bark,
         start: spec.start + 1.05 + forkIndex * 0.16,
         end: spec.start + 3.5 + forkIndex * 0.12
@@ -175,7 +238,8 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
             new THREE.Vector3(twigSide * twigLength * 0.72, 0.42, 0.025),
             new THREE.Vector3(twigSide * twigLength, 0.52, 0.035)
           ],
-          radius: 0.022,
+          radius: 0.032,
+          tipRadius: 0.0045,
           material: barkHighlight,
           start: spec.start + 2.6 + twigIndex * 0.12,
           end: spec.start + 4.2 + twigIndex * 0.1
