@@ -240,8 +240,8 @@ The host must find a direct migration from the installed data version to the inc
 3. Check available storage. Create and verify a recoverable snapshot of the existing app data and preserve the currently installed package. If the snapshot cannot be completed and verified, stop the update without changing live data.
 4. Run the migration against the source snapshot and a separate staging namespace. The original live namespace remains unchanged.
 5. Validate staged records, schema version, quota compliance, and the migration's declared target. A routine cannot self-certify success merely by returning a success flag.
-6. Prepare package activation and data promotion as one host-managed transaction. Use an atomic namespace/version switch where the storage engine supports it; otherwise use a durable journal and recoverable commit protocol.
-7. Mark the update committed only after the new package is registered and its required startup/health checks succeed. Keep the pre-update snapshot under the independent three-snapshot retention policy.
+6. Start the incoming package as a candidate against the staged data in a host-controlled validation context. It must not receive normal user input or write to the live namespace. Run registration, compatibility, and required startup/health checks before promotion; if any check fails, discard the candidate and keep the old package/data active.
+7. Promote the candidate package and staged data as one host-managed commit. Use an atomic namespace/version switch where the storage engine supports it; otherwise use a durable journal and recoverable commit protocol. Record the target schema version only with this commit, then retain the pre-update snapshot under the independent three-snapshot policy.
 
 The host records durable transaction phases so startup recovery can distinguish an update that was not started, was staged, was being committed, or was committed. After process death, recovery must either finish a verified commit or return to the previous consistent package/data pair. It must never expose a partially migrated live namespace.
 
