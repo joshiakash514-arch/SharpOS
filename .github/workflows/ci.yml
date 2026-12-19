@@ -35,7 +35,7 @@ jobs:
         run: npm run build
 
   android-scaffold:
-    name: Capacitor Android stable SDK smoke test
+    name: Capacitor Android 17 Beta SDK smoke test
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
