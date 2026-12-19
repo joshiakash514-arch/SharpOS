@@ -367,3 +367,26 @@
 - No `package-lock.json` or generated build artifacts were added.
 - Current branch comparison at wrap: `core-platform` is 46 commits ahead of `main`, 0 behind. The earlier PR #1 is closed and merged; the new scaffold changes have not yet been proposed in a separate PR.
 - Next steps: use Node 24 with registry access; run a clean `npm install` and commit the lockfile; run `npm test` and `npm run build`; then generate/inspect the Capacitor Android project, validate Gradle/JDK/SDK compatibility, and build/install a debug APK before considering a merge.
+
+### Runtime, security, Android hardening, and branch integration — 2026-12-19
+- Continued implementation exclusively on `core-platform`; no changes to `main` or friend-owned `product-ui`.
+- Established an initial Vite/Capacitor scaffold and pinned dependencies; committed `package-lock.json`, added clean-install CI, browser unit-test/build validation, and a temporary Android debug-APK smoke build.
+- Implemented internal runtime foundations:
+  - Versioned service registry for host-internal routing.
+  - Capability authority with host-issued immutable app contexts, private WeakMap identity, explicit grants, default-deny checks, and revocation.
+  - Branded UI-to-host adapter with a narrow navigation facade and optional preferences snapshot/subscription facade; runtime rejects arbitrary untrusted adapter-shaped objects.
+  - Added unit coverage for bootstrap, capability authority, adapter validation/freezing, and runtime adapter enforcement.
+- Added generated Android project hardening script and tests:
+  - Enforces `minSdkVersion 29`, explicit target SDK configuration, disables Android backup, rejects cleartext traffic and unexpected permissions, and restricts FileProvider paths to app cache.
+  - Script is idempotent and fails closed on unexpected generated-template shape.
+  - Android CI uses a temporary generated Capacitor project and Android 17 prerelease SDK only as a smoke-build environment; this does not establish Android 10 device compatibility.
+- Updated README and platform contracts to distinguish implemented foundations from unimplemented features. Host API gateway/service dispatch authorization, schema validation, quotas, consent UI, persistent grant storage, full lifecycle/resource management, and native production integration remain incomplete.
+- Added `docs/03-platform-quality/BRANCH_INTEGRATION.md` defining branch ownership, shared-file/dependency reconciliation, proposed host/UI composition, lifecycle cleanup, and the next integration contract. Verified the current UI branch's `mountAppShell(root)` cleanup return shape and browser-preview placeholder; no UI branch changes were made.
+- Relevant implementation commits:
+  - Android hardening: `2f8e99da7542a66e8d237d1d8f18427b5b7b3ff1`, `649263c5349f9573b0e8df4e007567d9a0ea49b0`, `3036b2955dd83c57c8977cc5b56bd93b9db81ea0`, `8b2b55e6f649fde9b2f26dff7081ddb3400a1de1`.
+  - Branch integration docs: `12805389308cd68b5922a0679414309818b451ec`, `0bc4f03904727a918c13024107b9cbddc99135d7`.
+  - UI/host adapter and runtime enforcement: `2c91c78d45491155368288b8bb598e6b13ebad16`, `974944e9c8563d4b05831854e113c9727853cb2b`, `a33612a6caf98c26ae6ac64d7c2bc2495851e157`, `1321d1c24f9eb60ad39771529e77516644a6fa8b`, `1114af134bf030aac2bf2496a13ff5b97f03264f`, `58a55ba371592566bd4d74c03d13dac4aba18161`, `550a9cbd79647a2de9a286980186936243a26d90`.
+- Android hardening CI run `50501933169` passed on commit `8b2b55e6f649fde9b2f26dff7081ddb3400a1de1`. The latest run for current head `550a9cbd79647a2de9a286980186936243a26d90` was still queued at wrap; earlier runs for intermediate commits were in progress. Do not claim the latest adapter changes have passed CI until a run on the current head completes.
+- Open draft PR #2: https://github.com/joshiakash514-arch/SharpOS/pull/2. Current `core-platform` head: `550a9cbd79647a2de9a286980186936243a26d90`; PR base `main` head observed as `67e7747719dcdac985ad001aae05b3dcfa513cd8`. No merge performed.
+- Merge recommendation: **wait**. Keep PR #2 draft while current CI completes, the native project generation strategy and generated source are reviewed, the real host/UI composition is integrated, and Android emulator/physical-device checks remain pending. Confirm provisional application ID `com.sharpos.app` before release.
+- Next work: poll CI for current head; implement registered-route validation and safe navigation parameter handling behind the host adapter; review generated Android template artifacts and remove unnecessary boilerplate only after confirming impact; agree dependency/toolchain versions and composition contract with `product-ui`; then run full browser and Android validation.
