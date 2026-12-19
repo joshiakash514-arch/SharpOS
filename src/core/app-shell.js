@@ -145,7 +145,8 @@ export function mountAppShell(root) {
     if (homeDate) homeDate.textContent = date.toUpperCase();
   }
   updateClock();
-  const clockTimer = window.setInterval(updateClock, 30000);\n  function onKeyDown(event) { if (event.key === "Escape") { closeDrawer(); nav.hide(); } }
+  const clockTimer = window.setInterval(updateClock, 30000);
+  function onKeyDown(event) { if (event.key === "Escape") { closeDrawer(); nav.hide(); } }
   document.addEventListener("keydown", onKeyDown);
   return () => { sakuraRenderer.destroy(); window.clearInterval(clockTimer); document.removeEventListener("keydown", onKeyDown); nav.destroy(); };
 }
