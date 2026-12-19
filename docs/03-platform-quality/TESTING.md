@@ -58,6 +58,11 @@ Test that:
 - External URLs and imported data are validated.
 - No secret values appear in logs or shipped bundles.
 - The platform does not claim strong isolation when apps share a WebView/runtime.
+- Verify the documented v1 trust assumption: only reviewed bundled first-party code is eligible for registration; untrusted remote scripts and third-party executable packages are rejected/not loadable.
+- Inventory the actual WebView/process arrangement, JavaScript realms, DOM visibility, native bridge exposure, and message boundaries; compare the implementation with the documented threat model.
+- Verify that app IDs, separate screens, module scopes, and storage namespaces are not represented in tests or product copy as protection against malicious code with equivalent runtime privileges.
+- Attempt cross-app access through every exposed host service and verify host-derived identity, authorization at service boundaries, and denial of forged caller/permission claims.
+- If a stronger isolation mechanism is later adopted, add adversarial cross-app confidentiality/integrity tests for that exact boundary before enabling third-party code.
 
 Security testing should be performed only against SharpOS and test mini-apps in environments the project owner controls.
 
