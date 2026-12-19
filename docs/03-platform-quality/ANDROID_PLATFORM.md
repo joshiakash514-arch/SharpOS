@@ -55,7 +55,7 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 
 ## 3.4. Provisional toolchain candidate (reviewed 2026-12-19)
 
-The repository now has an initial Vite/JavaScript scaffold and Capacitor configuration. Exact web package versions are pinned in `package.json`, but no `package-lock.json`, native Android project, Gradle wrapper, or APK exists yet. Therefore this is a **partially pinned toolchain candidate**, not a built or validated Android toolchain:
+The repository now has an initial Vite/JavaScript scaffold and Capacitor configuration. Exact web package versions and a lockfile are committed, but no native Android project, Gradle wrapper, or APK is committed yet. Therefore this is a **web-dependency-locked, preview-only Android toolchain candidate**, not a built or release-validated Android toolchain:
 
 | Component | Candidate | Rationale / status |
 | --- | --- | --- |
@@ -66,18 +66,18 @@ The repository now has an initial Vite/JavaScript scaffold and Capacitor configu
 | Android Gradle Plugin | 9.4.1 | Capacitor 9's upgrade guide directs projects to AGP 9.4.1. |
 | Gradle wrapper | 9.6.0 | Minimum required by AGP 9.4; use this exact compatible baseline unless the generated Capacitor template or a tested dependency requires a newer pinned version. |
 | Gradle runtime JDK | 17 | AGP 9.4's documented JDK requirement/default is 17; select it explicitly for reproducible local and CI builds. |
-| `compileSdk` | 37 | Matches the current Capacitor 9 Android target-SDK line and current stable Android SDK documented by Capacitor. |
-| `targetSdk` | 37 | Capacitor 9's documented target SDK. Do not independently lower it without an explicit compatibility decision. |
+| `compileSdk` | 37 | Matches Capacitor 9's target-SDK line. Android 17/API 37 is currently a preview SDK, so this is a preview-only build candidate, not a stable release baseline. |
+| `targetSdk` | 37 | Capacitor 9's documented target SDK; Android 17/API 37 is currently preview. Do not independently lower it without an explicit compatibility decision. |
 | `minSdk` | 29 (proposed SharpOS floor) | Matches the project's Android 10/API 29 requirement. Capacitor 9 itself supports API 26+, so its own minimum does not force SharpOS below API 29. Confirm every selected plugin and native dependency also supports API 29. |
 
 Important compatibility rules:
-- Keep `minSdk`, `compileSdk`, and `targetSdk` independent. A target of API 37 does not mean the app requires Android 17 to install.
+- Keep `minSdk`, `compileSdk`, and `targetSdk` independent. A target of API 37 does not mean the app requires Android 17 to install. Android 17/API 37 is currently distributed as a preview SDK; use the canary SDK channel only for development smoke tests, and do not treat an API 37 build as release-ready until the platform is stable and the release toolchain is revalidated.
 - Capacitor 9's target-SDK contract is tied to its major version. Avoid custom target SDK overrides; with AGP 9, the app target may be inferred from `compileSdk` when not explicitly configured. Keep the generated template behavior aligned with the official Capacitor 9 guide.
 - Use the Capacitor 9 template and migration guidance as the source of truth for generated Gradle settings. Do not copy an older Capacitor 8/AGP 8 template into a v9 project.
 - Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible versions; current core/CLI/android packages are pinned to 9.2.0. Generate and commit `package-lock.json` from a clean Node 24 install before treating dependency resolution as reproducible.
 - Do not add Google Services, Kotlin, Cordova, NDK, or other build plugins unless a selected feature actually requires them. Capacitor 9 makes Cordova compatibility optional; avoid carrying unused Cordova modules or stale Gradle references.
 - Use the Gradle wrapper committed with the project and a documented JDK selection. AGP 9.4 requires Gradle 9.6.0 or newer; the candidate pins the minimum compatible 9.6.0 baseline. Local Android Studio and CI must use the same Gradle/JDK combination.
-- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded.
+- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded. The current API 37 SDK candidate is preview-only; revisit release targeting when Android 17 reaches platform stability.
 
 ### Initial build smoke-test sequence
 
@@ -99,6 +99,7 @@ References reviewed for this candidate:
 - [Capacitor 9 support policy](https://capacitorjs.com/docs/main/reference/support-policy)
 - [Capacitor 9 Android requirements](https://capacitorjs.com/docs/android)
 - [Capacitor 9 target SDK policy](https://capacitorjs.com/docs/android/setting-target-sdk)
+- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — API 37 is currently in the Cinnamon Bun Preview channel; use canary SDK packages for smoke testing only.
 - [Capacitor 9 upgrade guide](https://capacitorjs.com/docs/updating/9-0)
 - [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp) — AGP 9.4 requires Gradle 9.6.0 or newer; JDK 17 is the documented minimum/default for AGP 9.4.
 - [Android Gradle JDK guidance](https://developer.android.com/build/jdks)
