@@ -104,7 +104,7 @@ Capability separation is not equivalent to strong JavaScript sandboxing. Mini-ap
 
 - [ ] Unknown capabilities are rejected.
 - [ ] Manifest requests do not automatically grant access.
-- [ ] Installation presents requested capabilities clearly.
+- [ ] V1 does not show an installation-time capability consent screen; each capability is explained and requested at first use.
 - [ ] Services enforce grants at call time.
 - [ ] Sensitive Android permissions are requested when the feature is first used.
 - [ ] Calls from stopped or revoked contexts are denied.
