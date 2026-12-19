@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only.
+**Implementation status:** Partial host-internal capability authority scaffold; consent UI, persistent grant store, and service-boundary gateway enforcement remain unimplemented.
 
 ## 1. Purpose
 
@@ -116,7 +116,7 @@ Capability separation is not equivalent to strong JavaScript sandboxing. Mini-ap
 
 ---
 
-**Specification note:** This is a proposed contract. No permission manager, consent screen, or native permission integration is implemented yet.
+**Implementation note:** `src/core/security/capability-authority.js` now provides a host-internal foundation for issuing immutable runtime contexts, binding them to host-supplied app identity, checking the supported capability allowlist, and revoking grants or whole contexts. It is not yet connected to a persistent permission manager, first-use consent UI, runtime manager, or Host API gateway. Android OS permission checks remain separate and unimplemented.
 
 ## 11. Confirmed permission timing and user controls
 
