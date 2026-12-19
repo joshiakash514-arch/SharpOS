@@ -166,7 +166,9 @@ The host must enforce authorization at the service boundary, not merely hide UI 
 
 Mini-apps bundled into one JavaScript runtime are not automatically isolated from malicious code in that same runtime. The API boundary is an architectural contract, not by itself a hardened sandbox.
 
-The host must keep mini-app code trusted and bundled for the initial release, validate inputs, scope services, and avoid exposing powerful native bridges directly.
+For v1, the trust model is reviewed, bundled first-party code—not mutually untrusted mini-app publishers. Host-side authorization can prevent a well-behaved or compromised mini-app from using host services beyond its grants only when every operation is mediated and checked by the host. It cannot guarantee confidentiality or integrity against malicious code with equivalent JavaScript/DOM privileges in a shared runtime. In particular, do not describe app-scoped storage namespaces as protection against arbitrary malicious code executing inside the same trust domain.
+
+The host must validate inputs, scope services, derive identity from trusted runtime state, and avoid exposing powerful native bridges directly. Any future third-party or mutually untrusted mini-app model requires a separately designed and tested isolation boundary before distribution is enabled.
 
 ## 10. Deferred decisions
 
