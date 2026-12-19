@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createHostRuntime } from '../../src/core/host-runtime.js';
+
+test('exposes the UI adapter only after host initialization succeeds', async () => {
+  let finishInitialization;
+  const runtime = createHostRuntime({
+    initialize: () => new Promise((resolve) => { finishInitialization = resolve; }),
+  });
+
+  assert.equal(runtime.state, 'starting');
+  finishInitialization({ navigation: Object.freeze({ open: async () => true }) });
+
+  const host = await runtime.ready;
+  assert.equal(runtime.state, 'ready');
+  assert.equal(typeof host.navigation.open, 'function');
+  assert.equal(Object.isFrozen(host), true);
+});
+
+test('runs registered cleanup handlers in reverse order exactly once', async () => {
+  const calls = [];
+  const runtime = createHostRuntime({
+    initialize: ({ registerCleanup }) => {
+      registerCleanup(() => calls.push('first'));
+      registerCleanup(async () => calls.push('second'));
+      return { ready: true };
+    },
+  });
+
+  await runtime.ready;
+  await runtime.destroy();
+  await runtime.destroy();
+
+  assert.deepEqual(calls, ['second', 'first']);
+  assert.equal(runtime.state, 'stopped');
+});
+
+test('cleans up partially initialized resources when startup fails', async () => {
+  const calls = [];
+  const runtime = createHostRuntime({
+    initialize: ({ registerCleanup }) => {
+      registerCleanup(() => calls.push('released'));
+      throw new Error('initialization failed');
+    },
+  });
+
+  await assert.rejects(runtime.ready, /initialization failed/);
+  assert.deepEqual(calls, ['released']);
+  assert.equal(runtime.state, 'failed');
+});
+
+test('cancels startup and cleans up if destroy is requested while initializing', async () => {
+  const calls = [];
+  let finishInitialization;
+  const runtime = createHostRuntime({
+    initialize: ({ registerCleanup }) => {
+      registerCleanup(() => calls.push('released'));
+      return new Promise((resolve) => { finishInitialization = resolve; });
+    },
+  });
+
+  const destroying = runtime.destroy();
+  finishInitialization({ ready: true });
+
+  await destroying;
+  await assert.rejects(runtime.ready, { code: 'STARTUP_CANCELLED' });
+  assert.deepEqual(calls, ['released']);
+  assert.equal(runtime.state, 'stopped');
+});
+
+test('rejects invalid initializers and non-object UI adapters', async () => {
+  assert.throws(() => createHostRuntime(), TypeError);
+
+  const runtime = createHostRuntime({ initialize: () => null });
+  await assert.rejects(runtime.ready, TypeError);
+  assert.equal(runtime.state, 'failed');
+});
