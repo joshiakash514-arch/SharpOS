@@ -275,3 +275,10 @@ These snapshots are separate from File Manager's five-version user-managed backu
 
 ---
 
+## 15. Dashboard layout and widget data ownership
+
+The Home Dashboard's pages, widget instances, positions, sizes, widget configuration, default page, and dashboard-specific preferences are host-owned platform data. They are not stored in a mini-app's `storage.local` namespace.
+
+Widget providers receive only the validated configuration for their own instance and return bounded, schema-validated snapshots. They cannot read or mutate dashboard layout records, another widget's configuration, another app's storage, or platform-private data. Widget-specific user data, if later required, must use a separately documented app-scoped contract and must not be conflated with host dashboard layout.
+
+Dashboard local backups are a separate data domain. They contain dashboard layout/configuration only—not mini-app private data, credentials, tokens, or File Manager backups. Restore validates the document and provider availability, previews unavailable widgets, and applies the selected dashboard state atomically without installing apps or granting permissions. See [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md) for the canonical data model, reset semantics, and backup requirements.
