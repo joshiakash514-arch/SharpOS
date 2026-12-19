@@ -98,7 +98,7 @@ Added on `product-ui`:
 - `src/startup/sakura-renderer.js` — renderer adapter that selects Three.js and falls back to the Canvas 2D renderer if WebGL setup fails.
 - `src/startup/sakura-canvas-renderer.js` — lightweight 2D fallback updated with a curved trunk, smooth Bézier branch paths, a wide blossom canopy and drifting petals.
 - Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
-- The scene is a finite ~14.5-second sequence rather than a loop;  startup coordination still waits for animation and browser initialization.
+- The scene is a finite ~14.5-second sequence rather than a loop; startup coordination still waits for animation and browser initialization.
 - Follow-up visual refinement: after the user supplied a natural Sakura reference, the tree was rebuilt around a continuous curved trunk and an organic branch hierarchy. Primary limbs now emerge at staggered trunk heights; secondary limbs and fine twigs follow smooth curved paths. Each limb scales from its attachment point with eased timing instead of revealing indexed tube segments, reducing the mechanical/stuttering look. The canopy is broad and asymmetric, with blossoms placed along outer twigs and a gentler petal-shedding phase. The Canvas 2D fallback was updated to follow the same silhouette.
 - Vite now separates Three.js core and post-processing addon chunks to reduce the initial bundle warning.
 - Reduced-motion mode renders a still completed scene; device-pixel ratio and particle count are capped.
