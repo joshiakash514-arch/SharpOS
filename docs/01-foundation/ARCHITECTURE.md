@@ -355,7 +355,7 @@ This is a proposed logical structure; exact files will be chosen when implementa
 6. Keep the core stable while allowing the mini-app collection to grow.
 7. Test host/runtime behavior independently from individual mini-apps.
 8. Treat all future third-party packages as untrusted input and validate them before registration, even when obtained through the official Marketplace.
-9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
+9. Treat bundled v1 mini-apps as reviewed first-party code in one host trust domain; do not claim mutual isolation or a hardened sandbox for mini-apps sharing one WebView or JavaScript runtime. A dedicated screen, module boundary, or app-scoped storage namespace does not protect against malicious code with equivalent runtime privileges. Third-party executable mini-apps require a stronger, tested isolation design before they can be enabled.
 10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
 11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
 12. Centralize platform appearance preferences and expose them through semantic tokens rather than scattered hard-coded styles.
