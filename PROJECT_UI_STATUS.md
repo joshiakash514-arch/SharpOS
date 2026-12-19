@@ -94,12 +94,12 @@ This is a mobile-OS-inspired host UI running in a browser preview. It is not an 
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
-- `src/startup/sakura-three-renderer.js` — procedural Three.js tree, staged branch growth and bark reveal, blossom clusters, falling petals, camera motion and bloom post-processing.
+- `src/startup/sakura-three-renderer.js` — procedural Three.js Sakura tree with a continuous curved trunk, staggered primary limbs, secondary branches and fine twigs. Each limb grows from its attachment point with eased scaling; blossoms form a broad asymmetric canopy before petals shed.
 - `src/startup/sakura-renderer.js` — renderer adapter that selects Three.js and falls back to the Canvas 2D renderer if WebGL setup fails.
-- `src/startup/sakura-canvas-renderer.js` — retained lightweight 2D fallback.
+- `src/startup/sakura-canvas-renderer.js` — lightweight 2D fallback updated with a curved trunk, smooth Bézier branch paths, a wide blossom canopy and drifting petals.
 - Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
-- The scene is a finite ~14.5-second sequence rather than a loop; startup coordination still waits for animation and browser initialization.
-- Follow-up visual fix: widened the camera field of view, raised the target and increased camera distance to keep the full canopy visible; softened the orbit/push-in and bloom intensity. A subsequent visual review found the limbs converged too tightly at the crown and the green skeleton looked artificial, so primary limbs were redistributed along the trunk, the canopy was widened, and the early growth tint was muted.
+- The scene is a finite ~14.5-second sequence rather than a loop;  startup coordination still waits for animation and browser initialization.
+- Follow-up visual refinement: after the user supplied a natural Sakura reference, the tree was rebuilt around a continuous curved trunk and an organic branch hierarchy. Primary limbs now emerge at staggered trunk heights; secondary limbs and fine twigs follow smooth curved paths. Each limb scales from its attachment point with eased timing instead of revealing indexed tube segments, reducing the mechanical/stuttering look. The canopy is broad and asymmetric, with blossoms placed along outer twigs and a gentler petal-shedding phase. The Canvas 2D fallback was updated to follow the same silhouette.
 - Vite now separates Three.js core and post-processing addon chunks to reduce the initial bundle warning.
 - Reduced-motion mode renders a still completed scene; device-pixel ratio and particle count are capped.
 - `tests/unit/sakura-renderer.test.js` covers Canvas fallback, no-Canvas behavior, reduced motion, and adapter fallback when WebGL setup fails.
