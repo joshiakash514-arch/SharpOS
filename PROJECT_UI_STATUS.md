@@ -76,7 +76,7 @@ The following foundation files have been added on `product-ui`:
 
 Foundation behavior includes a browser-first host shell, provisional semantic Light/Dark tokens, basic navigation surfaces/placeholders, route metadata and a safe theme-preference adapter. It is a scaffold, not a functioning Android host or mini-app runtime.
 
-### Sakura startup scene (latest implementation)
+### Mobile OS launcher UI (latest implementation)\n- Replaced the website-style top header and welcome/quick-card dashboard with an OS-style full-screen shell.\n- Added a status bar, live local clock/date, Sakura identity widget, home app icons, persistent bottom dock and gesture indicator.\n- Added responsive mobile-first wallpaper styling and safe-area-aware dock positioning.\n- App Library, Recent Apps and Settings remain foundation destinations; Files is visibly marked as coming soon.\n- Browser visual review and interaction/accessibility checks are still required.\n\n### Sakura startup scene (latest implementation)
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
