@@ -81,7 +81,7 @@ Foundation behavior includes a browser-first host shell, provisional semantic Li
 The first mobile-OS visual pass is implemented in `src/core/app-shell.js` and `src/styles/global.css`:
 - Replaced the conventional website-style welcome/dashboard presentation with a full-screen, phone-shaped launcher shell.
 - Added a status bar with a live local clock, device-style indicator placeholders, and a quick-settings/menu entry point.
-- Added a large Home clock/date, Sakura identity widget, app-icon grid, persistent bottom dock, and gesture navigation indicator.
+- Added a premium glass-style Home clock/date, translucent glass app icons, a darker glass bottom dock with a brighter selected destination, and gesture navigation indicator. Removed the Sakura identity widget from Home to keep the dashboard focused.
 - Added a slide-out drawer with manual Light/Dark selection.
 - Added responsive sizing and Android safe-area-aware spacing.
 - App Library, Recent Apps, and Settings are still placeholder destinations; Files is visibly marked as coming soon.
