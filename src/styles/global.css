@@ -112,3 +112,78 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 .drawer-scrim{z-index:30}
 @media(min-width:700px){.app-frame{max-width:560px;margin:0 auto;border-left:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.05);box-shadow:0 0 90px rgba(0,0,0,.4)}.os-statusbar{padding:0 10px}.main-content{padding-top:18px}}
 @media(max-height:680px){.os-home{padding-top:18px}.home-clock{margin-bottom:18px}.home-clock__time{font-size:58px}.home-widget{min-height:125px}.home-section-head{margin-top:22px}.home-app{min-height:88px}.home-app__icon{width:48px;height:48px}}
+
+
+/* Premium glass Home dashboard refinement */
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+.home-clock{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:0 0 31px;
+  padding:17px 20px 22px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:27px;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 48%,rgba(255,255,255,.018));
+  backdrop-filter:blur(30px) saturate(1.45);
+  -webkit-backdrop-filter:blur(30px) saturate(1.45);
+  box-shadow:0 22px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(255,255,255,.025);
+}
+.home-clock:before{
+  position:absolute;z-index:-1;inset:0;content:"";pointer-events:none;
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.12),transparent 48%),linear-gradient(112deg,transparent 42%,rgba(255,255,255,.025) 72%,rgba(255,105,170,.055));
+}
+.home-clock:after{
+  position:absolute;top:0;left:22px;right:22px;height:1px;content:"";
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+}
+.home-clock__meta{display:flex;align-items:center;justify-content:space-between;color:rgba(235,229,239,.58);font-size:8px;font-weight:750;letter-spacing:.2em}
+.home-clock__live{display:inline-flex;align-items:center;gap:6px;color:rgba(235,229,239,.55);font-size:7px;letter-spacing:.14em}
+.home-clock__live i{width:5px;height:5px;border-radius:50%;background:#f28ab9;box-shadow:0 0 9px rgba(255,105,175,.8)}
+.home-clock__time{
+  margin:13px 0 0;
+  color:#f8f5fa;
+  font-family:"DotGothic16",ui-monospace,monospace;
+  font-size:clamp(59px,15vw,82px);
+  font-weight:400;
+  line-height:1.08;
+  letter-spacing:-.065em;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 22px rgba(255,255,255,.09);
+}
+.home-clock__date{margin:5px 0 0 3px;color:rgba(235,229,239,.68);font-size:9px;font-weight:650;letter-spacing:.17em}
+.home-section-head{margin-top:31px}
+.home-app__icon{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:19px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055) 48%,rgba(255,255,255,.025));
+  backdrop-filter:blur(20px) saturate(1.35);
+  -webkit-backdrop-filter:blur(20px) saturate(1.35);
+  box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.19),inset 0 -1px rgba(255,255,255,.035);
+  text-shadow:0 1px 12px currentColor;
+  transition:transform 180ms ease,border-color 180ms ease,background 180ms ease,box-shadow 180ms ease;
+}
+.home-app__icon:before{position:absolute;z-index:-1;inset:0;content:"";background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 43%,rgba(255,255,255,.025));pointer-events:none}
+.home-app:active .home-app__icon{transform:scale(.94);border-color:rgba(255,255,255,.28)}
+.os-dock{
+  border-color:rgba(255,255,255,.14);
+  background:linear-gradient(155deg,rgba(17,15,22,.94),rgba(8,8,12,.91));
+  backdrop-filter:blur(34px) saturate(1.55);
+  -webkit-backdrop-filter:blur(34px) saturate(1.55);
+  box-shadow:0 18px 52px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.105),inset 0 -1px rgba(255,255,255,.025);
+}
+.dock-item{transition:color 180ms ease,background 180ms ease,box-shadow 180ms ease}
+.dock-item.active{
+  border:1px solid rgba(255,255,255,.15);
+  background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.075));
+  color:#ffd3e6;
+  box-shadow:inset 0 1px rgba(255,255,255,.13),0 4px 16px rgba(0,0,0,.16);
+}
+@media(max-height:680px){
+  .home-clock{padding:14px 17px 17px;margin-bottom:22px}
+  .home-clock__time{font-size:57px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-app__icon,.dock-item{transition:none}
+}
