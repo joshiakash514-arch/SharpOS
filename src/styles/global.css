@@ -187,3 +187,36 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .home-app__icon,.dock-item{transition:none}
 }
+
+
+/* Abstract glass Sakura startup identity */
+.sakura-startup{
+  background:
+    radial-gradient(ellipse at 50% 47%,rgba(255,91,163,.105),transparent 30%),
+    radial-gradient(ellipse at 50% 55%,rgba(120,91,170,.07),transparent 52%),
+    #050408;
+}
+.sakura-startup:before{
+  background:radial-gradient(ellipse at 50% 48%,rgba(255,130,185,.075),transparent 38%);
+}
+.sakura-startup__scene{
+  width:min(88vw,560px);
+  height:min(58vh,470px);
+  filter:drop-shadow(0 0 38px rgba(255,92,164,.08));
+}
+.sakura-startup__brand{
+  margin-top:0;
+  font-size:12px;
+  font-weight:720;
+  letter-spacing:.42em;
+  text-shadow:0 0 24px rgba(255,139,190,.18);
+}
+.sakura-startup__message{
+  margin-top:12px;
+  color:rgba(226,207,220,.62);
+  font-size:10px;
+  letter-spacing:.2em;
+}
+@media(max-width:600px){
+  .sakura-startup__scene{width:100vw;height:min(54vh,410px)}
+}
