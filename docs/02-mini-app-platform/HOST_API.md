@@ -185,7 +185,7 @@ Each requires a separate design and security review.
 
 ## 11. Current implementation status
 
-The public Host API context, gateway, storage service, notification service, theme service, navigation service, and logger are not implemented yet. Two host-internal foundations now exist: a versioned service registry for registering/resolving method handlers, and a capability authority for issuing host-bound runtime contexts and checking/revoking effective grants. Neither component is a public API. The registry does not authorize callers or validate payload schemas; the capability authority is not yet wired into service dispatch. The future gateway and each service boundary must still enforce identity, capability, schema, quota, and lifecycle checks on every operation.
+The public Host API context, gateway, storage service, notification service, theme service, navigation service, and logger are not implemented yet. A host runtime lifecycle coordinator now provides readiness gating, reverse-order cleanup registration, startup-failure cleanup, and cancellation-safe teardown; it does not yet create or authorize platform services. Two other host-internal foundations now exist: a versioned service registry for registering/resolving method handlers, and a capability authority for issuing host-bound runtime contexts and checking/revoking effective grants. Neither component is a public API. The registry does not authorize callers or validate payload schemas; the capability authority is not yet wired into service dispatch. The future gateway and each service boundary must still enforce identity, capability, schema, quota, and lifecycle checks on every operation.
 
 ## 12. Confirmed API evolution and diagnostics requirements
 
