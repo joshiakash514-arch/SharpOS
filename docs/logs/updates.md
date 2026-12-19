@@ -320,3 +320,32 @@
 - Remaining tracked planning areas: migration manifest/execution/verification/recovery; Marketplace publisher governance; v1 app-specific requirements; global documentation consistency review.
 - The global consistency review has started with backup-domain boundaries and protected-expiry wording. Roadmap-vs-spec status, security-vs-module requirements, Android permissions-vs-Host API contracts, storage ownership/data lifecycle, and remaining open decisions still need review.
 - Continue documentation-first planning; no implementation until user explicitly says to begin.
+
+
+---
+
+## 2026-12-19 — Global consistency review and pre-implementation planning
+
+### Decisions confirmed
+- File Manager uses a dedicated first-party host-controlled storage service; host owns Android SAF integration and URI permissions. Third-party mini-apps do not inherit this service; any future file capability needs separate design and review.
+- SharpOS v1 includes bundled first-party mini-apps only. Local `.sapp` importing/installation is deferred; package format and validation remain future extensibility.
+- Protected File Manager backup expiry is user-mediated: notify at expiry and ask whether to extend protection, remove protection while retaining the backup, or delete it. No silent downgrade or deletion.
+
+### Global documentation consistency work
+- Aligned storage service ownership across `STORAGE.md` and `HOST_API.md`.
+- Aligned bundled-only v1 scope across `MODULES.md`, `MINI_APP_MANIFEST.md`, `TESTING.md`, `README.md`, and `ROADMAP.md`; corrected the manifest link in testing documentation.
+- Aligned permission timing with first-use requests and separate Android OS permission handling in `PERMISSIONS.md`.
+- Clarified File Manager backup retention versus mini-app update snapshots; kept their ownership and retention policies separate.
+- Clarified Android 10 as the intended compatibility baseline, not a guarantee for every device; formal minimum SDK and toolchain remain subject to technical validation.
+- Moved theme-file import/export out of v1 to match the design-system scope.
+- Documented browser-first PC testing followed by Android device/emulator validation and final release checks.
+- Corrected README/release-document link and related roadmap wording where identified.
+- Re-fetched affected files after edits during the session; repository updates were committed as individual documentation changes. Relevant recent commit references recorded in conversation include `4cb6a317`, `8f1b0b4f`, `9785ee02`, `d9476216`, `d22a0f17`, `fd189bb`, `4eace20`, `76fe7c3`, `facb3d9`, and `2b3727d`.
+
+### Open work before implementation
+- Finish global consistency review for migration contracts, dashboard/widgets, runtime security guarantees, and roadmap/status accuracy.
+- Resolve remaining detailed contracts and technical choices listed in the pre-coding checklist: migration schema and rollback; Host API/service contracts; runtime isolation and WebView trust boundary; permission and SAF behavior; backup/restore failure semantics; design tokens and accessibility; Android toolchain/SDK compatibility; v1 acceptance criteria; test automation and release/recovery procedures.
+- Keep planning/documentation distinct from implementation. No application runtime, Vite/Capacitor project, APK, or production mini-app implementation is claimed as started.
+
+### WRAP
+- Appended this entry to the existing daily log; preserved the prior dated history and did not create duplicate date headings.
