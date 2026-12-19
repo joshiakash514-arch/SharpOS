@@ -21,6 +21,8 @@ Each mini-app should:
 
 ## 3. Manifest
 
+SharpOS v1 registers bundled first-party mini-apps only. Local `.sapp` package importing/installation and Marketplace distribution are out of v1 scope. The manifest contract still describes metadata for bundled mini-apps and may support a future validated package pipeline; it does not imply that users can import packages in v1.
+
 The proposed manifest filename is `sharpos.app.json`. Its fields and validation rules are specified in [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md).
 
 The host must validate metadata and paths before making a mini-app available. A manifest declaration is untrusted input until validation succeeds.
