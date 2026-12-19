@@ -84,8 +84,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Phase 1 — Host application skeleton
 
-- [ ] Initialize Vite and JavaScript ES modules.
-- [ ] Add the HTML, CSS, and JavaScript entry points.
+- [x] Initialize Vite and JavaScript ES modules with exact Vite 8.4.4 and Capacitor 9.2.0 package pins; lockfile generation remains pending.
+- [x] Add the initial HTML, CSS, JavaScript entry points, minimal host bootstrap, and Node built-in bootstrap tests; product UI and runtime services remain unimplemented.
 - [ ] Configure the Capacitor Android project.
 - [ ] Pin and document compatible build-tool versions.
 - [ ] Build and install a minimal host APK on the initial Android test device.
