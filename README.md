@@ -10,7 +10,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 🚧 **Foundation stage — the browser-first host shell now has an initial mobile OS-style Home experience; Android packaging and the platform runtime are not implemented.**
 
-The repository contains planning documents, a Vite browser preview, an initial mobile OS-style Home shell, and a procedural Sakura startup preview. It does not yet contain an installable Android app, runtime, mini-app manager, app registry, or Android build pipeline. The current Home, App Library, Recent Apps, and Settings surfaces are still a UI foundation; goals in the documentation are not claims of implemented functionality.
+The repository contains planning documents, a Vite browser preview, an initial mobile OS-style Home shell, and an integrated procedural Sakura startup renderer with a shared tree model, Three.js primary rendering, Canvas 2D fallback and reduced-motion support. It does not yet contain an installable Android app, runtime, mini-app manager, app registry, or Android build pipeline. The current Home, App Library, Recent Apps, and Settings surfaces are still a UI foundation; goals in the documentation are not claims of implemented functionality.
 
 ## What SharpOS is — and is not
 
