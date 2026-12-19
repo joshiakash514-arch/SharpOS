@@ -46,7 +46,7 @@ test("reduced-motion renderer draws a still scene without scheduling animation",
 
 test("renderer adapter selects Canvas fallback when WebGL initialization fails", async () => {
   const context = Object.fromEntries([
-    "setTransform", "clearRect", "save", "restore", "beginPath", "moveTo",
+    "setTransform", "clearRect", "fillRect", "save", "restore", "beginPath", "moveTo", "lineTo",
     "bezierCurveTo", "stroke", "quadraticCurveTo", "arc", "fill", "translate",
     "rotate", "ellipse"
   ].map(name => [name, () => {}]));
