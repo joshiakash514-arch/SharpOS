@@ -10,7 +10,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 🚧 **Foundation stage — architecture and project structure are being established.**
 
-This repository contains the planning specifications and the initial Vite browser scaffold. It does not yet contain an implemented mini-app runtime/manager or user-facing app registry. It includes early host-internal service-registry and capability-authority foundations, but no public Host API gateway, native Android project, or installable APK. Goals in the documentation are not claims of implemented functionality.
+This repository contains the planning specifications and the initial Vite browser scaffold. It does not yet contain an implemented mini-app runtime/manager or user-facing app registry. It includes early host-internal service-registry and capability-authority foundations, but no public Host API gateway or committed native Android project. CI has successfully built a temporary debug APK using the Android 17 Beta SDK; it has not yet been tested on a physical device. Goals in the documentation are not claims of implemented functionality.
 
 ## What SharpOS is — and is not
 
