@@ -1,8 +1,8 @@
 # Testing Strategy
 
-**Status:** Proposed specification  
-**Version:** 1.0  
-**Implementation status:** No test framework or automated test suite has been configured yet.
+**Status:** Active implementation guidance  
+**Version:** 1.1  
+**Implementation status:** The initial Node.js built-in unit-test runner is configured for pure JavaScript modules. Browser UI, integration, contract, and Android test suites remain unimplemented.
 
 ## 1. Goals
 
@@ -32,24 +32,29 @@ Required build checks:
 
 A successful build proves packaging only. It does not establish runtime compatibility, permission correctness, or security.
 
-## 2. Test layers
+## 3. Test layers
 
 ### Unit tests
-Test small deterministic functions such as manifest validation, ID/path validation, state transitions, capability matching, and serialization.
+
+Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The initial suite covers host route metadata and safe theme-preference behavior. Add tests for manifest validation, ID/path validation, state transitions, capability matching, and serialization as those modules are implemented.
 
 ### Contract tests
+
 Verify that runtime and mini-app interactions follow [HOST_API.md](../02-mini-app-platform/HOST_API.md), [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md), and [LIFECYCLE.md](../02-mini-app-platform/LIFECYCLE.md).
 
 ### Integration tests
+
 Verify discovery, registration, launch, host-service calls, pause/resume, stop, cleanup, and error recovery across platform modules.
 
 ### UI tests
+
 Verify navigation, focus, touch targets, orientation behavior, loading/error/empty states, theme consistency, and accessibility.
 
 ### Android device tests
+
 Verify install, launch, background/resume, process death, storage, permissions, and native plugin behavior on real Android devices.
 
-## 3. Critical test scenarios
+## 4. Critical test scenarios
 
 - Invalid bundled manifest JSON, missing fields, duplicate IDs, unsupported manifest versions, and invalid entry/icon paths.
 - Verify v1 registration is limited to bundled built-in mini-apps; local `.sapp` import and installation remain unavailable.
@@ -64,7 +69,7 @@ Verify install, launch, background/resume, process death, storage, permissions, 
 - Low storage, unavailable service, and malformed stored data.
 - Mini-app UI errors that must not crash the host shell.
 
-## 4. Security testing
+## 5. Security testing
 
 Test that:
 - Mini-app identity is derived from the host runtime context.
@@ -82,7 +87,7 @@ Test that:
 
 Security testing should be performed only against SharpOS and test mini-apps in environments the project owner controls.
 
-## 5. Performance testing
+## 6. Performance testing
 
 Record baseline measurements for:
 - Cold and warm host startup.
@@ -94,18 +99,17 @@ Record baseline measurements for:
 
 Set numeric budgets only after measuring a working prototype on the target device class.
 
-## 6. Test organization
+## 7. Test organization
 
-Proposed organization:
-- `tests/unit/`
+Current unit tests live in `tests/unit/`. Future suites may use:
 - `tests/contracts/`
 - `tests/integration/`
 - `tests/ui/`
 - `tests/android/`
 
-The exact framework and scripts will be selected when the Vite/JavaScript project is initialized.
+The exact browser and Android test frameworks will be selected when those layers are introduced.
 
-## 7. Definition of done
+## 8. Definition of done
 
 A feature is not complete until:
 1. Its expected behavior and failure cases are documented.
@@ -118,87 +122,4 @@ A feature is not complete until:
 
 ---
 
-**Testing note:** This strategy is a plan, not evidence that tests currently exist or pass.
-## 8. Runtime & Host API contract test coverage
-
-The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). Automated coverage must be added as the runtime and services are implemented. At minimum, include:
-
-### Unit and schema tests
-- Valid and invalid caller contexts, identity binding, permission resolution, typed payloads, schema validation, and request-boundary checks.
-- Per-mini-app and per-service quota accounting, rate limiting, bounded queues, and concurrency limits.
-- Structured error mapping, retry classification, and idempotency-key behavior.
-
-### Integration and lifecycle tests
-- Gateway/registry routing to modular services without exposing internal service objects.
-- Request-response and asynchronous operation flows, including progress, cancellation, timeout, completion, and service failure.
-- Explicit event subscriptions, filter validation, queue overflow/backpressure behavior, and subscription cleanup.
-- Stop, destroy, and permission revocation while work is pending; verify handles are invalidated and stale callbacks cannot access a later runtime.
-- Safe recovery after service failures and resource-limit violations.
-
-### Compatibility tests
-- Supported and unsupported API/service versions, additive changes, breaking-version rejection, deprecation behavior, and migration paths.
-- Contract fixtures shared by host services, SDKs, examples, and mini-app integrations to detect documentation/implementation drift.
-
-### Security, abuse, and privacy tests
-- Attempts to spoof another app identity, forge permission claims, bypass the gateway, or call service internals.
-- Permission changes between context creation and method invocation.
-- Malformed types/schemas, oversized payloads, excessive request rates, concurrency floods, queue exhaustion, and anomaly-triggered temporary restrictions.
-- Audit coverage for sensitive operations, permission decisions, and failures; verify that secrets and private payloads are redacted.
-- Verify that separate execution contexts are not treated as proof of a complete sandbox.
-
-### Load and recovery tests
-- Sustained and burst request load across multiple mini-apps and services.
-- Resource quota enforcement under memory, CPU/time, storage, and concurrent-operation pressure where measurable.
-- Recovery after host/service restart, process death, interrupted async work, and partial cleanup.
-
-Passing tests must be demonstrated by an implemented automated suite; this specification does not claim that these tests or runtime controls currently exist.
-
-## 9. Mini-app update and migration tests
-
-Before update/migration behavior is considered implemented, automate coverage for:
-
-- Manifest schema validation, exact source/target matching, duplicate/ambiguous declarations, unsupported versions, missing routines, and downgrade rejection.
-- Package validation and compatibility checks before any migration code executes.
-- Host-owned data-schema metadata; mini-app code cannot change the committed schema version directly.
-- Source snapshot immutability and staging writes restricted to the originating app namespace.
-- Rejection of cross-app access, platform-private access, raw filesystem/native bridge access, and undeclared migration entry paths.
-- Output validation, malformed records, quota/size limits, bounded execution, cancellation, and timeout behavior.
-- User confirmation for destructive, potentially incompatible, or high-impact migrations.
-- Snapshot creation and integrity verification before migration; low-storage and snapshot-failure behavior.
-- Failures at each transaction phase, including process death during snapshot, migration, verification, activation, and commit.
-- Recovery that yields either the previous consistent package/data pair or the fully verified new pair, never a partially migrated live namespace.
-- Automatic rollback only before the updated app is accepted as healthy; user-directed recovery after that point must disclose potential loss of post-update changes.
-- Retention behavior for the latest three update snapshots, protected snapshots, manual deletion, and unresolved transaction recovery snapshots.
-- Separation between host-managed mini-app update snapshots and File Manager user-managed backups.
-
-A passing specification checklist is not evidence that migration code or automated tests already exist.
-
-## 10. Dashboard, widget, and navigation contract tests
-
-Automated coverage must be added before these platform contracts are considered implemented.
-
-### Dashboard persistence and backup
-- Validate dashboard schema versions, unique page/instance IDs, provider identity, ordering, grid bounds, widget size constraints, and configuration schemas.
-- Verify atomic revision commits and recovery after process death or corrupt/unsupported documents.
-- Verify full/selective reset scope; app data, installed apps, permissions, and global themes remain untouched.
-- Verify local backup excludes app-private data and secrets; restore previews missing/disabled providers and applies atomically without installing apps or granting capabilities.
-- Verify dashboard backups remain separate from mini-app update snapshots and File Manager backups.
-
-### Widget provider and permission boundary
-- Reject duplicate widget types, unknown capabilities, malformed declarations, oversized output, invalid view models, and forged provider identities.
-- Verify a widget receives only its own configuration and cannot mutate layout or read another widget/app's data.
-- Verify widget grants do not inherit parent-app grants; test first-use explanation, revocation, and Android permission checks independently.
-- Verify actions are allowlisted, payload-validated, and routed through host navigation/services.
-
-### Scheduling and failure handling
-- Test refresh coalescing, concurrency/queue bounds, timeout, resource limits, dashboard-hidden/background behavior, battery saver, and manual refresh.
-- Test stale snapshot display, invalid provider output, provider crash, repeated failure, bounded retry, and failure isolation from other widgets/dashboard.
-- Verify widget code cannot create autonomous background loops or unrestricted native work.
-
-### Navigation
-- Test unknown routes, malformed parameters, unauthorized callers, disabled/unregistered destinations, and launch failures.
-- Verify history is host-owned, interrupted transitions recover to a valid surface, and mini-apps cannot mutate the host stack.
-- Verify Back dismisses overlays/submodes before leaving a screen and that mini-app Back handling is bounded.
-- Test drawer/page-swipe/widget/system-Back gesture arbitration and accessible navigation reveal behavior on API 29 and newer supported Android versions.
-
-These are planned test cases; no widget, dashboard backup, or navigation implementation/test suite currently exists.
+**Testing note:** The initial unit suite covers pure configuration and preference helpers only. It is not evidence that browser UI, platform contracts, or Android behavior have been verified.

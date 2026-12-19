@@ -1,11 +1,8 @@
 import { createNavigation } from "../components/navigation.js";
+import { isRouteId, ROUTES } from "../config/app.js";
+import { readThemePreference, writeThemePreference } from "../services/preferences.js";
 
-const routes = {
-  home: ["YOUR SPACE", "Home"],
-  library: ["DISCOVER", "App Library"],
-  recent: ["YOUR ACTIVITY", "Recent apps"],
-  settings: ["PREFERENCES", "Settings"]
-};
+const routes = ROUTES;
 
 const icons = {
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -24,12 +21,11 @@ function homeView() {
 function destinationView(route) {
   if (route === "home") return homeView();
   const entry = routes[route] || routes.home;
-  return '<section class="destination-panel"><span class="eyebrow">' + entry[0] + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry[1] + '</h2><p>' + (route === "library" ? "Your built-in mini-apps will live here. The library is ready to grow." : route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
+  return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "library" ? "Your built-in mini-apps will live here. The library is ready to grow." : route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
 
 export function mountAppShell(root) {
-  const stored = localStorage.getItem("sharpos-theme");
-  const theme = stored === "light" ? "light" : "dark";
+  const theme = readThemePreference();
   let activeRoute = "home";
   root.innerHTML = '<div class="app-frame" data-theme="' + theme + '"><aside class="drawer" aria-hidden="true" inert><div class="drawer-head"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span> SharpOS</a><button class="icon-button" type="button" data-action="close-drawer" aria-label="Close menu">' + icons.close + '</button></div><span class="eyebrow drawer-label">PLATFORM</span><button class="drawer-link" type="button" data-route="settings">' + icons.settings + ' Settings <span>›</span></button><div class="drawer-divider"></div><span class="eyebrow drawer-label">APPEARANCE</span><p class="drawer-copy">Choose how SharpOS looks. Your preference stays on this device.</p><div class="theme-switch" role="group" aria-label="Appearance theme"><button type="button" data-theme-choice="dark" aria-pressed="' + (theme === "dark") + '">◐ Dark</button><button type="button" data-theme-choice="light" aria-pressed="' + (theme === "light") + '">☼ Light</button></div><div class="drawer-footer"><i></i> SHARPOS UI FOUNDATION <span>v0.1</span></div></aside><button class="drawer-scrim" type="button" data-action="close-drawer" aria-label="Close menu"></button><header class="topbar"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span><span>SharpOS</span></a><div class="topbar-right"><span class="build-label"><i></i> UI FOUNDATION</span><button class="avatar-button" type="button" data-action="open-drawer" aria-label="Open settings menu">S</button></div></header><main class="main-content"><div class="page-meta"><span class="eyebrow" id="page-eyebrow">YOUR SPACE</span><span class="page-date">A NEW WAY TO WORK</span></div><div id="route-content">' + destinationView(activeRoute) + '</div></main><div class="nav-anchor"><button class="nav-toggle" type="button" data-action="toggle-nav" aria-expanded="false" aria-controls="primary-navigation" aria-label="Show navigation">' + icons.menu + '</button><nav class="nav-pill" id="primary-navigation" aria-label="Primary navigation" aria-hidden="true"><button type="button" class="nav-item active" data-route="home" aria-current="page">' + icons.home + '<span>Home</span></button><button type="button" class="nav-item" data-route="library">' + icons.library + '<span>Library</span></button><button type="button" class="nav-item" data-route="recent">' + icons.recent + '<span>Recent</span></button></nav></div></div>';
 
@@ -53,10 +49,10 @@ export function mountAppShell(root) {
     scrim.classList.add("is-visible");
   }
   function setRoute(route) {
-    if (!routes[route]) return;
+    if (!isRouteId(route)) return;
     activeRoute = route;
     content.innerHTML = destinationView(route);
-    eyebrow.textContent = routes[route][0];
+    eyebrow.textContent = routes[route].eyebrow;
     root.querySelectorAll(".nav-item").forEach(button => {
       const selected = button.dataset.route === route;
       button.classList.toggle("active", selected);
@@ -83,9 +79,10 @@ export function mountAppShell(root) {
     if (themeButton) {
       const nextTheme = themeButton.dataset.themeChoice;
       frame.dataset.theme = nextTheme;
-      localStorage.setItem("sharpos-theme", nextTheme);
+      writeThemePreference(nextTheme);
       root.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === nextTheme)));
-      document.querySelector('meta[name="theme-color"]').content = nextTheme === "light" ? "#f5f1f6" : "#08070b";
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = nextTheme === "light" ? "#f5f1f6" : "#08070b";
     }
   });
 
