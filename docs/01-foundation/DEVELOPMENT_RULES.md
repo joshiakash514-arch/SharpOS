@@ -41,7 +41,9 @@ A manifest capability request is not a grant. Runtime identity and authorization
 - Never expose unrestricted filesystem or native bridge access to mini-app code.
 - Do not execute arbitrary remote JavaScript as trusted code.
 - Do not store secrets in source files or client bundles.
-- Do not claim hardened sandboxing for mini-apps sharing a WebView/runtime.
+- Treat v1 bundled mini-apps as reviewed first-party code in one host trust domain; this is not a guarantee against malicious or compromised bundled code.
+- Do not claim hardened sandboxing or mutual isolation for mini-apps sharing a WebView/runtime.
+- Do not enable third-party executable mini-apps until a stronger isolation boundary is designed, implemented, and security-tested.
 - Review native plugins and dependencies before adoption.
 
 ## 6. Code quality

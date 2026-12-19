@@ -79,16 +79,10 @@ The selected backup retention policy is **smart retention**: keep the latest thr
 This is the **host-managed mini-app update snapshot** policy only. It is separate from user-managed File Manager backups, which retain five successful versions by default and follow the File Manager's own low-storage, protection, encryption, verification, and restore policy. For File Manager backups, reaching a protected backup's configured expiry requires notifying the user and asking whether to extend protection, remove protection while retaining the backup, or delete it; no silent expiry deletion or protection downgrade is allowed. The two backup systems must use separate ownership, metadata, and retention accounting; cleanup in one system must never delete data owned by the other.
 
 ### Data migration
-For schema-changing updates, use a **validated hybrid migration**:
-1. The developer supplies a migration routine and declares source/target data versions.
-2. SharpOS validates migration metadata, compatibility, and execution requirements.
-3. SharpOS backs up existing app data before migration.
-4. SharpOS asks the user to confirm when migration is destructive, potentially incompatible, or otherwise high impact.
-5. The migration runs in a controlled environment with bounded resources and app-scoped access.
-6. SharpOS verifies the resulting data against the declared target version and expected structure.
-7. Recovery options are retained if migration or verification fails.
 
-Migration code and trust boundaries require security review before third-party packages are supported. A mini-app cannot migrate another app's data.
+Use the validated hybrid migration contract in [STORAGE.md](../02-mini-app-platform/STORAGE.md) and the optional manifest metadata in [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md). The host owns each app's committed data-schema version, validates an exact declared source-to-target migration, snapshots existing data before execution, and runs trusted bundled v1 routines against a source snapshot and separate staging namespace. High-impact/destructive changes require explicit user confirmation. The host validates staged output and promotes package plus data through a recoverable transaction; failure or process death must preserve a consistent old or new state, never a partially migrated live namespace.
+
+Migration routines are not a sandbox. V1 is limited to trusted bundled first-party code with host-enforced app-scoped access and resource limits. Third-party migration code requires a separate threat model and execution-boundary review.
 
 ## 5. Mini-app execution and multitasking
 
@@ -361,7 +355,7 @@ This is a proposed logical structure; exact files will be chosen when implementa
 6. Keep the core stable while allowing the mini-app collection to grow.
 7. Test host/runtime behavior independently from individual mini-apps.
 8. Treat all future third-party packages as untrusted input and validate them before registration, even when obtained through the official Marketplace.
-9. Do not claim strong isolation for mini-apps sharing one WebView or JavaScript runtime.
+9. Treat bundled v1 mini-apps as reviewed first-party code in one host trust domain; do not claim mutual isolation or a hardened sandbox for mini-apps sharing one WebView or JavaScript runtime. A dedicated screen, module boundary, or app-scoped storage namespace does not protect against malicious code with equivalent runtime privileges. Third-party executable mini-apps require a stronger, tested isolation design before they can be enabled.
 10. Preserve user data during package updates and provide clear confirmation before replacing an installed mini-app.
 11. Keep Sakura rendering, customization settings, and startup coordination as separate concerns.
 12. Centralize platform appearance preferences and expose them through semantic tokens rather than scattered hard-coded styles.
@@ -385,3 +379,9 @@ Permissions are requested when a feature first needs them, then can be reviewed 
 The lifecycle contract covers initialize, launch, foreground, background, pause, resume, stop, destroy, and recovery. Saved state is restored on a best-effort basis; if restoration fails, the host uses a safe fallback. Android may terminate processes, so no guarantee of continuous runtime residency is made.
 
 Updates require validation, a version-change summary, user confirmation, and a pre-update app-data backup before safe application. Host APIs are versioned and checked for compatibility, with documented deprecation and migration guidance. App-scoped diagnostics may include logs and crash reports, with privacy controls and sensitive-data filtering.
+
+## Dashboard and widget platform boundary
+
+The Home Dashboard is host-owned platform functionality. Its versioned layout document, widget instances, scheduling, permissions, failure handling, and local backups are governed by [DASHBOARD_WIDGETS.md](../02-mini-app-platform/DASHBOARD_WIDGETS.md). Mini-app widget providers may publish validated data snapshots and declared actions; they do not own dashboard persistence or receive unrestricted background execution.
+
+The host navigation coordinator owns route registration, history, mini-app launch transitions, and Android Back behavior. Mini-app navigation requests are allowlisted and validated as defined in [NAVIGATION.md](../02-mini-app-platform/NAVIGATION.md).

@@ -53,6 +53,53 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 - **Release acceptance:** Require the full compatibility checklist before declaring Android compatibility ready, including installation, startup, lifecycle, runtime permissions, low-memory/process-termination behavior, native plugin review, and reproducible debug/release packaging.
 - **Category status:** Planning decisions are finalized. Actual compatibility remains unverified until the selected toolchain, SDK levels, plugins, and device test matrix are implemented and tested.
 
+## 3.4. Provisional toolchain candidate (reviewed 2026-12-19)
+
+The repository has no `package.json`, Capacitor config, Android project, Gradle wrapper, or dependency lockfile yet. Therefore the following is a **provisional, evidence-based candidate**, not a pinned or built toolchain:
+
+| Component | Candidate | Rationale / status |
+| --- | --- | --- |
+| Capacitor packages | Major version 9; pin matching exact versions for `@capacitor/core`, `@capacitor/cli`, and `@capacitor/android` | Capacitor 9 is currently listed as active; do not mix major versions. Exact patch versions must be pinned together when the project is initialized. |
+| Node.js | 24 or newer within the supported Node 24 line | Capacitor 9 requires Node 24+. Pin the selected patch/runtime in the developer setup and CI. |
+| Android Studio | 2026.1.4 or newer | Capacitor 9's documented minimum. |
+| Android Gradle Plugin | 9.4.1 | Capacitor 9's upgrade guide directs projects to AGP 9.4.1. |
+| Gradle wrapper | 9.8.2 | Capacitor 9's upgrade guide specifies Gradle 9.8.2 with AGP 9.4.1. |
+| Gradle runtime JDK | 17 | AGP 9.4's documented JDK requirement/default is 17; select it explicitly for reproducible local and CI builds. |
+| `compileSdk` | 37 | Matches the current Capacitor 9 Android target-SDK line and current stable Android SDK documented by Capacitor. |
+| `targetSdk` | 37 | Capacitor 9's documented target SDK. Do not independently lower it without an explicit compatibility decision. |
+| `minSdk` | 29 (proposed SharpOS floor) | Matches the project's Android 10/API 29 requirement. Capacitor 9 itself supports API 26+, so its own minimum does not force SharpOS below API 29. Confirm every selected plugin and native dependency also supports API 29. |
+
+Important compatibility rules:
+- Keep `minSdk`, `compileSdk`, and `targetSdk` independent. A target of API 37 does not mean the app requires Android 17 to install.
+- Capacitor 9's target-SDK contract is tied to its major version. Avoid custom target SDK overrides; with AGP 9, the app target may be inferred from `compileSdk` when not explicitly configured. Keep the generated template behavior aligned with the official Capacitor 9 guide.
+- Use the Capacitor 9 template and migration guidance as the source of truth for generated Gradle settings. Do not copy an older Capacitor 8/AGP 8 template into a v9 project.
+- Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible major versions; pin exact package versions and commit the package-manager lockfile.
+- Do not add Google Services, Kotlin, Cordova, NDK, or other build plugins unless a selected feature actually requires them. Capacitor 9 makes Cordova compatibility optional; avoid carrying unused Cordova modules or stale Gradle references.
+- Use the Gradle wrapper committed with the project and a documented JDK selection. Local Android Studio and CI must use the same Gradle/JDK combination.
+- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded.
+
+### Initial build smoke-test sequence
+
+Once the Vite/Capacitor project exists, the first reproducible Android build should verify:
+
+1. `node --version`, package-manager version, and lockfile-based clean install.
+2. `npx cap doctor` and `npx cap sync android`.
+3. `./gradlew --version` confirms the wrapper and JDK actually used.
+4. `./gradlew :app:assembleDebug` succeeds from a clean checkout.
+5. Install and launch the debug APK on an API 29 emulator and a newer emulator.
+6. Repeat on the Redmi 8, recording Android version, security patch, available System WebView provider/version, memory, and free storage.
+7. Build a release variant in CI with signing material supplied securely outside the repository; verify the artifact and install/upgrade path.
+
+Do not claim Android 10 compatibility from a successful compile alone. It requires the device/emulator acceptance matrix in §9, including native plugins, WebView, permissions, storage, lifecycle, and low-memory behavior.
+
+References reviewed for this candidate:
+- [Capacitor 9 support policy](https://capacitorjs.com/docs/main/reference/support-policy)
+- [Capacitor 9 Android requirements](https://capacitorjs.com/docs/android)
+- [Capacitor 9 target SDK policy](https://capacitorjs.com/docs/android/setting-target-sdk)
+- [Capacitor 9 upgrade guide](https://capacitorjs.com/docs/updating/9-0)
+- [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp)
+- [Android Gradle JDK guidance](https://developer.android.com/build/jdks)
+
 ## 4. Device constraints
 
 The first test pass should include a lower-resource Android device. Measure:

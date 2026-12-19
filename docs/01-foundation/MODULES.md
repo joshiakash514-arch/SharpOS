@@ -155,3 +155,17 @@ No mini-app loader, module registry, or first-party mini-app has been implemente
 - Host-enforced resource budgets and lifecycle policies; isolate app failures and offer recovery where possible.
 - Best-effort saved-state restoration with safe fallback; versioned Host API and app-scoped privacy-filtered diagnostics.
 - Safe updates require validation, version summary, user confirmation, and backup before replacement.
+
+## 11. Mini-app update and data migration contract
+
+The host owns the committed data-schema version for each mini-app. App semantic version, manifest version, and data-schema version are distinct. An incoming update must declare a valid target schema and, when needed, an exact migration from the installed schema.
+
+V1 migration routines are trusted bundled first-party code. The host validates the incoming bundle and migration declaration, creates and verifies a pre-migration snapshot, obtains explicit confirmation for destructive or high-impact changes, and runs the routine with access only to a source snapshot and a separate staging namespace for the same app. The host validates staged output and commits package plus data through a recoverable transaction. If migration, verification, activation, or recovery fails, the old consistent package/data state is preserved; no silent reset or partial live migration is allowed.
+
+The host enforces resource limits and app-scoped access. Migration code is not a sandbox, and third-party migration routines are out of scope until a separate threat model and execution-boundary review is complete. See [STORAGE.md](../02-mini-app-platform/STORAGE.md) and [MINI_APP_MANIFEST.md](../02-mini-app-platform/MINI_APP_MANIFEST.md) for the detailed contracts.
+
+## 12. Dashboard widgets and host navigation contracts
+
+The host owns dashboard pages, widget instances, layout persistence, refresh scheduling, widget grants, and local dashboard backups. Mini-apps may provide declared widgets through the restricted Widget API, but cannot mutate dashboard layout or inherit all parent-app capabilities. Widget providers return validated data snapshots and declared actions; they do not supply arbitrary executable markup or autonomous background work. See [DASHBOARD_WIDGETS.md](../02-mini-app-platform/DASHBOARD_WIDGETS.md).
+
+The host also owns route registration, navigation history, mini-app launch transitions, and Android Back arbitration. Mini-apps can request only allowlisted route IDs with validated parameters. See [NAVIGATION.md](../02-mini-app-platform/NAVIGATION.md).

@@ -134,3 +134,19 @@ The Runtime & Host API questionnaire is complete: **18 decisions across three ro
 - Temporary restrictions used for abuse prevention are host-controlled and must not silently become permanent permission changes.
 
 The host must keep the distinction between a SharpOS capability grant and Android OS permission state. Both checks are required whenever a service depends on a protected Android feature.
+
+## 13. Dashboard widget capabilities
+
+Widget permissions are evaluated separately from the parent mini-app's general capability grants. A manifest may declare the capabilities/data sources required by each widget type, but declarations remain requests and do not create grants.
+
+The host must:
+- Maintain widget-scoped effective grants associated with the host-verified provider and widget type/instance.
+- Explain a protected data source or action when the user first invokes that widget feature.
+- Allow users to inspect and revoke widget grants independently in Settings.
+- Re-check the current grant at every protected data read/action; revocation blocks subsequent access and invalidates affected handles.
+- Keep Android OS permission state separate and request it only through the host when a concrete feature requires it.
+- Deny unknown widget capabilities by default.
+
+Host-provided Clock, Date, and Search widgets use host-owned data and do not require mini-app grants. Search remains limited to installed mini-apps. Widget capabilities for sensitive sources such as location, contacts, files, network, or sensors are not implicitly included; each requires a named capability, purpose, data-minimization review, and security tests.
+
+The initial widget capability identifiers and exact consent copy must be finalized before implementation. See [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md).

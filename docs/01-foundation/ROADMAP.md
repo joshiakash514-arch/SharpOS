@@ -14,6 +14,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define capability and permission management.
 - [x] Define runtime responsibilities and security limitations.
 - [x] Define Android platform planning and compatibility approach.
+- [x] Research and document a provisional Capacitor 9 / Android 10+ toolchain candidate; actual project pinning and build validation remain pending.
 - [x] Define design-system principles.
 - [x] Define testing and release strategies.
 - [x] Choose built-in mini-apps only for v1; no local `.sapp` sideloading.
@@ -63,7 +64,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define File Manager security requirements for archives, previews, protected folder, external storage providers, and user-initiated transfers.
 - [x] Finalize File Manager storage-access scope and permission UX: app-private plus user-selected locations via SAF, private-file management, read-only removable-storage browsing/copying, denial/revocation recovery, private-storage quotas, conflict choices, privacy-minimized diagnostics, structured errors, and capability-aware trash.
 - [x] Finalize File Manager backup behavior under low storage, protected-backup retention, encryption/key handling, integrity verification, and safe restore policy.
-- [ ] Define migration metadata, execution constraints, verification, and recovery contract.
+- [x] Define migration metadata, execution constraints, verification, and recovery contract in STORAGE.md and MINI_APP_MANIFEST.md; implementation and automated recovery tests remain pending.
 - [ ] Define publisher invitation/verification, package review, appeals, suspension, delisting, and revocation policies before Marketplace launch.
 - [ ] Approve brand identity and concrete design tokens.
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
@@ -75,9 +76,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose a balanced Settings information architecture: main categories with grouped subcategories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About).
 - [x] Finalize Settings categories, subcategories, category ordering, search, overview cards, quick controls, navigation, density, and global-theme behavior.
 - [x] Define Settings permissions, storage, security/privacy, notifications, reset/recovery, change history, configuration import/export, and help requirements.
-- [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
-- [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
-- [ ] Define navigation auto-hide timing, gesture conflict handling, drawer behavior, and accessibility details.
+- [x] Specify dashboard page/widget data models, host-owned layout persistence, local backup/restore, and reset semantics in DASHBOARD_WIDGETS.md; implementation and retention/schema finalization remain pending.
+- [x] Define the restricted Widget API, widget capability/permission boundary, host-owned scheduling, and failure contract in DASHBOARD_WIDGETS.md; exact schemas, capability IDs, and measured numeric limits remain pending.
+- [x] Define host navigation routes, history, Android Back behavior, drawer/gesture arbitration, and accessibility constraints in NAVIGATION.md; exact auto-hide/animation timing remains subject to UI prototype validation.
 - [ ] Finalize first-launch wizard copy, validation rules, interrupted-state recovery, and preview/apply semantics.
 - [ ] Validate dashboard blur, transitions, widgets, and adaptive performance on Android 10 target hardware.
 
