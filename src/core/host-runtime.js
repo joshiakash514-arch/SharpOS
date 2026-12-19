@@ -1,3 +1,5 @@
+import { isUiHostAdapter } from './ui-host-adapter.js';
+
 /**
  * Owns host initialization and teardown while exposing only a narrow,
  * readiness-gated adapter to the UI composition layer.
@@ -48,8 +50,8 @@ export function createHostRuntime({ initialize } = {}) {
       }
     })
     .then((uiHost) => {
-      if (uiHost === null || typeof uiHost !== 'object' || Array.isArray(uiHost)) {
-        throw new TypeError('Host initialization must return a UI adapter object.');
+      if (!isUiHostAdapter(uiHost)) {
+        throw new TypeError('Host initialization must return a host-issued UI adapter.');
       }
       if (state === 'stopping') {
         throw Object.assign(new Error('Host startup was cancelled.'), {
