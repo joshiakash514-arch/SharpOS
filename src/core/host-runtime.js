@@ -14,9 +14,10 @@ export function createHostRuntime({ initialize } = {}) {
   let state = 'starting';
   let destroyPromise;
   const cleanupHandlers = [];
+  let acceptingCleanup = true;
 
   function registerCleanup(handler) {
-    if (state !== 'starting' || typeof handler !== 'function') {
+    if ((!['starting', 'stopping'].includes(state)) || !acceptingCleanup || typeof handler !== 'function') {
       throw new TypeError('Cleanup handlers can only be registered during startup.');
     }
     cleanupHandlers.push(handler);
@@ -39,7 +40,13 @@ export function createHostRuntime({ initialize } = {}) {
   }
 
   const ready = Promise.resolve()
-    .then(() => initialize(Object.freeze({ registerCleanup })))
+    .then(async () => {
+      try {
+        return await initialize(Object.freeze({ registerCleanup }));
+      } finally {
+        acceptingCleanup = false;
+      }
+    })
     .then((uiHost) => {
       if (uiHost === null || typeof uiHost !== 'object' || Array.isArray(uiHost)) {
         throw new TypeError('Host initialization must return a UI adapter object.');
