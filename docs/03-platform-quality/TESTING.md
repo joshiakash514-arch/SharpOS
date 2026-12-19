@@ -136,6 +136,6 @@ Unit tests cover startup coordination and Canvas fallback behavior. They do not 
 
 ## Mobile OS launcher browser preview
 
-The current `product-ui` browser shell has an initial mobile OS-style Home presentation: status-bar clock and placeholder indicators, large Home clock/date, Sakura widget, app icon grid, persistent dock, gesture handle, and a slide-out appearance drawer. The user has reviewed this pass and accepted it as a good temporary baseline.
+The current `product-ui` browser shell has an initial mobile OS-style Home presentation: status-bar clock and placeholder indicators, a premium glass clock/date with a dotted display typeface, glass app icons, a darker glass dock with a brighter selected destination, gesture handle, and a slide-out appearance drawer. The earlier Sakura identity widget has been removed from Home. The dotted typeface is loaded from Google Fonts with a monospace fallback, so verify both online and offline behavior. These visual changes still require browser and Android-device review.
 
 The status indicators are decorative placeholders; they do not read Android signal, Wi-Fi, or battery state. App Library, Recent Apps, and Settings are still foundation destinations rather than completed features. Browser testing should cover desktop and narrow mobile viewports, touch targets, scrolling, drawer dismissal, theme persistence, keyboard navigation, reduced motion, and layout at short viewport heights. Android WebView and native status/navigation integration remain unverified.
