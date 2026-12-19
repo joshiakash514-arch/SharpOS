@@ -165,3 +165,10 @@ At the start of a new SharpOS conversation:
 5. Update this file when meaningful implementation, testing, decisions or next steps change.
 
 **Important:** This is a continuity aid, not a substitute for inspecting the live repository. GitHub and verified test results are authoritative.
+
+
+## Latest Sakura renderer integration — 2026-12-19
+
+The uploaded procedural renderer has now been integrated into the existing startup pipeline on `product-ui`. A deterministic shared tree model drives both the Three.js primary renderer and Canvas 2D fallback. The model builds a hierarchy of roots, trunk, primary/secondary/tertiary branches, blossom positions and falling-petal origins. The medium profile currently generates roughly 390 branch records, about 7,400 blossom points and 140 petal origins; the full sequence completes at approximately 18 seconds. Reduced-motion mode shows the fully blossomed tree as a still and omits falling-petal animation.
+
+The renderer adapter now exposes the lifecycle expected by the startup coordinator and resolves only when the animation reports completion, so Home remains gated until both startup tasks finish. The Canvas fallback handles unavailable 2D contexts safely. Unit coverage was expanded for deterministic model generation, phase timing, reduced motion and fallback selection. **Verification still pending:** a fresh local `npm run check` and real-browser WebGL visual review. Do not treat shader compilation, performance or final tree appearance as verified until those checks are run.
