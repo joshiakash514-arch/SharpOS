@@ -84,7 +84,11 @@ A stronger isolation model would require a separately designed and tested execut
 
 ## 11. Confirmed execution-context and resource policy
 
-Each mini-app receives its own execution context and dedicated host-controlled screen. Shared host services are accessed only through the validated, permission-controlled Host API. Context separation is an architectural boundary, not automatically a hardened sandbox; document the actual WebView/process model and do not load untrusted remote JavaScript into the trusted runtime.
+Each mini-app receives an app-scoped runtime context and a dedicated host-controlled screen. These are lifecycle and interface boundaries; they are not, by themselves, security boundaries between mutually untrusted code.
+
+**v1 trust assumption:** only reviewed, bundled first-party mini-app code executes in the host WebView. v1 does not claim protection against a malicious or compromised bundled mini-app, dependency, or script executing with equivalent JavaScript/DOM privileges. Do not load untrusted remote JavaScript or third-party executable packages into this trusted runtime. Host API authorization protects host services and platform-managed data only to the extent that every access is mediated by those services; it does not make arbitrary code in a shared JavaScript realm safe.
+
+Before implementation, record the chosen WebView/process arrangement, the objects and DOM surfaces visible to each mini-app, the native bridge exposure, and the message/serialization boundary. If the design requires mutually untrusted mini-apps, select and security-test a stronger isolation mechanism before enabling that model; do not treat a separate screen, module, or JavaScript object as a substitute.
 
 The host enforces resource budgets and lifecycle policies based on app type and device capability. Resource limits must cover relevant memory, CPU/time, storage, concurrent work, and background activity where measurable. A resource violation should be handled as an app-scoped failure where possible, with diagnostics and recovery options rather than taking down the host. Android lifecycle and process termination rules take priority over mini-app requests.
 ## 12. Confirmed runtime enforcement and operation management
