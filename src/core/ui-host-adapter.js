@@ -1,4 +1,5 @@
 const ADAPTER_KEYS = new Set(['navigation', 'preferences']);
+const issuedAdapters = new WeakSet();
 
 function assertMethod(object, method, label) {
   if (object === null || typeof object !== 'object' || typeof object[method] !== 'function') {
@@ -39,5 +40,12 @@ export function createUiHostAdapter({ navigation, preferences } = {}) {
     }
   }
 
-  return Object.freeze(adapter);
+  const frozenAdapter = Object.freeze(adapter);
+  issuedAdapters.add(frozenAdapter);
+  return frozenAdapter;
+}
+
+/** Internal host check; do not expose this predicate to mini-app code. */
+export function isUiHostAdapter(value) {
+  return value !== null && typeof value === 'object' && issuedAdapters.has(value);
 }
