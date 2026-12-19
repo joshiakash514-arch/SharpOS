@@ -94,7 +94,7 @@ This is a mobile-OS-inspired host UI running in a browser preview. It is not an 
 Added on `product-ui`:
 - `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
 - `tests/unit/startup.test.js` — tests coordination and argument validation.
-- `src/startup/sakura-three-renderer.js` — procedural Three.js Sakura tree with a continuous curved trunk, staggered primary limbs, secondary branches and fine twigs. Each limb grows from its attachment point with eased scaling; blossoms form a broad asymmetric canopy before petals shed.
+- `src/startup/sakura-three-renderer.js` — procedural Three.js Sakura tree composed of separate tapered structural parts: exposed surface roots, a thick lower trunk tapering into an upper leader, two crown leaders, primary limbs, secondary branches and fine twigs. Each part grows from its own attachment point with eased scaling; blossoms form a broad asymmetric canopy before petals shed.
 - `src/startup/sakura-renderer.js` — renderer adapter that selects Three.js and falls back to the Canvas 2D renderer if WebGL setup fails.
 - `src/startup/sakura-canvas-renderer.js` — lightweight 2D fallback updated with a curved trunk, smooth Bézier branch paths, a wide blossom canopy and drifting petals.
 - Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
