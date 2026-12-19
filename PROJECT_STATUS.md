@@ -1,0 +1,142 @@
+# SharpOS Project Status & Handover
+
+> **Purpose:** Persistent handover note for future ChatGPT conversations. Read this file before making project changes so work can continue without relying on chat history.
+>
+> **Last updated:** 2026-12-19
+
+## 1. Project identity
+
+SharpOS is an Android-first application platform: one installable host app that runs independently organized mini-apps inside the SharpOS environment. It is **not** an Android launcher or a replacement operating system.
+
+The repository is `joshiakash514-arch/SharpOS`.
+
+## 2. Repository and collaboration rules
+
+- Active development branch: `product-ui`.
+- Stable integration branch: `main`.
+- Make all development changes on `product-ui`; never commit directly to `main`.
+- Do not push development changes to `core-platform` (owned by another developer).
+- Inspect the current repository state and relevant files before changing anything.
+- Preserve user changes and avoid overwriting local work.
+- Keep commits focused and descriptive.
+- A PR from `product-ui` to `main` may be opened when ready, but **never merge without explicit user approval**.
+- Do not claim a change is complete until its GitHub state is verified.
+- Do not assume backend/runtime services exist. Define and document contracts before depending on them.
+
+## 3. Product and engineering direction
+
+### Technology
+- HTML5, CSS3, vanilla JavaScript ES modules.
+- Vite + Node.js/npm for browser-first development.
+- Capacitor and native Android project for future Android packaging.
+- Three.js is the planned primary Sakura startup renderer, with lightweight 2D and static fallbacks.
+- Android 10 / API 29 is the intended minimum compatibility baseline. The exact toolchain and SDK candidate still need validation; no APK build has yet verified it.
+
+### Design identity
+- Sakura visual identity: pure-black foundation, vibrant neon-pink accent, white text and supporting semantic accents.
+- Clean sans-serif typography, rounded components, subtle glass treatments, restrained glow and efficient motion.
+- Users manually select Light or Dark; no automatic system-theme-following mode.
+- Exact token values and component details remain subject to visual prototyping, accessibility review and Android testing.
+
+### Architecture and security
+- Modular host with a central API gateway/registry and modular services.
+- Request/response APIs plus asynchronous events.
+- Per-app identity, scoped capabilities, fine-grained permissions and continuous host-side enforcement.
+- Validate callers, permissions, types, schemas and request/resource limits.
+- Typed, schema-validated JSON and approved binary formats.
+- Quotas, cancellation, timeouts, lifecycle handling, explicit event subscriptions, structured errors, safe retries and idempotency.
+- Privacy-aware audit logging, rate limiting, anomaly detection and temporary restrictions.
+- v1 is limited to reviewed, bundled first-party mini-apps. Local `.sapp` importing/installing and Marketplace distribution are future scope.
+- A shared WebView/JavaScript runtime is **not** a hardened sandbox. Do not claim strong isolation without a separately designed and tested boundary.
+
+## 4. Planning decisions already recorded
+
+- Host API / Runtime: modular services behind a central gateway and registry; request-response and async events; per-app identity and scoped permissions; validation and quotas; progress/cancellation/timeouts; explicit event subscriptions; structured errors, retry/idempotency; runtime enforcement and privacy-aware auditing.
+- Design System & Visual Identity: Sakura direction, pure black + neon pink + white, clean sans-serif, rounded/glass components, restrained motion/effects, consistency-first design. Exact token values still pending.
+- Sakura Startup & Customizer: startup animation and essential initialization run concurrently; Home is released only after both complete. If either finishes first, hold its completed state. Recoverable failure handling; no guessed timeout. Full-screen categorized customization studio, live preview, presets, manual save, history and reset; reduced-motion and quality/fallback behavior.
+- Android compatibility: Android 10/API 29 baseline, dependency approval, compatible toolchain, adaptive performance, warning on unsupported devices, acceptance matrix required.
+- Dashboard planning: multiple customizable pages, edit mode entered by long-pressing empty space, default Clock/Date/Search widgets, favourites separate, constrained widget API, local backup v1.
+- Navigation planning: floating glass navigation pill for Home, App Library and Recent Apps; Settings/secondary controls in a side drawer; safe areas and Android Back behavior.
+- File Manager planning: scoped storage / Android Storage Access Framework, file operations and Recycle Bin; no cloud storage in v1.
+
+Planning decisions are requirements, not proof that the features have been implemented.
+
+## 5. Implemented repository foundation
+
+The following foundation files have been added on `product-ui`:
+- `.editorconfig`, `.gitignore`, `.nvmrc`
+- `README.md`
+- `package.json`, `vite.config.js`, `index.html`
+- `src/config/app.js`
+- `src/services/preferences.js`
+- `src/core/app-shell.js`
+- `src/components/navigation.js`
+- `src/styles/tokens.css`, `src/styles/global.css`
+- `tests/unit/preferences.test.js`, `tests/unit/routes.test.js`
+
+Foundation behavior includes a browser-first host shell, provisional semantic Light/Dark tokens, basic navigation surfaces/placeholders, route metadata and a safe theme-preference adapter. It is a scaffold, not a functioning Android host or mini-app runtime.
+
+### Sakura startup preview (latest implementation)
+Added on `product-ui`:
+- `src/startup/startup-coordinator.js` — coordinates initialization and animation completion using both tasks.
+- `tests/unit/startup.test.js` — tests coordination and argument validation.
+- Startup overlay and CSS/2D Sakura preview integrated into `src/core/app-shell.js` and `src/styles/global.css`.
+- Home content remains unavailable until startup animation and placeholder browser initialization both complete.
+- Reduced-motion mode skips the decorative animation.
+- README and Testing documentation describe current limitations.
+
+The browser initialization is deliberately a placeholder. Three.js renderer, renderer selection/fallbacks, real host bootstrap, Capacitor/Android packaging, runtime, app registry, platform services and production mini-apps are **not implemented**.
+
+## 6. Current testing status
+
+### User-confirmed local verification before Sakura additions
+The user previously ran the initial foundation locally:
+- `npm install` completed.
+- `npm run check` passed: 9 tests passed and Vite production build succeeded.
+- User confirmed the browser UI worked.
+
+### Latest Sakura changes
+- User has now downloaded/updated the project in the same local folder, extracted/overwritten the files and confirmed: **“yea its working”**.
+- The assistant has not independently run the latest Sakura branch test/build in its own environment. Do not state that the latest version's automated tests are verified until `npm run check` is run on the latest files.
+- The user should run `npm run check` after updates, then `npm run dev` for browser preview.
+- Node.js 22.12+ is required by the project. A fresh extracted folder needs `npm install`; overwriting source files in an existing folder normally does not require reinstalling unless dependencies changed.
+- A local `package-lock.json` may exist from the user's install, but it was not included in the earlier GitHub foundation commits. Check repository state before changing lockfile/dependency setup.
+
+### Testing approach
+- Browser on PC first for routine UI work and responsive checks.
+- Then Android emulator and physical-device validation, including the user's Redmi 8 target where practical.
+- Browser success does not establish Android WebView, native plugin, permission, storage, lifecycle or device compatibility.
+
+## 7. Known gaps / not yet built
+
+- Real host bootstrap and platform initialization.
+- Three.js Sakura renderer and 2D/static fallback selection.
+- Sakura Customizer UI and persistence/history.
+- Full Home dashboard, app library, recent apps and settings functionality (current screens are scaffolds/placeholders).
+- Mini-app manifest validation, registry, lifecycle manager and runtime.
+- Host API services, permission prompts/enforcement and app-scoped storage.
+- File Manager and native Storage Access Framework integration.
+- Capacitor project, Android Gradle setup, APK, native permissions/plugins and Android test matrix.
+- Browser UI/interaction tests, integration/contract/security tests and device tests.
+- Final accessibility and performance validation.
+- Exact design tokens and detailed visual review.
+
+## 8. Immediate next steps
+
+1. Run `npm run check` on the latest local checkout and report the result.
+2. Review the current Sakura startup preview in the browser: animation completion, transition to Home, reduced-motion behavior and error handling.
+3. Inspect the latest branch and existing UI before selecting the next focused implementation task.
+4. Improve the startup visual/behavior based on actual browser feedback; then implement the Sakura renderer/fallback architecture behind a clear interface.
+5. Keep docs and this handover file synchronized with real implementation and verification.
+6. Move to Android packaging only after the browser foundation and proposed toolchain are ready for validation.
+
+## 9. Working with this handover in a new chat
+
+At the start of a new SharpOS conversation:
+1. Read this file from the `product-ui` branch.
+2. Inspect the live branch and compare it with `main`; this file may be stale.
+3. Verify the current GitHub files/commits before assuming any status.
+4. Ask the user for local test output only when it is not already available.
+5. Update this file when meaningful implementation, testing, decisions or next steps change.
+
+**Important:** This is a continuity aid, not a substitute for inspecting the live repository. GitHub and verified test results are authoritative.
