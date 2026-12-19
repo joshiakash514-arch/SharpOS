@@ -1,113 +1,265 @@
 /**
- * Lightweight 2D fallback: staged trunk and branch growth, blossom canopy,
- * then drifting petals. Kept visually aligned with the Three.js tree scene.
+ * Lightweight 2D fallback for the Sakura startup tree.
+ * Uses a curved trunk, staggered branch hierarchy and a wide asymmetric canopy.
  */
-export function createSakuraCanvasRenderer({canvas,quality="auto",reducedMotion=false}={}){
-  if(!canvas||typeof canvas.getContext!=="function")throw new TypeError("Sakura renderer requires a canvas element.");
-  const context=canvas.getContext("2d");
-  if(!context)return {mode:"static",start:()=>Promise.resolve(),stop:()=>{},destroy:()=>{}};
-  const petalCount=quality==="low"?18:quality==="high"?58:36;
-  let frameId=null,resolveRun=null,running=false,startedAt=0,durationMs=12800;
-  const branches=[];
-  for(let i=0;i<10;i++){
-    const side=i%2===0?-1:1,row=Math.floor(i/2),y=.42+row*.075;
-    const reach=.19+(row%3)*.035;
-    branches.push({x:0,y,x2:side*reach,y2:y-.08-(row%2)*.035,width:.012-row*.0005,start:.12+row*.012,end:.58+row*.012});
-    for(let j=0;j<3;j++){
-      const t=.42+j*.22,bx=side*reach*t,by=y-(.08+(row%2)*.035)*t;
-      branches.push({x:bx,y:by,x2:bx+(j===1?-side:side)*.105,y2:by-.11,width:.005,start:.34+j*.025,end:.72});
+export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMotion = false } = {}) {
+  if (!canvas || typeof canvas.getContext !== "function") {
+    throw new TypeError("Sakura renderer requires a canvas element.");
+  }
+  const context = canvas.getContext("2d");
+  if (!context) return { mode: "static", start: () => Promise.resolve(), stop: () => {}, destroy: () => {} };
+
+  const petalCount = quality === "low" ? 18 : quality === "high" ? 58 : 36;
+  const trunk = {
+    from: [0, 0], c1: [-0.035, -0.2], c2: [0.035, -0.48], to: [0.045, -0.7],
+    start: 0, end: 0.32, width: 0.043
+  };
+  const branches = [];
+  const terminals = [];
+  const primary = [
+    [-1, 0.29, 0.31, -0.12, 0.17, 0.39],
+    [1, 0.33, 0.34, 0.12, 0.2, 0.41],
+    [-1, 0.43, 0.28, -0.16, 0.3, 0.53],
+    [1, 0.48, 0.3, 0.15, 0.34, 0.57],
+    [-1, 0.57, 0.22, -0.12, 0.45, 0.65],
+    [1, 0.6, 0.24, 0.1, 0.48, 0.68],
+    [1, 0.66, 0.15, 0.08, 0.55, 0.72]
+  ];
+  primary.forEach(([side, y, reach, bend, start, end], index) => {
+    const from = [0.045 + (index % 2) * 0.012, -y];
+    const to = [side * reach, -y - 0.14 - (index % 3) * 0.025];
+    const branch = {
+      from,
+      c1: [side * reach * 0.25, -y - 0.01],
+      c2: [side * reach * 0.68, -y - 0.1 + bend],
+      to,
+      start,
+      end,
+      width: 0.018 - index * 0.001
+    };
+    branches.push(branch);
+    for (let fork = 0; fork < 3; fork += 1) {
+      const t = 0.34 + fork * 0.22;
+      const anchor = cubicPoint(branch, t);
+      const forkSide = fork === 1 ? -side : side;
+      const forkReach = 0.09 + (fork % 2) * 0.025;
+      const secondary = {
+        from: anchor,
+        c1: [anchor[0] + forkSide * forkReach * 0.2, anchor[1] - 0.035],
+        c2: [anchor[0] + forkSide * forkReach * 0.7, anchor[1] - 0.08],
+        to: [anchor[0] + forkSide * forkReach, anchor[1] - 0.12],
+        start: start + 0.13 + fork * 0.018,
+        end: end + 0.12,
+        width: 0.008
+      };
+      branches.push(secondary);
+      terminals.push({ point: secondary.to, seed: index * 10 + fork });
+      for (let twig = 0; twig < 2; twig += 1) {
+        const twigAnchor = cubicPoint(secondary, 0.52 + twig * 0.2);
+        const twigSide = twig === 0 ? -forkSide : forkSide;
+        const twigBranch = {
+          from: twigAnchor,
+          c1: [twigAnchor[0] + twigSide * 0.025, twigAnchor[1] - 0.025],
+          c2: [twigAnchor[0] + twigSide * 0.06, twigAnchor[1] - 0.055],
+          to: [twigAnchor[0] + twigSide * 0.085, twigAnchor[1] - 0.075],
+          start: start + 0.25 + twig * 0.02,
+          end: end + 0.24,
+          width: 0.0038
+        };
+        branches.push(twigBranch);
+        terminals.push({ point: twigBranch.to, seed: index * 20 + fork * 2 + twig });
+      }
     }
+  });
+
+  function cubicPoint(curve, t) {
+    const u = 1 - t;
+    return [
+      u * u * u * curve.from[0] + 3 * u * u * t * curve.c1[0] + 3 * u * t * t * curve.c2[0] + t * t * t * curve.to[0],
+      u * u * u * curve.from[1] + 3 * u * u * t * curve.c1[1] + 3 * u * t * t * curve.c2[1] + t * t * t * curve.to[1]
+    ];
   }
-  function dimensions(){
-    const bounds=canvas.getBoundingClientRect();
-    const width=Math.max(1,bounds.width||canvas.clientWidth||320);
-    const height=Math.max(1,bounds.height||canvas.clientHeight||320);
-    const scale=Math.min(typeof window==="undefined"?1:window.devicePixelRatio||1,1.5);
-    const pixelWidth=Math.round(width*scale),pixelHeight=Math.round(height*scale);
-    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
-    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
-    context.setTransform(scale,0,0,scale,0,0);
-    return {width,height};
+
+  function dimensions() {
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(1, bounds.width || canvas.clientWidth || 320);
+    const height = Math.max(1, bounds.height || canvas.clientHeight || 320);
+    const scale = Math.min(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1, 1.5);
+    const pixelWidth = Math.round(width * scale);
+    const pixelHeight = Math.round(height * scale);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    return { width, height };
   }
-  function draw(progress=1,elapsed=0){
-    const {width,height}=dimensions();
-    context.clearRect(0,0,width,height);
-    const unit=Math.min(width*.78,height*.78)/1.35;
-    const cx=width*.5,groundY=height*.82;
-    const trunk=smooth(Math.min(1,progress/.34));
-    const branchProgress=smooth((progress-.12)/.49);
-    const blossom=smooth((progress-.48)/.18);
-    const shedding=smooth((progress-.7)/.25);
-    context.save();
-    // Ground plane and a restrained pool of light under the tree.
-    context.fillStyle="rgba(70,35,49,.2)";
-    context.beginPath();context.ellipse(cx,groundY+5,unit*.48,unit*.055,0,0,Math.PI*2);context.fill();
-    // Trunk rises from the ground before the canopy branches appear.
-    context.strokeStyle="#715044";context.lineCap="round";context.lineWidth=Math.max(4,unit*.047);
-    context.beginPath();context.moveTo(cx,groundY);
-    context.bezierCurveTo(cx-unit*.045,groundY-unit*.22,cx+unit*.035,groundY-unit*.48,cx+unit*.012,groundY-unit*.69*trunk);
+
+  function strokeCurve(curve, progress, cx, groundY, unit, lineWidth, color) {
+    if (progress <= 0) return;
+    const steps = Math.max(3, Math.ceil(24 * Math.min(1, progress)));
+    context.beginPath();
+    for (let index = 0; index <= steps; index += 1) {
+      const point = cubicPoint(curve, progress * index / steps);
+      const x = cx + point[0] * unit;
+      const y = groundY + point[1] * unit;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.strokeStyle = color;
+    context.lineWidth = Math.max(1, lineWidth * unit);
+    context.lineCap = "round";
+    context.lineJoin = "round";
     context.stroke();
-    // Secondary trunk highlight.
-    context.strokeStyle="rgba(191,137,112,.28)";context.lineWidth=Math.max(1,unit*.009);
-    context.beginPath();context.moveTo(cx-unit*.012,groundY-unit*.04);context.bezierCurveTo(cx-unit*.025,groundY-unit*.24,cx+unit*.025,groundY-unit*.46,cx+unit*.018,groundY-unit*.66*trunk);context.stroke();
-    // Branches fan out at multiple heights and progressively reveal.
-    branches.forEach(branch=>{
-      const p=smooth((branchProgress-branch.start)/(branch.end-branch.start));
-      if(p<=0)return;
-      const x1=cx+branch.x*unit,y1=groundY-branch.y*unit*.98;
-      const x2=cx+(branch.x+(branch.x2-branch.x)*p)*unit;
-      const y2=groundY-(branch.y+(branch.y2-branch.y)*p)*unit*.98;
-      context.strokeStyle="#64483d";context.lineWidth=Math.max(1,branch.width*unit);
-      context.beginPath();context.moveTo(x1,y1);
-      context.bezierCurveTo(x1+(x2-x1)*.28,y1-(y1-y2)*.18,x1+(x2-x1)*.72,y2+(y1-y2)*.18,x2,y2);
-      context.stroke();
-    });
-    // Soft blossom masses appear only after the branch structure is established.
-    const clusters=quality==="low"?28:48;
-    for(let i=0;i<clusters;i++){
-      const angle=i*2.399,ring=.12+(i%7)*.033;
-      const x=cx+Math.cos(angle)*ring*unit;
-      const y=groundY-unit*(.67+Math.sin(angle*1.7)*.13+((i%5)-2)*.012);
-      const local=smooth((blossom-(i%9)*.008)/.16)*(1-shedding);
-      if(local<=0)continue;
-      context.globalAlpha=local*.86;
-      context.fillStyle=["#f6a9c5","#ffc1d6","#ffd6e4","#e98db2"][i%4];
-      context.shadowColor="rgba(255,139,184,.28)";context.shadowBlur=9;
-      context.beginPath();context.arc(x,y,unit*(.018+(i%3)*.004),0,Math.PI*2);context.fill();
-      context.shadowBlur=0;
+  }
+
+  function drawBlossom(x, y, radius, seed, alpha) {
+    context.save();
+    context.globalAlpha = alpha;
+    const palette = ["#f2a0bd", "#ffc0d5", "#ffd9e5", "#e98eae", "#ffe8ed"];
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = petal * Math.PI * 2 / 5 + seed * 0.17;
+      context.save();
+      context.translate(x + Math.cos(angle) * radius * 0.42, y + Math.sin(angle) * radius * 0.42);
+      context.rotate(angle);
+      context.fillStyle = palette[(seed + petal) % palette.length];
+      context.beginPath();
+      context.ellipse(0, 0, radius * 0.52, radius * 0.28, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
     }
-    // Loose petals begin drifting down after the blossom canopy has formed.
-    if(shedding>0){
-      for(let i=0;i<petalCount;i++){
-        const t=(elapsed*.000075+i*.173)%1;
-        const x=cx+Math.sin(i*9.1+t*5)*unit*.38;
-        const y=groundY-unit*.83+t*unit*.9;
-        context.globalAlpha=Math.min(1,t*4,(1-t)*2.5)*shedding*.8;
-        context.fillStyle="#ffc0d7";
-        context.beginPath();context.ellipse(x,y,unit*.008,unit*.014,Math.sin(t*7+i),0,Math.PI*2);context.fill();
+    context.fillStyle = "#f7d6a5";
+    context.beginPath();
+    context.arc(x, y, Math.max(1, radius * 0.12), 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  function draw(progress = 1, elapsed = 0) {
+    const { width, height } = dimensions();
+    context.clearRect(0, 0, width, height);
+    const unit = Math.min(width * 1.1, height * 0.9);
+    const cx = width * 0.5;
+    const groundY = height * 0.83;
+    const trunkProgress = smooth((progress - trunk.start) / (trunk.end - trunk.start));
+    const branchProgress = smooth((progress - 0.12) / 0.58);
+    const blossomProgress = smooth((progress - 0.48) / 0.2);
+    const shedding = smooth((progress - 0.72) / 0.24);
+
+    context.save();
+    const groundGlow = context.createRadialGradient(cx, groundY, 2, cx, groundY, unit * 0.55);
+    groundGlow.addColorStop(0, "rgba(255,155,190,.19)");
+    groundGlow.addColorStop(1, "rgba(255,155,190,0)");
+    context.fillStyle = groundGlow;
+    context.fillRect(0, groundY - unit * 0.2, width, unit * 0.45);
+    context.fillStyle = "rgba(12,10,14,.9)";
+    context.beginPath();
+    context.ellipse(cx, groundY + 4, unit * 0.48, unit * 0.045, 0, 0, Math.PI * 2);
+    context.fill();
+
+    // A continuous, curved trunk rises from the ground.
+    strokeCurve(trunk, easeOut(trunkProgress), cx, groundY, unit, trunk.width, "#594238");
+    strokeCurve({
+      ...trunk,
+      from: [-0.009, -0.012],
+      c1: [-0.04, -0.2],
+      c2: [0.006, -0.48],
+      to: [0.032, -0.69]
+    }, easeOut(trunkProgress), cx, groundY, unit, 0.006, "rgba(190,143,116,.42)");
+
+    // Branches start at their natural attachment points and grow along curved paths.
+    branches.forEach(branch => {
+      const local = smooth((progress - branch.start) / (branch.end - branch.start));
+      strokeCurve(branch, easeOut(local), cx, groundY, unit, branch.width, "#67483b");
+    });
+
+    // Blossoms form a broad, uneven canopy that follows the twig tips.
+    if (blossomProgress > 0) {
+      const count = quality === "low" ? 34 : 58;
+      for (let index = 0; index < count; index += 1) {
+        const terminal = terminals[index % terminals.length];
+        const point = terminal.point;
+        const spreadX = Math.sin(index * 2.13) * 0.055;
+        const spreadY = Math.cos(index * 1.61) * 0.045;
+        const local = smooth((blossomProgress - (index % 11) * 0.012) / 0.24) * (1 - shedding * 0.3);
+        drawBlossom(cx + (point[0] + spreadX) * unit, groundY + (point[1] + spreadY) * unit, unit * (0.012 + (index % 3) * 0.002), index, local * 0.92);
+      }
+    }
+
+    if (shedding > 0) {
+      for (let index = 0; index < petalCount; index += 1) {
+        const t = (elapsed * 0.000055 + index * 0.173) % 1;
+        const breeze = Math.sin(t * 5 + index * 1.8);
+        const x = cx + breeze * unit * 0.25 + Math.sin(index * 4.1) * unit * 0.12;
+        const y = groundY - unit * 0.72 + t * unit * 0.84;
+        context.save();
+        context.globalAlpha = Math.min(1, t * 4, (1 - t) * 2.5) * shedding * 0.78;
+        context.translate(x, y);
+        context.rotate(breeze * 0.9);
+        context.fillStyle = index % 3 === 0 ? "#ffe0e9" : "#f7a9c5";
+        context.beginPath();
+        context.ellipse(0, 0, unit * 0.006, unit * 0.012, 0, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
       }
     }
     context.restore();
   }
-  function stop(){
-    running=false;if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;
-    if(resolveRun){resolveRun();resolveRun=null;}
+
+  function smooth(value) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
   }
-  function start({duration=12800}={}){
-    stop();durationMs=Math.max(1000,duration);
-    if(reducedMotion){draw(1,durationMs);return Promise.resolve();}
-    running=true;startedAt=performance.now();
-    return new Promise(resolve=>{
-      resolveRun=resolve;
-      const tick=now=>{
-        if(!running)return;
-        const elapsed=now-startedAt;
-        draw(Math.min(1,elapsed/durationMs),elapsed);
-        if(elapsed>=durationMs){running=false;frameId=null;resolveRun?.();resolveRun=null;return;}
-        frameId=requestAnimationFrame(tick);
+
+  let frameId = null;
+  let resolveRun = null;
+  let running = false;
+  let startedAt = 0;
+  let durationMs = 14500;
+
+  function stop() {
+    running = false;
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    if (resolveRun) {
+      resolveRun();
+      resolveRun = null;
+    }
+  }
+
+  function start({ duration = 14500 } = {}) {
+    stop();
+    durationMs = Math.max(1000, duration);
+    if (reducedMotion) {
+      draw(1, durationMs);
+      return Promise.resolve();
+    }
+    running = true;
+    startedAt = performance.now();
+    return new Promise(resolve => {
+      resolveRun = resolve;
+      const tick = now => {
+        if (!running) return;
+        const elapsed = now - startedAt;
+        draw(Math.min(1, elapsed / durationMs), elapsed);
+        if (elapsed >= durationMs) {
+          running = false;
+          frameId = null;
+          resolveRun?.();
+          resolveRun = null;
+          return;
+        }
+        frameId = requestAnimationFrame(tick);
       };
-      frameId=requestAnimationFrame(tick);
+      frameId = requestAnimationFrame(tick);
     });
   }
-  return {mode:"canvas-2d",start,stop,destroy(){stop();context.clearRect(0,0,canvas.width,canvas.height);}};
+
+  return {
+    mode: "canvas-2d",
+    start,
+    stop,
+    destroy() {
+      stop();
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
 }
