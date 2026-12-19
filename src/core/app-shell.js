@@ -46,7 +46,7 @@ export function mountAppShell(root) {
   });
 
   function playStartupAnimation() {
-    return sakuraRenderer.start({ duration: reducedMotion ? 0 : 12800 });
+    return sakuraRenderer.start({ duration: reducedMotion ? 0 : 14500 });
   }
 
   async function initializeBrowserPreview() {
