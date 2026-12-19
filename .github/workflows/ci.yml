@@ -33,3 +33,54 @@ jobs:
 
       - name: Build browser application
         run: npm run build
+
+  android-scaffold:
+    name: Capacitor Android scaffold smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Generate temporary Capacitor Android project
+        run: npx cap add android
+
+      - name: Apply proposed Android 10 minimum SDK
+        run: |
+          grep -q 'minSdkVersion = 26' android/variables.gradle
+          sed -i 's/minSdkVersion = 26/minSdkVersion = 29/' android/variables.gradle
+          grep -q 'minSdkVersion = 29' android/variables.gradle
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK smoke-test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharpos-android-debug-smoke-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
