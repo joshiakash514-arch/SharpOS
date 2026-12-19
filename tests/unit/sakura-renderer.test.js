@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSakuraRenderer } from "../../src/startup/sakura-renderer.js";
+import { createSakuraCanvasRenderer } from "../../src/startup/sakura-canvas-renderer.js";
 
 function createCanvas(context) {
   return {
@@ -14,11 +14,11 @@ function createCanvas(context) {
 }
 
 test("Sakura renderer requires a canvas", () => {
-  assert.throws(() => createSakuraRenderer(), TypeError);
+  assert.throws(() => createSakuraCanvasRenderer(), TypeError);
 });
 
 test("Sakura renderer falls back safely when Canvas 2D is unavailable", async () => {
-  const renderer = createSakuraRenderer({ canvas: createCanvas(null) });
+  const renderer = createSakuraCanvasRenderer({ canvas: createCanvas(null) });
   assert.equal(renderer.mode, "static");
   await assert.doesNotReject(renderer.start());
   assert.doesNotThrow(() => renderer.destroy());
@@ -32,7 +32,7 @@ test("reduced-motion renderer draws a still scene without scheduling animation",
     "rotate", "ellipse"
   ].map(name => [name, (...args) => calls.push([name, ...args])]));
   const canvas = createCanvas(context);
-  const renderer = createSakuraRenderer({ canvas, reducedMotion: true });
+  const renderer = createSakuraCanvasRenderer({ canvas, reducedMotion: true });
 
   assert.equal(renderer.mode, "canvas-2d");
   await renderer.start();
