@@ -349,3 +349,21 @@
 
 ### WRAP
 - Appended this entry to the existing daily log; preserved the prior dated history and did not create duplicate date headings.
+
+
+### Initial implementation scaffold — 2026-12-19
+- Resumed implementation on `core-platform`; inspected repository and branch state before editing.
+- Synchronized `core-platform` with the newly updated `main` using a two-parent sync commit, preserving the existing feature-branch history. No force push/reset and no changes to `product-ui`.
+- Added the initial Vite + Vanilla JavaScript ES module browser scaffold:
+  - `package.json` with exact Vite `8.4.4` and Capacitor `9.2.0` package pins; Node engine `>=24`.
+  - `.nvmrc`, `.gitignore`, `index.html`, `vite.config.js`, and `capacitor.config.js`.
+  - `src/main.js`, minimal `src/core/bootstrap.js`, and foundational `src/styles.css`.
+  - `tests/unit/bootstrap.test.js` with two Node built-in test cases.
+- Updated README setup/status instructions, Android toolchain documentation, and roadmap to distinguish the initial scaffold from unimplemented runtime/native features.
+- Marked the Android application ID as provisional; confirm it before release.
+- Updated Android toolchain status: web package versions are pinned, but lockfile generation, native Android project/Gradle setup, and APK validation remain pending.
+- Re-fetched all 13 changed/new project and documentation files from `core-platform` to verify the committed contents.
+- Validation limitation: this environment reported Node `22.16`, below the project's declared Node 24 requirement, and package-registry access was unavailable. The new Node tests and Vite production build were **not executed**; do not record them as passing. No Android build or device test was run.
+- No `package-lock.json` or generated build artifacts were added.
+- Current branch comparison at wrap: `core-platform` is 46 commits ahead of `main`, 0 behind. The earlier PR #1 is closed and merged; the new scaffold changes have not yet been proposed in a separate PR.
+- Next steps: use Node 24 with registry access; run a clean `npm install` and commit the lockfile; run `npm test` and `npm run build`; then generate/inspect the Capacitor Android project, validate Gradle/JDK/SDK compatibility, and build/install a debug APK before considering a merge.
