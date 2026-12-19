@@ -136,18 +136,19 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
   // The trunk has a broad root flare, a narrowing lower bole and a thinner upper leader.
   const trunkPoints = [
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(-0.12, 1.05, 0.02),
-    new THREE.Vector3(0.08, 2.15, 0.04),
-    new THREE.Vector3(0.02, 3.25, 0.02),
-    new THREE.Vector3(0.34, 4.25, -0.02),
-    new THREE.Vector3(0.48, 5.05, -0.05),
-    new THREE.Vector3(0.42, 5.55, -0.08)
+    new THREE.Vector3(-0.2, 0.9, 0.02),
+    new THREE.Vector3(0.12, 1.85, 0.08),
+    new THREE.Vector3(-0.16, 2.9, 0.02),
+    new THREE.Vector3(0.18, 3.85, -0.04),
+    new THREE.Vector3(0.42, 4.8, -0.1),
+    new THREE.Vector3(0.18, 5.7, -0.12),
+    new THREE.Vector3(0.32, 6.35, -0.16)
   ];
   const trunk = addLimb({
     origin: new THREE.Vector3(0, 0, 0),
     points: trunkPoints,
-    radius: 0.34,
-    tipRadius: 0.075,
+    radius: 0.43,
+    tipRadius: 0.055,
     material: bark,
     start: 0.18,
     end: 3.5
@@ -155,52 +156,53 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
 
   // Two smaller crown leaders split from the upper trunk, creating a real forked crown.
   const crownLeaders = [
-    { at: 0.76, side: -1, reach: 0.92, height: 1.18, start: 2.55 },
-    { at: 0.86, side: 1, reach: 0.82, height: 0.92, start: 2.85 }
+    { at: 0.72, side: -1, reach: 1.0, height: 1.42, depth: -0.16, start: 2.55 },
+    { at: 0.82, side: 1, reach: 0.88, height: 1.2, depth: 0.18, start: 2.8 },
+    { at: 0.9, side: -0.25, reach: 0.48, height: 1.48, depth: -0.28, start: 3.05 }
   ];
   crownLeaders.forEach((leader, index) => {
-    const attachment = trunk.curve.getPointAt(leader.at);
+    const attachment = trunk.curve.getPoint(leader.at);
     const limb = addLimb({
       origin: attachment,
       points: [
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(leader.side * 0.18, 0.32, 0),
-        new THREE.Vector3(leader.side * leader.reach * 0.62, leader.height * 0.72, -0.025),
-        new THREE.Vector3(leader.side * leader.reach, leader.height, -0.04)
+        new THREE.Vector3(leader.side * 0.16, 0.38, leader.depth * 0.25),
+        new THREE.Vector3(leader.side * leader.reach * 0.55, leader.height * 0.7, leader.depth * 0.7),
+        new THREE.Vector3(leader.side * leader.reach, leader.height, leader.depth)
       ],
-      radius: 0.105,
-      tipRadius: 0.025,
+      radius: 0.14,
+      tipRadius: 0.022,
       material: bark,
       start: leader.start,
-      end: leader.start + 2.1
+      end: leader.start + 2.15
     });
-    // Crown leader terminals become blossom-bearing twigs in the same canopy system.
-    terminalPoints.push({ point: attachment.clone().add(limb.curve.getPointAt(0.96)), seed: 80 + index });
+    terminalPoints.push({ point: attachment.clone().add(limb.curve.getPoint(0.96)), seed: 80 + index });
   });
 
   const primarySpecs = [
-    { side: -1, height: 2.45, reach: 3.15, rise: 1.35, depth: -0.1, start: 1.65 },
-    { side: 1, height: 2.8, reach: 3.35, rise: 1.2, depth: 0.12, start: 1.9 },
-    { side: -1, height: 3.45, reach: 2.95, rise: 1.5, depth: 0.18, start: 2.15 },
-    { side: 1, height: 3.8, reach: 3.0, rise: 1.45, depth: -0.16, start: 2.45 },
-    { side: -1, height: 4.35, reach: 2.25, rise: 1.35, depth: -0.2, start: 2.7 },
-    { side: 1, height: 4.55, reach: 2.45, rise: 1.2, depth: 0.16, start: 2.85 },
-    { side: 1, height: 4.95, reach: 1.45, rise: 0.85, depth: -0.05, start: 3.0 }
+    { side: -1, height: 2.0, reach: 2.55, rise: 1.85, depth: 0.45, start: 1.65, bend: -0.28 },
+    { side: 1, height: 2.35, reach: 2.8, rise: 1.7, depth: -0.38, start: 1.85, bend: 0.22 },
+    { side: -1, height: 2.85, reach: 3.15, rise: 1.75, depth: -0.25, start: 2.05, bend: 0.32 },
+    { side: 1, height: 3.15, reach: 3.0, rise: 1.95, depth: 0.42, start: 2.2, bend: -0.24 },
+    { side: -1, height: 3.85, reach: 2.55, rise: 1.85, depth: 0.3, start: 2.45, bend: -0.16 },
+    { side: 1, height: 4.05, reach: 2.65, rise: 1.7, depth: -0.34, start: 2.6, bend: 0.25 },
+    { side: -1, height: 4.65, reach: 1.9, rise: 1.55, depth: -0.4, start: 2.85, bend: 0.18 },
+    { side: 1, height: 4.85, reach: 1.75, rise: 1.45, depth: 0.38, start: 3.0, bend: -0.2 }
   ];
 
   primarySpecs.forEach((spec, branchIndex) => {
-    const origin = trunk.curve.getPoint(clamp(spec.height / 5.55));
+    const origin = trunk.curve.getPoint(clamp(spec.height / 6.35));
     const direction = spec.side;
     const primaryPoints = [
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(direction * spec.reach * 0.28, spec.rise * 0.12, spec.depth * 0.25),
-      new THREE.Vector3(direction * spec.reach * 0.66, spec.rise * 0.42, spec.depth * 0.65),
+      new THREE.Vector3(direction * spec.reach * 0.22, spec.rise * 0.08, spec.depth * 0.2),
+      new THREE.Vector3(direction * spec.reach * 0.58, spec.rise * 0.52 + spec.bend, spec.depth * 0.62),
       new THREE.Vector3(direction * spec.reach, spec.rise, spec.depth)
     ];
     const primary = addLimb({
       origin,
       points: primaryPoints,
-      radius: 0.145 - branchIndex * 0.008,
+      radius: 0.19 - branchIndex * 0.012,
       tipRadius: 0.028,
       start: spec.start,
       end: spec.start + 2.2
@@ -210,8 +212,8 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     [0.32, 0.57, 0.78].forEach((along, forkIndex) => {
       const attachment = primary.curve.getPoint(along);
       const forkSide = forkIndex === 1 ? -direction : direction;
-      const forkLength = 1.05 - forkIndex * 0.12 + (branchIndex % 2) * 0.12;
-      const forkRise = 0.72 + (forkIndex % 2) * 0.16;
+      const forkLength = 1.0 - forkIndex * 0.1 + (branchIndex % 3) * 0.13;
+      const forkRise = 0.82 + (forkIndex % 2) * 0.22 + (branchIndex % 2) * 0.12;
       const secondary = addLimb({
         origin: origin.clone().add(attachment),
         points: [
@@ -266,25 +268,25 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     emissiveIntensity: 0.035
   }));
   const petalGeometry = new THREE.SphereGeometry(1, 9, 7);
-  const blossomCount = quality === "low" ? 38 : quality === "high" ? 84 : 60;
+  const blossomCount = quality === "low" ? 72 : quality === "high" ? 168 : 124;
 
   for (let index = 0; index < blossomCount; index += 1) {
     const terminal = terminalPoints[index % terminalPoints.length];
     const spread = new THREE.Vector3(
-      Math.sin(index * 2.17) * 0.24,
-      Math.cos(index * 1.43) * 0.2,
-      Math.sin(index * 0.83) * 0.2
+      Math.sin(index * 2.17) * 0.34,
+      Math.cos(index * 1.43) * 0.28,
+      Math.sin(index * 0.83) * 0.32
     );
     const cluster = new THREE.Group();
     cluster.position.copy(terminal.point).add(spread);
     world.add(cluster);
 
-    const petals = 5;
+    const petals = 6;
     for (let petalIndex = 0; petalIndex < petals; petalIndex += 1) {
       const angle = (petalIndex / petals) * Math.PI * 2 + (index % 5) * 0.12;
       const petal = new THREE.Mesh(petalGeometry, blossomMaterials[(index + petalIndex) % blossomMaterials.length]);
-      petal.position.set(Math.cos(angle) * 0.105, Math.sin(angle) * 0.085, Math.sin(angle * 1.4) * 0.045);
-      petal.scale.set(0.105, 0.145, 0.055);
+      petal.position.set(Math.cos(angle) * 0.13, Math.sin(angle) * 0.11, Math.sin(angle * 1.4) * 0.055);
+      petal.scale.set(0.13, 0.17, 0.065);
       cluster.add(petal);
     }
     cluster.scale.setScalar(0.0001);
