@@ -50,6 +50,18 @@ Required responsibilities:
 - Startup coordination must await real host initialization and the Sakura renderer completion signal. A placeholder browser initializer must not be represented as runtime readiness.
 - The UI must provide a deterministic teardown path for listeners, animation frames, WebGL resources, and subscriptions.
 
+## 4. Verified product-ui implementation notes
+
+Reviewed against `product-ui` commit `223a381e097362c88865812f1fac3d17ed5276fb` on 2026-12-19:
+
+- `mountAppShell(root)` currently accepts only the root element and returns a cleanup function. The cleanup clears the clock interval, removes the document key handler, destroys navigation, and destroys the Sakura renderer.
+- `src/main.js` currently calls `mountAppShell(root)` without retaining or invoking its returned cleanup function. The integration entry point must own that disposer and invoke it during host shutdown/page teardown.
+- Startup currently uses an `initializeBrowserPreview()` placeholder that immediately returns `{ status: "ready", environment: "browser-preview" }`. This is appropriate only as a clearly isolated browser-preview adapter; it must be replaced by, or injected alongside, the real host readiness promise for platform startup.
+- The startup coordinator waits for both initialization and the Sakura animation promise. The composition layer should preserve this barrier and propagate initialization/render failures rather than reporting readiness early.
+- The status bar currently displays decorative signal, Wi-Fi, and battery glyphs. These are presentation placeholders, not device telemetry; native telemetry must be injected only when a real host capability exists.
+
+For the first integration, prefer preserving the existing cleanup-function return shape and adding an optional, narrowly typed host adapter argument. The host bootstrap should retain and call the disposer. Do not let the UI import service-registry internals or Capacitor plugins.
+
 ## 4. Dependency and toolchain reconciliation
 
 The current branch candidates differ:
