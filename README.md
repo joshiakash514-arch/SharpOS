@@ -105,7 +105,7 @@ Useful commands:
 | `npm run build` | Create a production browser bundle in `dist/` |
 | `npm run check` | Run unit tests followed by the production build |
 
-Open the local URL printed by Vite, usually `http://localhost:5173`. The current unit tests cover route metadata and theme-preference helpers; they do not test the rendered UI. The current shell is a UI foundation only: Capacitor/Android packaging, the runtime, app registry, platform services, and production mini-apps are not implemented yet. Android packaging will follow the documented Capacitor toolchain validation.
+Open the local URL printed by Vite, usually `http://localhost:5173`. The current unit tests cover route metadata and theme-preference helpers; they do not test the rendered UI. The current shell is a UI foundation only. A first CSS/2D Sakura startup preview and startup coordination tests are scaffolded, but browser preview initialization is a placeholder; the real host bootstrap, Three.js renderer, renderer fallbacks, Capacitor/Android packaging, runtime, app registry, platform services, and production mini-apps are not implemented yet. Android packaging will follow the documented Capacitor toolchain validation.
 
 ## License
 
