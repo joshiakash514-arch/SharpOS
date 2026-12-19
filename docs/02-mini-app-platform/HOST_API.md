@@ -185,7 +185,7 @@ Each requires a separate design and security review.
 
 ## 11. Current implementation status
 
-Specification only. The host API context, storage service, notification service, theme service, navigation service, logger, and capability enforcement are not implemented yet.
+The public Host API context, gateway, storage service, notification service, theme service, navigation service, logger, and capability enforcement are not implemented yet. A host-internal versioned service-registry scaffold now exists for registering and resolving service method handlers and publishing method metadata. It is only an internal routing mechanism: it does not authorize callers, validate payload schemas, enforce quotas, or expose services to mini-apps. Those checks remain mandatory in the future gateway and service boundaries.
 
 ## 12. Confirmed API evolution and diagnostics requirements
 
