@@ -45,7 +45,7 @@ SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sa
 | Android packaging | Capacitor + Android native project | Installable Android application |
 | Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The formal `minSdk`, `compileSdk`, and `targetSdk` values, compatible native toolchain, and supported-device guarantee remain subject to technical selection and validation; do not claim tested compatibility until the acceptance matrix passes.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and API 37 for `compileSdk`/`targetSdk`; the corresponding candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). These values are not yet configured in a project or verified by an APK build. Do not claim tested compatibility until the toolchain is pinned and the device acceptance matrix passes.
 
 ## Documentation
 
