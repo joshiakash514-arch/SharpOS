@@ -1,7 +1,7 @@
 # Testing Strategy
 
 **Status:** Active implementation guidance  
-**Version:** 1.1  
+**Version:** 1.2  
 **Implementation status:** The initial Node.js built-in unit-test runner is configured for pure JavaScript modules. Browser UI, integration, contract, and Android test suites remain unimplemented.
 
 ## 1. Goals
@@ -122,9 +122,13 @@ A feature is not complete until:
 
 ---
 
-**Testing note:** Unit tests cover pure configuration and preference helpers, startup coordination, and the Canvas 2D renderer adapter with mocked canvas contexts. They are not evidence that the rendered browser UI, platform contracts, or Android behavior have been verified.
+**Testing note:** Unit tests cover pure configuration and preference helpers, startup coordination, and the Canvas 2D fallback adapter with mocked canvas contexts. The Three.js scene still requires visual browser testing; unit tests do not prove WebGL rendering, performance, platform contracts, or Android behavior.
 
 
 ## Sakura startup preview
 
-The browser scaffold includes a Canvas 2D Sakura renderer behind a small adapter contract (`start`, `stop`, and `destroy`). It draws a procedural blossom tree and drifting petals, uses a capped device-pixel ratio and quality-based particle count, and supports reduced-motion and no-Canvas static fallback behavior. The startup coordinator still waits for both the renderer animation and the initialization task before releasing Home content. The current browser initialization task is intentionally a placeholder; this does not validate real host bootstrap, Three.js rendering, native startup, or Android performance. The Three.js primary renderer and automatic quality selection remain future implementation work.
+The browser scaffold now uses a procedural Three.js startup scene based on the supplied `code-sakura.html` visual reference. Its one-shot sequence progresses through a green branching skeleton, a bark reveal, pink blossom clusters, and falling petals, with a slow camera orbit and bloom post-processing. It completes rather than looping, allowing the startup coordinator to release Home only after the animation and initialization task both finish.
+
+The renderer is selected through the existing `start`, `stop`, and `destroy` adapter contract. If WebGL initialization fails, the adapter uses the retained Canvas 2D renderer on a separate canvas. Reduced-motion mode renders a still completed scene. The scene caps device-pixel ratio and uses a reduced particle count outside the high-quality setting; this is not yet measured automatic quality adaptation.
+
+Unit tests cover startup coordination and Canvas fallback behavior. They do not exercise a real WebGL context or establish visual quality/performance on target devices. The browser initialization task remains a placeholder, and the Android host bootstrap is not implemented. Run `npm install` after syncing because Three.js is now a runtime dependency.
