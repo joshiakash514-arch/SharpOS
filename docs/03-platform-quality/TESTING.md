@@ -16,6 +16,22 @@ Browser testing is not proof of Android compatibility. It does not fully reprodu
 
 Move to Android validation as the core experience becomes ready, then use both the Redmi 8 physical device and Android emulators. The final compatibility pass must include Android 10 and a newer supported Android version, native permissions and plugins, storage providers, lifecycle/process death, low-memory behavior, performance, and debug/release packaging.
 
+## 2.1. Android toolchain and build reproducibility
+
+The current proposed toolchain candidate is recorded in [ANDROID_PLATFORM.md](./ANDROID_PLATFORM.md). Once the project is scaffolded, CI and local development must verify the same pinned versions and clean-checkout build path.
+
+Required build checks:
+- Confirm Node.js and package-manager versions; install from the committed lockfile with a clean install.
+- Run Capacitor diagnostics and Android sync; review generated changes rather than blindly committing them.
+- Verify Gradle wrapper version and the JDK used by the Gradle daemon.
+- Build the debug APK from a clean checkout without relying on untracked local files.
+- Build the release variant using CI-provided signing secrets; ensure keystores and credentials never enter source control.
+- Record build tool versions, build identifier, artifact checksum, and test device/emulator details for each release candidate.
+- Verify dependency resolution does not rely on retired repositories or unpinned dynamic versions.
+- Re-run the clean build after native plugin or Capacitor upgrades.
+
+A successful build proves packaging only. It does not establish runtime compatibility, permission correctness, or security.
+
 ## 2. Test layers
 
 ### Unit tests
