@@ -84,9 +84,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Phase 1 — Host application skeleton
 
-- [x] Initialize Vite and JavaScript ES modules with exact Vite 8.4.4 and Capacitor 9.2.0 package pins; lockfile generation remains pending.
-- [x] Add the initial HTML, CSS, JavaScript entry points, minimal host bootstrap, and Node built-in bootstrap tests; product UI and runtime services remain unimplemented.
-- [ ] Configure the Capacitor Android project.
+- [x] Initialize Vite and JavaScript ES modules with exact Vite 8.4.4 and Capacitor 9.2.0 package pins; commit `package-lock.json` and validate clean `npm ci` in Node 24 CI.
+- [x] Add the initial HTML, CSS, JavaScript entry points, minimal host bootstrap, and Node built-in unit tests; product UI and runtime services remain unimplemented.
+- [ ] Configure and validate the Capacitor Android project; the CI smoke test is still resolving Android SDK package availability and must pass before the project is committed.
 - [ ] Pin and document compatible build-tool versions.
 - [ ] Build and install a minimal host APK on the initial Android test device.
 - [ ] Add the startup/loading-screen integration point and synchronized transition to Home.
@@ -103,10 +103,11 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
 - [ ] Implement the v1 app registry and discovery rules for built-in apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
-- [ ] Implement the runtime context and host API.
-- [ ] Implement capability enforcement and app-scoped storage.
+- [x] Add host-internal service-registry and capability-authority foundations with unit tests; they are not yet connected to runtime or service dispatch.
+- [ ] Implement the runtime manager and connect host-issued contexts to a central Host API gateway.
+- [ ] Enforce capabilities at every service boundary and implement app-scoped storage.
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
-- [ ] Add contract and integration tests.
+- [ ] Add gateway, service-contract, integration, revocation, and lifecycle tests.
 
 ## Phase 3 — First-party mini-apps
 
