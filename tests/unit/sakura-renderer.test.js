@@ -24,6 +24,8 @@ function create2dContext() {
     "rotate", "ellipse", "drawImage", "scale"
   ].map(name => [name, (...args) => calls.push([name, ...args])]));
   context.createRadialGradient = () => ({ addColorStop() {} });
+  globalThis.window ||= { devicePixelRatio: 1 };
+  globalThis.document ||= { createElement: () => createCanvas(context) };
   return { context, calls };
 }
 
