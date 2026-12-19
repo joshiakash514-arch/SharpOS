@@ -63,7 +63,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define File Manager security requirements for archives, previews, protected folder, external storage providers, and user-initiated transfers.
 - [x] Finalize File Manager storage-access scope and permission UX: app-private plus user-selected locations via SAF, private-file management, read-only removable-storage browsing/copying, denial/revocation recovery, private-storage quotas, conflict choices, privacy-minimized diagnostics, structured errors, and capability-aware trash.
 - [x] Finalize File Manager backup behavior under low storage, protected-backup retention, encryption/key handling, integrity verification, and safe restore policy.
-- [ ] Define migration metadata, execution constraints, verification, and recovery contract.
+- [x] Define migration metadata, execution constraints, verification, and recovery contract in STORAGE.md and MINI_APP_MANIFEST.md; implementation and automated recovery tests remain pending.
 - [ ] Define publisher invitation/verification, package review, appeals, suspension, delisting, and revocation policies before Marketplace launch.
 - [ ] Approve brand identity and concrete design tokens.
 - [ ] Finalize the Appearance/Personalization settings, supported customization ranges, starter presets, and theme manager UX.
