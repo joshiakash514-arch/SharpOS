@@ -8,7 +8,7 @@
 
 This document defines how mini-apps request access to SharpOS services and how the host authorizes, enforces, and revokes that access. A manifest declaration is a request; it is never a permission grant by itself.
 
-SharpOS v1 uses a **hybrid permission flow**: users review requested SharpOS capabilities during installation, and sensitive or Android-protected access is requested at the point the relevant feature is first used. Users can later inspect and revoke SharpOS grants.
+SharpOS uses a **first-use permission flow**: when a user first invokes a feature that needs a SharpOS capability, the host explains the purpose and requests the relevant grant. Avoid an upfront permission barrage. Users can later inspect and revoke effective SharpOS grants in Settings. Android OS permissions are requested separately when the feature needs them.
 
 ## 2. Permission layers
 
@@ -35,16 +35,7 @@ Capabilities not in the supported catalogue must be rejected or marked unsupport
 
 ## 4. User consent and authorization flow
 
-### During installation
-
-1. Parse and validate the manifest and package.
-2. Show the user the mini-app's requested capabilities in plain language.
-3. Identify capabilities that are unsupported or unavailable.
-4. Let the user approve or deny supported requests.
-5. Store the resulting grants against the mini-app identity.
-6. Make the mini-app available only after package and installation checks succeed.
-
-Importing or installing a package does not automatically make it trusted. A user approval is a capability decision, not a guarantee that the code is safe.
+V1 mini-apps are bundled first-party features, so there is no user-facing mini-app package installation or installation-time capability consent flow. A manifest declaration remains a request, not a grant.
 
 ### When a feature is first used
 
