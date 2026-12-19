@@ -16,6 +16,22 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
   };
   const branches = [];
   const terminals = [];
+  // Separate surface roots flare outward before the lower trunk narrows.
+  [
+    [-1, 0.26, 0.035], [1, 0.29, 0.04],
+    [-0.45, 0.2, 0.03], [0.5, 0.22, 0.035]
+  ].forEach(([side, reach, width], index) => {
+    branches.push({
+      from: [0, -0.005],
+      c1: [side * reach * 0.25, 0.015],
+      c2: [side * reach * 0.7, 0.035],
+      to: [side * reach, 0.005],
+      start: 0.025 + index * 0.035,
+      end: 0.22 + index * 0.035,
+      width,
+      tipWidth: 0.0025
+    });
+  });
   const primary = [
     [-1, 0.29, 0.31, -0.12, 0.17, 0.39],
     [1, 0.33, 0.34, 0.12, 0.2, 0.41],
@@ -50,7 +66,8 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
         to: [anchor[0] + forkSide * forkReach, anchor[1] - 0.12],
         start: start + 0.13 + fork * 0.018,
         end: end + 0.12,
-        width: 0.008
+        width: 0.009,
+        tipWidth: 0.0018
       };
       branches.push(secondary);
       terminals.push({ point: secondary.to, seed: index * 10 + fork });
@@ -64,7 +81,8 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
           to: [twigAnchor[0] + twigSide * 0.085, twigAnchor[1] - 0.075],
           start: start + 0.25 + twig * 0.02,
           end: end + 0.24,
-          width: 0.0038
+          width: 0.0045,
+          tipWidth: 0.0008
         };
         branches.push(twigBranch);
         terminals.push({ point: twigBranch.to, seed: index * 20 + fork * 2 + twig });
@@ -93,22 +111,26 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
     return { width, height };
   }
 
-  function strokeCurve(curve, progress, cx, groundY, unit, lineWidth, color) {
+  function strokeCurve(curve, progress, cx, groundY, unit, lineWidth, color, tipWidth = lineWidth * 0.18) {
     if (progress <= 0) return;
-    const steps = Math.max(3, Math.ceil(24 * Math.min(1, progress)));
-    context.beginPath();
+    const steps = Math.max(3, Math.ceil(30 * Math.min(1, progress)));
+    const points = [];
     for (let index = 0; index <= steps; index += 1) {
       const point = cubicPoint(curve, progress * index / steps);
-      const x = cx + point[0] * unit;
-      const y = groundY + point[1] * unit;
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
+      points.push([cx + point[0] * unit, groundY + point[1] * unit]);
     }
     context.strokeStyle = color;
-    context.lineWidth = Math.max(1, lineWidth * unit);
     context.lineCap = "round";
     context.lineJoin = "round";
-    context.stroke();
+    // Draw small tapered segments so roots, trunk and branches have distinct silhouettes.
+    for (let index = 1; index < points.length; index += 1) {
+      const t = (index - 1) / Math.max(1, points.length - 2);
+      context.beginPath();
+      context.moveTo(points[index - 1][0], points[index - 1][1]);
+      context.lineTo(points[index][0], points[index][1]);
+      context.lineWidth = Math.max(0.8, (lineWidth + (tipWidth - lineWidth) * t) * unit);
+      context.stroke();
+    }
   }
 
   function drawBlossom(x, y, radius, seed, alpha) {
@@ -156,7 +178,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
     context.fill();
 
     // A continuous, curved trunk rises from the ground.
-    strokeCurve(trunk, easeOut(trunkProgress), cx, groundY, unit, trunk.width, "#594238");
+    strokeCurve(trunk, easeOut(trunkProgress), cx, groundY, unit, trunk.width, "#594238", 0.008);
     strokeCurve({
       ...trunk,
       from: [-0.009, -0.012],
@@ -168,7 +190,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = "auto", reducedMo
     // Branches start at their natural attachment points and grow along curved paths.
     branches.forEach(branch => {
       const local = smooth((progress - branch.start) / (branch.end - branch.start));
-      strokeCurve(branch, easeOut(local), cx, groundY, unit, branch.width, "#67483b");
+      strokeCurve(branch, easeOut(local), cx, groundY, unit, branch.width, "#67483b", branch.tipWidth);
     });
 
     // Blossoms form a broad, uneven canopy that follows the twig tips.
