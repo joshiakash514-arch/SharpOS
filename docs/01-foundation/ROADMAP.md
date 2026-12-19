@@ -50,7 +50,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Set Android 10 as the initial compatibility target, subject to toolchain/API and device validation.
 - [x] Require platform-wide appearance customization through centralized themes, colors, backgrounds, typography, component styling, layout options, and motion preferences.
 - [x] Require multiple named, user-created themes with save, edit, duplicate, switch, delete, persistence, and preview behavior.
-- [x] Define Theme Studio full visual editor, starter-preset editing and scratch creation, multi-screen live preview, version history/restore, and theme file import/export.
+- [x] Define Theme Studio full visual editor, starter-preset editing and scratch creation, multi-screen live preview, and version history/restore; defer theme-file import/export beyond v1.
 - [x] Defer a curated official theme gallery to a future version; require strict validation and safe handling of imported declarative theme files.
 - [x] Finalize Mini-app Architecture: modular structure, identity/metadata, host-controlled screens and lifecycle, validated permission-controlled Host API, and separate execution contexts.
 - [x] Define complete manifest requirements, declared versioned dependencies, future Marketplace registration pipeline, first-use permissions, app-scoped storage/quotas, resource budgets, failure isolation, and recovery.
