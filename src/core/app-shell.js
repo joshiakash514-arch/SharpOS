@@ -32,7 +32,7 @@ export function mountAppShell(root) {
 
   const frame = root.querySelector(".app-frame");
   const mainContent = root.querySelector(".main-content");
-  frame.insertAdjacentHTML("afterbegin", '<section class="sakura-startup" role="status" aria-live="polite" aria-label="Starting SharpOS"><div class="sakura-startup__scene" aria-hidden="true"><canvas class="sakura-startup__webgl"></canvas><canvas class="sakura-startup__canvas" hidden></canvas></div><p class="sakura-startup__brand">SHARPOS</p><p class="sakura-startup__message">A moment to bloom.</p><span class="sakura-startup__error" hidden>SharpOS could not finish starting. Refresh to try again.</span></section>');
+  frame.insertAdjacentHTML("afterbegin", '<section class="sakura-startup" role="status" aria-live="polite" aria-label="Starting SharpOS"><div class="sakura-startup__scene" aria-hidden="true"><canvas class="sakura-startup__webgl"></canvas><canvas class="sakura-startup__canvas" hidden></canvas></div><p class="sakura-startup__brand">SHARPOS</p><p class="sakura-startup__message">Your space, in bloom.</p><span class="sakura-startup__error" hidden>SharpOS could not finish starting. Refresh to try again.</span></section>');
   const startupScreen = frame.querySelector(".sakura-startup");
   mainContent.inert = true;
   mainContent.setAttribute("aria-hidden", "true");
@@ -46,7 +46,7 @@ export function mountAppShell(root) {
   });
 
   function playStartupAnimation() {
-    return sakuraRenderer.start({ duration: reducedMotion ? 0 : 14500 });
+    return sakuraRenderer.start({ duration: reducedMotion ? 0 : 6800 });
   }
 
   async function initializeBrowserPreview() {
