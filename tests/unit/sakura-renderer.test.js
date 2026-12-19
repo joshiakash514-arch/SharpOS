@@ -51,7 +51,10 @@ test("renderer adapter selects Canvas fallback when WebGL initialization fails",
   ].map(name => [name, () => {}]));
   const webglCanvas = {
     hidden: false,
-    getContext: kind => kind === "2d" ? null : null
+    style: {},
+    addEventListener() {},
+    removeEventListener() {},
+    getContext: () => null
   };
   const fallbackCanvas = createCanvas(context);
   fallbackCanvas.hidden = true;
