@@ -8,7 +8,7 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 ## Project status
 
-🚧 **Foundation stage — architecture and project structure are being established.**
+🚧 **Foundation stage — architecture is established and the first browser-first UI shell has been scaffolded.**
 
 This repository currently contains planning documents and placeholder directories. It does not yet contain an installable app, runtime, mini-app manager, registry, or build pipeline. Goals in the documentation are not claims of implemented functionality.
 
@@ -89,7 +89,7 @@ All specifications are proposals until implementation and testing confirm their 
 
 ## Development
 
-Implementation has not started. Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages it as an Android application through Capacitor.
+The initial Vite-based browser UI scaffold is available on the `product-ui` development branch. Install dependencies with `npm install`, then use `npm run dev` for browser-first development or `npm run build` for a production bundle. The current shell is a UI foundation only: Capacitor/Android packaging, the runtime, app registry, platform services, and production mini-apps are not implemented yet. Android packaging will follow the documented Capacitor toolchain validation.
 
 ## License
 

@@ -2,7 +2,7 @@
 
 **Status:** Design System & Visual Identity and Sakura Startup & Customizer planning decisions finalized; exact token values and renderer-specific control mappings pending visual prototyping and accessibility review.  
 **Version:** 1.0  
-**Implementation status:** Initial browser-first UI shell and provisional semantic tokens are implemented on `product-ui`; values and interaction details remain subject to visual, accessibility, and Android review.
+**Implementation status:** No design tokens or UI components have been implemented.
 
 ## 1. Purpose
 
@@ -289,17 +289,3 @@ Before tokens are treated as final:
 ---
 
 **Design note:** The visual direction, design-system decisions, and Sakura Startup & Customizer behavior are finalized at the product-planning level. Exact token values and visual component specifications still require prototyping and accessibility/performance review. No design tokens or UI components have been implemented.
-
-
-## 13. Initial UI foundation implementation
-
-The first browser-first shell establishes the following provisional implementation baseline:
-
-- Semantic dark/light theme variables for background, surfaces, text, borders, accent, and supporting accent.
-- Sakura-inspired dark default with pink accent, plus a manually selected light theme.
-- Shared spacing-independent radius and motion tokens; exact values remain provisional.
-- Responsive host header, Home landing surface, quick-access panels, floating navigation pill, and Settings drawer.
-- Reduced-motion CSS handling and safe-area-aware positioning for the fixed navigation control.
-- Navigation destinations currently render foundation placeholders. They are not connected to a runtime, app registry, settings service, or mini-app manager.
-
-The implementation is a visual/interaction scaffold only. It does not claim native Android behavior, persistent platform settings, Sakura startup coordination, or completed accessibility/device validation. Replace local browser persistence with the host-owned Personalization Service when that contract is implemented.
