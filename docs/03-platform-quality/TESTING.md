@@ -8,6 +8,14 @@
 
 Testing must verify the host platform, mini-app contracts, security boundaries, and Android behavior independently. A mini-app working on its own is not sufficient; it must also work correctly inside SharpOS.
 
+## 2. Browser-first development and Android validation
+
+Use the PC browser as the primary environment for routine development and fast feedback on the HTML, CSS, and JavaScript experience. Browser checks should cover layout, navigation, mini-app UI and logic, themes, Sakura preview/animation behavior, and common interaction/error states. Use responsive/device emulation to inspect narrow mobile viewports and simulated touch interactions.
+
+Browser testing is not proof of Android compatibility. It does not fully reproduce Android WebView behavior, native Capacitor plugins, OS permissions, SAF/provider behavior, process lifecycle, APK packaging, or real-device performance.
+
+Move to Android validation as the core experience becomes ready, then use both the Redmi 8 physical device and Android emulators. The final compatibility pass must include Android 10 and a newer supported Android version, native permissions and plugins, storage providers, lifecycle/process death, low-memory behavior, performance, and debug/release packaging.
+
 ## 2. Test layers
 
 ### Unit tests
