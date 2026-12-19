@@ -45,7 +45,7 @@ SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sa
 | Android packaging | Capacitor + Android native project | Installable Android application |
 | Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The minimum supported Android version is not finalized. Android 10 is an initial test-device target, not yet a formal compatibility guarantee.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The formal `minSdk`, `compileSdk`, and `targetSdk` values, compatible native toolchain, and supported-device guarantee remain subject to technical selection and validation; do not claim tested compatibility until the acceptance matrix passes.
 
 ## Documentation
 
@@ -72,7 +72,7 @@ The `docs/` directory is the current source of truth for proposed platform behav
 - [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md) — native shell, compatibility, and packaging.
 - [Design System](docs/03-platform-quality/DESIGN_SYSTEM.md) — visual and interaction principles.
 - [Testing](docs/03-platform-quality/TESTING.md) — unit, contract, integration, security, and device testing.
-- [Release](docs/RELEASE.md) — future build, signing, versioning, and distribution process.
+- [Release](docs/03-platform-quality/RELEASE.md) — future build, signing, versioning, and distribution process.
 
 All specifications are proposals until implementation and testing confirm their behavior. If code and documentation disagree, the discrepancy must be resolved rather than assuming the documentation proves the feature exists.
 
