@@ -100,7 +100,7 @@ export function mountAppShell(root) {
     activeRoute = route;
     content.innerHTML = destinationView(route);
     eyebrow.textContent = routes[route].eyebrow;
-    root.querySelectorAll(".nav-item").forEach(button => {
+    root.querySelectorAll(".nav-item, .dock-item").forEach(button => {
       const selected = button.dataset.route === route;
       button.classList.toggle("active", selected);
       if (selected) button.setAttribute("aria-current", "page");
