@@ -1,9 +1,9 @@
 # Mini-App Manifest Specification
 
 **Status:** Foundation specification — proposed version 1.0  
-**Scope:** First-party bundled mini-apps and locally imported mini-apps for SharpOS v1.
+**Scope:** Bundled first-party mini-apps for SharpOS v1; future package-import compatibility is documented separately.
 
-This document defines the metadata SharpOS uses to identify and register a mini-app. It defines a contract only; the manifest parser, registry, package importer, and runtime have not yet been implemented.
+This document defines the metadata SharpOS uses to identify and register a mini-app. In v1, manifests describe bundled first-party mini-apps only. Local package importing/installation and Marketplace distribution are out of scope. The manifest parser, registry, and runtime have not yet been implemented.
 
 ## 1. What a manifest represents
 
@@ -67,9 +67,9 @@ Initial capability namespace proposals:
 
 This is a proposed initial vocabulary, not a statement that these services already exist. A mini-app must not gain access merely by inventing a capability string.
 
-## 6. Package format: .sapp
+## 6. Future package format: .sapp (outside v1)
 
-SharpOS v1 uses the **`.sapp`** extension for imported SharpOS App Packages. To keep implementation simple and compatible with standard archive tooling, a `.sapp` file is a ZIP archive with a defined SharpOS package structure; it is not a custom compression or encryption format.
+The **`.sapp`** extension is reserved as a proposed future format for imported SharpOS App Packages. It is not accepted or installable in v1. If local package installation is approved for a later release, a `.sapp` file is intended to be a ZIP archive with a defined SharpOS package structure; it is not a custom compression or encryption format.
 
 Example package layout:
 
@@ -93,7 +93,7 @@ Package rules:
 - Enforce reasonable compressed-size, expanded-size, file-count, and nesting limits to reduce resource-exhaustion risk.
 - Imported mini-apps remain untrusted; package validation is not proof that their code is safe.
 
-The initial importer accepts local `.sapp` files selected through Android's document/file picker. Online repository installation and direct `.zip` imports are deferred.
+Local `.sapp` importing, online repository installation, and direct `.zip` imports are all deferred beyond v1. The archive rules above are forward-looking security requirements, not an implemented or enabled importer.
 
 ## 7. Registration validation
 
@@ -124,9 +124,11 @@ Remote download URLs, arbitrary script URLs, native permission declarations, bac
 - Changes that alter the meaning of existing fields require a new manifest version.
 - Mini-app version and manifest version must never be treated as interchangeable.
 
-## 10. Current implementation status
+## 10. Release scope and implementation status
 
-Specification only. No manifest parser, archive inspector, validator, registry, capability broker, importer, or mini-app runtime has been implemented yet.
+SharpOS v1 registers bundled built-in mini-apps only. It does not provide user-facing local package import, `.sapp` installation, or Marketplace distribution. A future package importer would need to implement the archive-inspection and validation requirements in §6–7 before packages could be installed.
+
+Specification only. No manifest parser, archive inspector, validator, registry, capability broker, package importer, or mini-app runtime has been implemented yet.
 
 ## 11. Confirmed manifest completeness requirements
 
