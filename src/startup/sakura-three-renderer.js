@@ -103,14 +103,19 @@ function buildTree(scene, random) {
         base.z + Math.sin(angle) * 0.075
       );
       dummy.rotation.set(0.2, -angle, Math.PI / 2 + angle);
-      dummy.scale.setScalar(0.001);
+      dummy.scale.setScalar(1);
       dummy.updateMatrix();
       flowerMesh.setMatrixAt(instance++, dummy.matrix);
     }
   }
   flowerMesh.instanceMatrix.needsUpdate = true;
+  const flowerMatrices = Array.from({ length: flowerMesh.count }, (_, index) => {
+    const matrix = new THREE.Matrix4();
+    flowerMesh.getMatrixAt(index, matrix);
+    return matrix;
+  });
   scene.add(flowerMesh);
-  return { branchMeshes, flowerMesh, flowerMaterial, petalGeometry };
+  return { branchMeshes, flowerMesh, flowerMaterial, flowerMatrices };
 }
 
 export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quality = "auto" } = {}) {
@@ -200,7 +205,7 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     tree.flowerMaterial.opacity = bloomProgress;
     for (let index = 0; index < tree.flowerMesh.count; index += 1) {
       const scale = bloomProgress * (0.82 + (index % 5) * 0.045);
-      tree.flowerMesh.getMatrixAt(index, dummy.matrix);
+      dummy.matrix.copy(tree.flowerMatrices[index]);
       dummy.matrix.decompose(dummy.position, dummy.quaternion, dummy.scale);
       dummy.scale.multiplyScalar(scale);
       dummy.updateMatrix();
