@@ -35,8 +35,7 @@ jobs:
         run: npm run build
 
   android-scaffold:
-    name: Capacitor Android preview scaffold smoke test
-    if: github.event_name == 'workflow_dispatch'
+    name: Capacitor Android stable SDK smoke test
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -56,22 +55,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Locate Android SDK command-line tools
-        run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          test -x "$SDKMANAGER"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
-        run: |
-          set +o pipefail
-          yes | "$SDKMANAGER" --licenses
+        run: yes | sdkmanager --licenses
 
-      - name: Install Android SDK packages
-        run: |
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" --channel=3
+      - name: Install stable Android SDK packages
+        run: sdkmanager --install "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
