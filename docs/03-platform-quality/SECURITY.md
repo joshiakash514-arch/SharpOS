@@ -27,7 +27,9 @@ SharpOS should:
 
 The Android host application and its native code form the platform trust base. Mini-apps are feature modules hosted by SharpOS. The host validates their metadata and controls access to shared services.
 
-Bundled mini-apps that share a WebView and JavaScript runtime are **not strongly isolated** from one another. JavaScript module boundaries, app IDs, and separate storage namespaces are useful architecture controls, but do not create an OS-level sandbox against malicious code executing with equivalent runtime privileges.
+Bundled mini-apps that share a WebView and JavaScript runtime are **not strongly isolated** from one another. JavaScript module boundaries, app IDs, dedicated screens, and separate storage namespaces are useful architecture controls, but do not create an OS-level sandbox against malicious code executing with equivalent runtime privileges.
+
+**v1 trust assumption:** only reviewed, bundled first-party mini-app code and its reviewed dependencies execute in the trusted host runtime. This is a supply-chain/trust assumption, not a sandbox guarantee. A malicious or compromised mini-app with equivalent JavaScript/DOM privileges may interfere with other code in the same trust domain even if host services enforce app-scoped permissions. SharpOS must not claim protection from that threat in v1. Third-party or mutually untrusted executable mini-apps remain disabled until a stronger isolation design is selected, implemented, and independently tested.
 
 ## 3. Threats to consider
 
