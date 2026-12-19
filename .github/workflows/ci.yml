@@ -70,7 +70,7 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" --channel=3
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
