@@ -104,6 +104,22 @@ References reviewed for this candidate:
 - [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp) — AGP 9.4 requires Gradle 9.6.0 or newer and supports JDK 17, but the Capacitor 9.2.0 generated Java source target requires JDK 21 in this project.
 - [Android Gradle JDK guidance](https://developer.android.com/build/jdks)
 
+## 3.5. Generated Android project hardening
+
+The generated Capacitor template is treated as input, not as a security-reviewed final project. CI now runs `scripts/prepare-android-project.mjs` after project generation and before the APK build. The script is idempotent and fails closed when the expected template structure or permission set changes.
+
+The current reviewed smoke-test defaults are:
+- `minSdkVersion` is explicitly API 29.
+- `targetSdkVersion` is explicitly wired from the reviewed API 37 setting in `variables.gradle`; API 37 remains prerelease-only for this smoke test.
+- Android automatic backup is disabled until SharpOS's own encrypted backup/retention implementation and restore rules are ready.
+- FileProvider access is restricted to the app cache path; the template's broad external-storage root is removed.
+- The only currently permitted Android manifest permission is `INTERNET`. Additional permissions require a documented feature need and review.
+- Cleartext traffic must not be enabled.
+
+The script has unit tests for the minimum/target SDK configuration, backup policy, FileProvider path restriction, idempotency, and rejection of unexpected permissions. These checks harden the generated development project; they do not replace a full manifest, plugin, native-code, or device security review.
+
+The generated project is still temporary and is not committed. The next native-project milestone is to review and commit a reproducible Android source tree, then have CI build that committed project using `npx cap sync android` rather than regenerating it from scratch.
+
 ## 4. Device constraints
 
 The first test pass should include a lower-resource Android device. Measure:
