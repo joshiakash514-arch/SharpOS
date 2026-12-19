@@ -99,7 +99,7 @@ References reviewed for this candidate:
 - [Capacitor 9 support policy](https://capacitorjs.com/docs/main/reference/support-policy)
 - [Capacitor 9 Android requirements](https://capacitorjs.com/docs/android)
 - [Capacitor 9 target SDK policy](https://capacitorjs.com/docs/android/setting-target-sdk)
-- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — API 37 is currently in the Cinnamon Bun Preview channel; use canary SDK packages for smoke testing only.
+- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — API 37 is currently in Android 17 Beta; use SDK channel 1 packages for smoke testing only.
 - [Capacitor 9 upgrade guide](https://capacitorjs.com/docs/updating/9-0)
 - [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp) — AGP 9.4 requires Gradle 9.6.0 or newer; JDK 17 is the documented minimum/default for AGP 9.4.
 - [Android Gradle JDK guidance](https://developer.android.com/build/jdks)
