@@ -2,6 +2,8 @@ export function createNavigation(root) {
   const anchor = root.querySelector(".nav-anchor");
   const pill = root.querySelector(".nav-pill");
   const toggle = root.querySelector(".nav-toggle");
+  // The OS launcher uses a persistent dock; retain this adapter for older layouts.
+  if (!anchor || !pill || !toggle) return { hide() {}, toggle() {}, destroy() {} };
   let hideTimer;
   function setVisible(visible) {
     pill.classList.toggle("is-visible", visible);
