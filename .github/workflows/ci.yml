@@ -86,11 +86,8 @@ jobs:
       - name: Generate temporary Capacitor Android project
         run: npx cap add android
 
-      - name: Apply proposed Android 10 minimum SDK
-        run: |
-          grep -q 'minSdkVersion = 26' android/variables.gradle
-          sed -i 's/minSdkVersion = 26/minSdkVersion = 29/' android/variables.gradle
-          grep -q 'minSdkVersion = 29' android/variables.gradle
+      - name: Apply reviewed Android project security and compatibility defaults
+        run: node scripts/prepare-android-project.mjs android
 
       - name: Build debug APK
         working-directory: android
