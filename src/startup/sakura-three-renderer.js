@@ -132,7 +132,7 @@ export function createSakuraThreeRenderer({ canvas, quality = 'medium', reducedM
     duration: tm.done, resize,
     start() {
       if (running) return; running = true; last = performance.now();
-      if (reducedMotion) { T = tm.petalStart; draw(); done = true; onComplete?.(); } else raf = requestAnimationFrame(frame);
+      if (reducedMotion) { T = tm.done; draw(); done = true; onComplete?.(); } else raf = requestAnimationFrame(frame);
     },
     stop() { running = false; cancelAnimationFrame(raf); },
     dispose() {
