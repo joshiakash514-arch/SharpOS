@@ -4,203 +4,368 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const smooth=v=>{const t=clamp(v);return t*t*(3-2*t);};
-const easeOut=v=>1-Math.pow(1-clamp(v),3);
+const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+const smooth = value => {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+};
+const easeOut = value => 1 - Math.pow(1 - clamp(value), 3);
 
-export function createSakuraThreeRenderer({canvas,reducedMotion=false,quality="auto"}={}){
-  if(!canvas||typeof canvas.getContext!=="function")throw new TypeError("Three.js Sakura renderer requires a canvas element.");
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:quality==="high",alpha:false,powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==="high"?1.5:1.25));
-  renderer.setClearColor(0x050408,1);
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.08;
-
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x050408);
-  scene.fog=new THREE.FogExp2(0x09060b,.025);
-  const camera=new THREE.PerspectiveCamera(34,1,.1,80);
-  camera.position.set(0,3.35,13.8);
-  camera.lookAt(0,3.05,0);
-
-  scene.add(new THREE.HemisphereLight(0xf9e5ed,0x19120e,1.45));
-  const key=new THREE.DirectionalLight(0xffe9dc,2.15);key.position.set(-4,8,6);scene.add(key);
-  const pinkRim=new THREE.PointLight(0xff76ad,34,18);pinkRim.position.set(4,5,3);scene.add(pinkRim);
-  const warmGround=new THREE.PointLight(0xffc18b,12,10);warmGround.position.set(-3,1,3);scene.add(warmGround);
-
-  const tree=new THREE.Group();scene.add(tree);
-  const bark=new THREE.MeshStandardMaterial({color:0x554038,roughness:.91,metalness:0});
-  const barkLight=new THREE.MeshStandardMaterial({color:0x755348,roughness:.88});
-  const groundMat=new THREE.MeshStandardMaterial({color:0x17131a,roughness:1});
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(5.4,64),groundMat);
-  ground.rotation.x=-Math.PI/2;ground.position.y=-.08;tree.add(ground);
-  const groundGlow=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshBasicMaterial({color:0x5b263e,transparent:true,opacity:.13}));
-  groundGlow.rotation.x=-Math.PI/2;groundGlow.position.y=-.065;tree.add(groundGlow);
-
-  const branchRecords=[];
-  const blossomRecords=[];
-  const branchSegments=quality==="low"?7:11;
-  const radialSegments=quality==="low"?4:6;
-  const branchMaterial=bark;
-  const blossomColors=[0xffb6d0,0xffc6da,0xffd7e4,0xf49abb,0xffe2e9];
-  const blossomMaterials=blossomColors.map(color=>new THREE.MeshStandardMaterial({color,roughness:.52,metalness:0,emissive:color,emissiveIntensity:.055}));
-  const blossomGeometry=new THREE.SphereGeometry(1,8,6);
-  const branchGeometry=(points,radius,material,startAt,endAt)=>{
-    const curve=new THREE.CatmullRomCurve3(points);
-    const geometry=new THREE.TubeGeometry(curve,branchSegments,radius,radialSegments,false);
-    const mesh=new THREE.Mesh(geometry,material);
-    tree.add(mesh);
-    branchRecords.push({mesh,startAt,endAt,indexCount:geometry.index?.count||0});
-    return mesh;
-  };
-
-  // A tapered-looking trunk built from connected curved sections.
-  branchGeometry([
-    new THREE.Vector3(0,.02,0),new THREE.Vector3(-.12,1.35,0),new THREE.Vector3(.12,2.65,0),
-    new THREE.Vector3(.02,3.7,0),new THREE.Vector3(.2,5.05,0)
-  ],.22,bark,0,3.2);
-  branchGeometry([
-    new THREE.Vector3(-.02,.04,.015),new THREE.Vector3(-.12,1.45,.015),new THREE.Vector3(.1,2.75,.015),
-    new THREE.Vector3(.01,3.75,.015),new THREE.Vector3(.18,5.08,.015)
-  ],.105,barkLight,0,3.2);
-
-  // Primary limbs fan out from several trunk heights; secondary and tertiary limbs
-  // follow the same organic growth direction rather than meeting at one crown point.
-  const tips=[];
-  for(let i=0;i<10;i++){
-    const side=i%2===0?-1:1;
-    const row=Math.floor(i/2);
-    const y=2.15+row*.57+(i%3)*.07;
-    const start=new THREE.Vector3(side*.025,y,0);
-    const reach=2.15+(row%3)*.48;
-    const rise=.55+(row%2)*.42;
-    const end=new THREE.Vector3(side*reach,y+rise,(i%3-1)*.22);
-    const mid=new THREE.Vector3(side*reach*.48,y+rise*.3,.08+(i%2)*.06);
-    branchGeometry([start,mid,end],.105-row*.006,bark,1.35+row*.2,5.5+row*.12);
-    for(let j=0;j<3;j++){
-      const t=.42+j*.22;
-      const base=new THREE.Vector3().lerpVectors(start,end,t);
-      const subSide=j===1?-side:side;
-      const subEnd=new THREE.Vector3(base.x+subSide*(.85+(j%2)*.22),base.y+.72+(j%2)*.28,base.z+.12);
-      const subMid=new THREE.Vector3((base.x+subEnd.x)*.5,base.y+.2,base.z+.06);
-      branchGeometry([base,subMid,subEnd],.047,bark,3.25+j*.24,6.55+j*.12);
-      for(let k=0;k<2;k++){
-        const st=new THREE.Vector3().lerpVectors(base,subEnd,.48+k*.27);
-        const twigEnd=new THREE.Vector3(st.x+subSide*(.46+(k%2)*.18),st.y+.48+(k%2)*.14,st.z+.05);
-        const twigMid=new THREE.Vector3((st.x+twigEnd.x)*.5,st.y+.2,st.z);
-        branchGeometry([st,twigMid,twigEnd],.021,barkLight,4.7+k*.2,7.1+k*.12);
-        tips.push({point:twigEnd,seed:i*10+j*2+k});
-      }
-      tips.push({point:subEnd,seed:i*10+j});
-    }
+export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quality = "auto" } = {}) {
+  if (!canvas || typeof canvas.getContext !== "function") {
+    throw new TypeError("Three.js Sakura renderer requires a canvas element.");
   }
 
-  // Small blossom clusters sit along outer twigs, leaving the branching structure visible.
-  const clusterCount=quality==="low"?32:quality==="high"?72:52;
-  for(let i=0;i<clusterCount;i++){
-    const tip=tips[i%tips.length];
-    const spread=((i%7)-3)*.105;
-    const center=tip.point.clone().add(new THREE.Vector3(spread,(i%3)*.08,((i%5)-2)*.12));
-    const cluster=new THREE.Group();cluster.position.copy(center);tree.add(cluster);
-    const count=quality==="low"?4:5;
-    for(let p=0;p<count;p++){
-      const angle=p*Math.PI*2/count+(i%4)*.2;
-      const petal=new THREE.Mesh(blossomGeometry,blossomMaterials[(i+p)%blossomMaterials.length]);
-      petal.position.set(Math.cos(angle)*.105,Math.sin(angle)*.085,Math.sin(angle*1.4)*.07);
-      petal.scale.set(.095,.13,.065);
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: quality === "high",
+    alpha: false,
+    powerPreference: "low-power"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.5 : 1.25));
+  renderer.setClearColor(0x08070b, 1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x08070b);
+  scene.fog = new THREE.FogExp2(0x100b12, 0.018);
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0.25, 5.5, 17.8);
+  camera.lookAt(0, 3.7, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffeaf0, 0x211914, 1.25));
+  const keyLight = new THREE.DirectionalLight(0xffe6d9, 2.1);
+  keyLight.position.set(-5, 10, 7);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xff86b5, 1.35);
+  rimLight.position.set(6, 7, -4);
+  scene.add(rimLight);
+  const groundLight = new THREE.PointLight(0xffa6c7, 18, 12);
+  groundLight.position.set(-1, 1.1, 4);
+  scene.add(groundLight);
+
+  const world = new THREE.Group();
+  scene.add(world);
+
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(8, 72),
+    new THREE.MeshStandardMaterial({ color: 0x17131a, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.08;
+  world.add(ground);
+
+  const groundHalo = new THREE.Mesh(
+    new THREE.CircleGeometry(2.7, 64),
+    new THREE.MeshBasicMaterial({ color: 0x5a263d, transparent: true, opacity: 0.12 })
+  );
+  groundHalo.rotation.x = -Math.PI / 2;
+  groundHalo.position.y = -0.055;
+  world.add(groundHalo);
+
+  const bark = new THREE.MeshStandardMaterial({ color: 0x594238, roughness: 0.94 });
+  const barkHighlight = new THREE.MeshStandardMaterial({ color: 0x806052, roughness: 0.9 });
+  const branchRecords = [];
+  const blossomRecords = [];
+  const petalRecords = [];
+  const tubeSegments = quality === "low" ? 12 : 20;
+  const radialSegments = quality === "low" ? 5 : 7;
+
+  function addLimb({ parent = world, origin, points, radius, material = bark, start, end }) {
+    const group = new THREE.Group();
+    group.position.copy(origin);
+    parent.add(group);
+
+    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+    const geometry = new THREE.TubeGeometry(curve, tubeSegments, radius, radialSegments, false);
+    const mesh = new THREE.Mesh(geometry, material);
+    group.add(mesh);
+    group.scale.setScalar(0.0001);
+
+    branchRecords.push({ group, start, end });
+    return { group, curve };
+  }
+
+  // The trunk is one continuous, gently bending form, not a stack of visible cylinders.
+  const trunkPoints = [
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(-0.12, 1.15, 0.02),
+    new THREE.Vector3(0.08, 2.35, 0.04),
+    new THREE.Vector3(0.02, 3.55, 0.02),
+    new THREE.Vector3(0.34, 4.7, -0.02),
+    new THREE.Vector3(0.48, 5.55, -0.05)
+  ];
+  const trunk = addLimb({
+    origin: new THREE.Vector3(0, 0, 0),
+    points: trunkPoints,
+    radius: 0.235,
+    material: bark,
+    start: 0,
+    end: 3.15
+  });
+  // Fine bark highlight follows the same continuous trunk curve.
+  addLimb({
+    origin: new THREE.Vector3(-0.035, 0.02, 0.035),
+    points: trunkPoints.map(point => point.clone().add(new THREE.Vector3(0.025, 0, 0))),
+    radius: 0.045,
+    material: barkHighlight,
+    start: 0.35,
+    end: 3.35
+  });
+
+  const terminalPoints = [];
+  const primarySpecs = [
+    { side: -1, height: 2.45, reach: 3.15, rise: 1.35, depth: -0.1, start: 1.65 },
+    { side: 1, height: 2.8, reach: 3.35, rise: 1.2, depth: 0.12, start: 1.9 },
+    { side: -1, height: 3.45, reach: 2.95, rise: 1.5, depth: 0.18, start: 2.15 },
+    { side: 1, height: 3.8, reach: 3.0, rise: 1.45, depth: -0.16, start: 2.45 },
+    { side: -1, height: 4.35, reach: 2.25, rise: 1.35, depth: -0.2, start: 2.7 },
+    { side: 1, height: 4.55, reach: 2.45, rise: 1.2, depth: 0.16, start: 2.85 },
+    { side: 1, height: 4.95, reach: 1.45, rise: 0.85, depth: -0.05, start: 3.0 }
+  ];
+
+  primarySpecs.forEach((spec, branchIndex) => {
+    const origin = trunk.curve.getPoint(clamp(spec.height / 5.55));
+    const direction = spec.side;
+    const primaryPoints = [
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(direction * spec.reach * 0.28, spec.rise * 0.12, spec.depth * 0.25),
+      new THREE.Vector3(direction * spec.reach * 0.66, spec.rise * 0.42, spec.depth * 0.65),
+      new THREE.Vector3(direction * spec.reach, spec.rise, spec.depth)
+    ];
+    const primary = addLimb({
+      origin,
+      points: primaryPoints,
+      radius: 0.125 - branchIndex * 0.006,
+      start: spec.start,
+      end: spec.start + 2.2
+    });
+
+    // Secondary limbs grow out of the parent branch at staggered attachment points.
+    [0.32, 0.57, 0.78].forEach((along, forkIndex) => {
+      const attachment = primary.curve.getPoint(along);
+      const forkSide = forkIndex === 1 ? -direction : direction;
+      const forkLength = 1.05 - forkIndex * 0.12 + (branchIndex % 2) * 0.12;
+      const forkRise = 0.72 + (forkIndex % 2) * 0.16;
+      const secondary = addLimb({
+        origin: origin.clone().add(attachment),
+        points: [
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(forkSide * forkLength * 0.28, forkRise * 0.2, 0.015),
+          new THREE.Vector3(forkSide * forkLength * 0.7, forkRise * 0.58, 0.035),
+          new THREE.Vector3(forkSide * forkLength, forkRise, 0.045)
+        ],
+        radius: 0.052,
+        material: bark,
+        start: spec.start + 1.05 + forkIndex * 0.16,
+        end: spec.start + 3.5 + forkIndex * 0.12
+      });
+
+      [0.48, 0.76].forEach((twigAlong, twigIndex) => {
+        const twigOrigin = secondary.curve.getPoint(twigAlong);
+        const twigSide = twigIndex === 0 ? -forkSide : forkSide;
+        const twigLength = 0.62 + ((branchIndex + twigIndex) % 3) * 0.1;
+        const twig = addLimb({
+          origin: origin.clone().add(attachment).add(twigOrigin),
+          points: [
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(twigSide * twigLength * 0.35, 0.2, 0.015),
+            new THREE.Vector3(twigSide * twigLength * 0.72, 0.42, 0.025),
+            new THREE.Vector3(twigSide * twigLength, 0.52, 0.035)
+          ],
+          radius: 0.022,
+          material: barkHighlight,
+          start: spec.start + 2.6 + twigIndex * 0.12,
+          end: spec.start + 4.2 + twigIndex * 0.1
+        });
+        terminalPoints.push({
+          point: origin.clone().add(attachment).add(twig.curve.getPoint(0.96)),
+          seed: branchIndex * 10 + forkIndex * 2 + twigIndex
+        });
+      });
+      terminalPoints.push({
+        point: origin.clone().add(attachment).add(secondary.curve.getPoint(0.96)),
+        seed: branchIndex * 10 + forkIndex
+      });
+    });
+  });
+
+  // Blossoms sit on the ends and outer edges of twigs, leaving the branch silhouette legible.
+  const blossomColors = [0xffb1cb, 0xffc4d8, 0xffd9e5, 0xf49ab9, 0xffe7ec];
+  const blossomMaterials = blossomColors.map(color => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.68,
+    emissive: color,
+    emissiveIntensity: 0.035
+  }));
+  const petalGeometry = new THREE.SphereGeometry(1, 9, 7);
+  const blossomCount = quality === "low" ? 38 : quality === "high" ? 84 : 60;
+
+  for (let index = 0; index < blossomCount; index += 1) {
+    const terminal = terminalPoints[index % terminalPoints.length];
+    const spread = new THREE.Vector3(
+      Math.sin(index * 2.17) * 0.24,
+      Math.cos(index * 1.43) * 0.2,
+      Math.sin(index * 0.83) * 0.2
+    );
+    const cluster = new THREE.Group();
+    cluster.position.copy(terminal.point).add(spread);
+    world.add(cluster);
+
+    const petals = 5;
+    for (let petalIndex = 0; petalIndex < petals; petalIndex += 1) {
+      const angle = (petalIndex / petals) * Math.PI * 2 + (index % 5) * 0.12;
+      const petal = new THREE.Mesh(petalGeometry, blossomMaterials[(index + petalIndex) % blossomMaterials.length]);
+      petal.position.set(Math.cos(angle) * 0.105, Math.sin(angle) * 0.085, Math.sin(angle * 1.4) * 0.045);
+      petal.scale.set(0.105, 0.145, 0.055);
       cluster.add(petal);
     }
-    const heart=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshStandardMaterial({color:0xffe3a9,roughness:.6}));
-    cluster.add(heart);
-    cluster.scale.setScalar(.001);
-    blossomRecords.push({cluster,seed:i,phase:(i%9)*.035});
+    cluster.scale.setScalar(0.0001);
+    blossomRecords.push({ cluster, seed: index, phase: (index % 13) * 0.045 });
   }
 
-  // Individual falling petals are separate meshes, animated only in the shedding stage.
-  const fallingCount=quality==="low"?34:quality==="high"?100:68;
-  const fallingGeometry=new THREE.PlaneGeometry(.105,.16);
-  const fallingMaterial=new THREE.MeshBasicMaterial({color:0xffb5d0,side:THREE.DoubleSide,transparent:true,opacity:0,depthWrite:false});
-  const falling=[];
-  for(let i=0;i<fallingCount;i++){
-    const mesh=new THREE.Mesh(fallingGeometry,fallingMaterial.clone());
-    mesh.visible=false;tree.add(mesh);
-    falling.push({mesh,seed:i,origin:new THREE.Vector3(
-      Math.sin(i*12.989)*2.1,
-      3.4+(i%11)*.23,
-      Math.cos(i*7.13)*.75
-    )});
-  }
-
-  const composer=new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene,camera));
-  const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.32,.58,.82);
-  composer.addPass(bloom);composer.addPass(new OutputPass());
-
-  let frameId=null,resolveRun=null,running=false,startedAt=0,durationMs=12800;
-  function resize(){
-    const bounds=canvas.getBoundingClientRect();
-    const width=Math.max(1,bounds.width||canvas.clientWidth||window.innerWidth);
-    const height=Math.max(1,bounds.height||canvas.clientHeight||window.innerHeight);
-    renderer.setSize(width,height,false);composer.setSize(width,height);
-    camera.aspect=width/height;camera.updateProjectionMatrix();
-  }
-  function renderAt(seconds){
-    const branchProgress=seconds<7.4?seconds:7.4;
-    for(const record of branchRecords){
-      const p=smooth((branchProgress-record.startAt)/(record.endAt-record.startAt));
-      if(record.mesh.geometry.index)record.mesh.geometry.setDrawRange(0,Math.floor(record.indexCount*p/6)*6);
-      else record.mesh.visible=p>0;
-    }
-    const bloomIn=smooth((seconds-6.15)/2.05);
-    const shed=smooth((seconds-8.65)/2.9);
-    blossomRecords.forEach(({cluster,seed,phase})=>{
-      const appear=smooth((seconds-6.1-phase)/1.45);
-      const remain=1-smooth((seconds-8.7-(seed%8)*.045)/2.65);
-      const size=.72+((seed*7)%5)*.075;
-      cluster.scale.setScalar(Math.max(.001,appear*remain*size));
+  const fallingCount = quality === "low" ? 28 : quality === "high" ? 82 : 54;
+  const fallingGeometry = new THREE.PlaneGeometry(0.09, 0.14);
+  for (let index = 0; index < fallingCount; index += 1) {
+    const material = new THREE.MeshBasicMaterial({
+      color: index % 3 === 0 ? 0xffd7e4 : 0xffa9c5,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
     });
-    falling.forEach(({mesh,seed,origin})=>{
-      const start=8.45+(seed%17)*.105;
-      const t=clamp((seconds-start)/3.9);
-      mesh.visible=t>0&&t<1;
-      if(!mesh.visible){mesh.material.opacity=0;return;}
-      const drift=Math.sin(t*7+seed)*(.22+(seed%4)*.06);
-      mesh.position.set(origin.x+drift,origin.y-t*(2.1+(seed%6)*.16),origin.z+Math.cos(t*5+seed)*.28);
-      mesh.rotation.set(t*2.8+seed,t*1.7,Math.sin(t*8+seed)*.8);
-      mesh.material.opacity=Math.min(1,t*5,(1-t)*3)*.82;
+    const mesh = new THREE.Mesh(fallingGeometry, material);
+    mesh.visible = false;
+    world.add(mesh);
+    petalRecords.push({
+      mesh,
+      seed: index,
+      origin: new THREE.Vector3(
+        Math.sin(index * 12.989) * 2.65,
+        4.2 + (index % 9) * 0.19,
+        Math.cos(index * 7.13) * 0.7
+      )
     });
-    tree.rotation.y=Math.sin(seconds*.12)*.045;
-    tree.position.y=0;
+  }
+
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.48, 0.9));
+  composer.addPass(new OutputPass());
+
+  let frameId = null;
+  let resolveRun = null;
+  let running = false;
+  let startedAt = 0;
+  let durationMs = 14500;
+
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(1, bounds.width || canvas.clientWidth || window.innerWidth);
+    const height = Math.max(1, bounds.height || canvas.clientHeight || window.innerHeight);
+    renderer.setSize(width, height, false);
+    composer.setSize(width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function renderAt(seconds) {
+    branchRecords.forEach(({ group, start, end }) => {
+      const progress = easeOut((seconds - start) / (end - start));
+      group.scale.setScalar(Math.max(0.0001, progress));
+    });
+
+    blossomRecords.forEach(({ cluster, seed, phase }) => {
+      const appear = smooth((seconds - 7.0 - phase) / 1.8);
+      const settle = 1 - smooth((seconds - 10.4 - (seed % 9) * 0.055) / 2.6);
+      const size = 0.78 + ((seed * 7) % 5) * 0.065;
+      cluster.scale.setScalar(Math.max(0.0001, appear * settle * size));
+    });
+
+    petalRecords.forEach(({ mesh, seed, origin }) => {
+      const start = 9.8 + (seed % 19) * 0.075;
+      const progress = clamp((seconds - start) / 4.8);
+      mesh.visible = progress > 0 && progress < 1;
+      if (!mesh.visible) {
+        mesh.material.opacity = 0;
+        return;
+      }
+      const breeze = Math.sin(progress * 5.2 + seed * 1.7);
+      const drift = breeze * (0.22 + (seed % 4) * 0.075) + progress * Math.sin(seed) * 0.2;
+      mesh.position.set(
+        origin.x + drift,
+        origin.y - progress * (2.4 + (seed % 5) * 0.18),
+        origin.z + Math.cos(progress * 4 + seed) * 0.3
+      );
+      mesh.rotation.set(progress * 2.2 + seed, progress * 1.1, breeze * 0.75);
+      mesh.material.opacity = Math.min(1, progress * 5, (1 - progress) * 2.8) * 0.78;
+    });
+
+    // A very restrained camera drift gives the scene life without shaking the tree.
+    const cameraDrift = smooth(seconds / 14.5);
+    camera.position.x = 0.25 + Math.sin(cameraDrift * 0.7) * 0.12;
+    camera.position.y = 5.5 + Math.sin(cameraDrift * 0.9) * 0.08;
+    camera.lookAt(0, 3.7, 0);
     composer.render();
   }
-  function stop(){
-    running=false;if(frameId!==null)cancelAnimationFrame(frameId);frameId=null;
-    if(resolveRun){resolveRun();resolveRun=null;}
+
+  function stop() {
+    running = false;
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    if (resolveRun) {
+      resolveRun();
+      resolveRun = null;
+    }
   }
-  function start({duration=12800}={}){
-    stop();durationMs=Math.max(1000,duration);resize();
-    if(reducedMotion){renderAt(durationMs/1000);return Promise.resolve();}
-    running=true;startedAt=performance.now();
-    return new Promise(resolve=>{
-      resolveRun=resolve;
-      const tick=now=>{
-        if(!running)return;
-        const elapsed=Math.min(durationMs,now-startedAt);
-        renderAt(elapsed/1000);
-        if(elapsed>=durationMs){running=false;frameId=null;resolveRun?.();resolveRun=null;return;}
-        frameId=requestAnimationFrame(tick);
+
+  function start({ duration = 14500 } = {}) {
+    stop();
+    durationMs = Math.max(1000, duration);
+    resize();
+    if (reducedMotion) {
+      renderAt(durationMs / 1000);
+      return Promise.resolve();
+    }
+
+    running = true;
+    startedAt = performance.now();
+    return new Promise(resolve => {
+      resolveRun = resolve;
+      const tick = now => {
+        if (!running) return;
+        const elapsed = Math.min(durationMs, now - startedAt);
+        renderAt(elapsed / 1000);
+        if (elapsed >= durationMs) {
+          running = false;
+          frameId = null;
+          resolveRun?.();
+          resolveRun = null;
+          return;
+        }
+        frameId = requestAnimationFrame(tick);
       };
-      frameId=requestAnimationFrame(tick);
+      frameId = requestAnimationFrame(tick);
     });
   }
-  function destroy(){
-    stop();window.removeEventListener("resize",resize);
-    scene.traverse(object=>{
-      if(object.geometry)object.geometry.dispose();
-      if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>material.dispose());}
+
+  function destroy() {
+    stop();
+    window.removeEventListener("resize", resize);
+    scene.traverse(object => {
+      if (object.geometry) object.geometry.dispose();
+      if (object.material) {
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach(material => material.dispose());
+      }
     });
-    composer.dispose();renderer.dispose();
+    composer.dispose();
+    renderer.dispose();
   }
-  resize();window.addEventListener("resize",resize);
-  return {mode:"webgl-three",start,stop,destroy};
+
+  resize();
+  window.addEventListener("resize", resize);
+  return { mode: "webgl-three", start, stop, destroy };
 }
