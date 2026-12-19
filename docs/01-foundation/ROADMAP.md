@@ -75,9 +75,9 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Choose a balanced Settings information architecture: main categories with grouped subcategories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About).
 - [x] Finalize Settings categories, subcategories, category ordering, search, overview cards, quick controls, navigation, density, and global-theme behavior.
 - [x] Define Settings permissions, storage, security/privacy, notifications, reset/recovery, change history, configuration import/export, and help requirements.
-- [ ] Specify dashboard page/widget data models, layout persistence, local backup/restore, and reset semantics.
-- [ ] Define Widget API contract, widget capability declarations, per-widget permission UX, scheduling limits, and failure diagnostics.
-- [ ] Define navigation auto-hide timing, gesture conflict handling, drawer behavior, and accessibility details.
+- [x] Specify dashboard page/widget data models, host-owned layout persistence, local backup/restore, and reset semantics in DASHBOARD_WIDGETS.md; implementation and retention/schema finalization remain pending.
+- [x] Define the restricted Widget API, widget capability/permission boundary, host-owned scheduling, and failure contract in DASHBOARD_WIDGETS.md; exact schemas, capability IDs, and measured numeric limits remain pending.
+- [x] Define host navigation routes, history, Android Back behavior, drawer/gesture arbitration, and accessibility constraints in NAVIGATION.md; exact auto-hide/animation timing remains subject to UI prototype validation.
 - [ ] Finalize first-launch wizard copy, validation rules, interrupted-state recovery, and preview/apply semantics.
 - [ ] Validate dashboard blur, transitions, widgets, and adaptive performance on Android 10 target hardware.
 
