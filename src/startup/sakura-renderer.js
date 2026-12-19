@@ -4,6 +4,7 @@ import { createSakuraCanvasRenderer } from "./sakura-canvas-renderer.js";
 export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto", reducedMotion = false, seed = 7 } = {}) {
   if (!canvas) throw new TypeError("Sakura renderer requires a WebGL canvas.");
   let renderer;
+  let mode = "webgl";
   let resolveCompletion = null;
   let started = false;
   let destroyed = false;
@@ -19,13 +20,14 @@ export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto",
     if (fallbackCanvas) fallbackCanvas.hidden = true;
   } catch (error) {
     if (!fallbackCanvas) throw error;
+    mode = "canvas-fallback";
     canvas.hidden = true;
     fallbackCanvas.hidden = false;
     renderer = createSakuraCanvasRenderer({ ...options, canvas: fallbackCanvas, quality: quality === "auto" ? "low" : quality });
   }
   return {
     get duration() { return renderer.duration; },
-    get mode() { return renderer.mode || "webgl"; },
+    get mode() { return mode; },
     resize: (...args) => renderer.resize?.(...args),
     start() {
       if (destroyed) return Promise.reject(new Error("Sakura renderer has been disposed."));
