@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSakuraCanvasRenderer } from "../../src/startup/sakura-canvas-renderer.js";
+import { createSakuraRenderer } from "../../src/startup/sakura-renderer.js";
 
 function createCanvas(context) {
   return {
@@ -40,4 +41,29 @@ test("reduced-motion renderer draws a still scene without scheduling animation",
   assert.ok(calls.some(([name]) => name === "ellipse"));
   renderer.destroy();
   assert.ok(calls.some(([name]) => name === "clearRect"));
+});
+
+test("renderer adapter selects Canvas fallback when WebGL initialization fails", async () => {
+  const context = Object.fromEntries([
+    "setTransform", "clearRect", "save", "restore", "beginPath", "moveTo",
+    "bezierCurveTo", "stroke", "quadraticCurveTo", "arc", "fill", "translate",
+    "rotate", "ellipse"
+  ].map(name => [name, () => {}]));
+  const webglCanvas = {
+    hidden: false,
+    getContext: kind => kind === "2d" ? null : null
+  };
+  const fallbackCanvas = createCanvas(context);
+  fallbackCanvas.hidden = true;
+  const renderer = createSakuraRenderer({
+    canvas: webglCanvas,
+    fallbackCanvas,
+    reducedMotion: true
+  });
+
+  assert.equal(renderer.mode, "canvas-fallback");
+  assert.equal(webglCanvas.hidden, true);
+  assert.equal(fallbackCanvas.hidden, false);
+  await renderer.start();
+  renderer.destroy();
 });
