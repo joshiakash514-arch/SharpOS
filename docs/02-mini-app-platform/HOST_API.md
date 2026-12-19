@@ -247,3 +247,13 @@ Every public service contract is versioned. The host checks compatibility before
 ### 13.6 Implementation boundary
 
 All security-critical enforcement belongs to the host. A mini-app's identity, permission set, quotas, and service access must be derived from trusted host state, never accepted from caller-supplied fields. Separate execution contexts are useful but do not, by themselves, form a complete security boundary. Runtime isolation must be assessed against the actual WebView/process model and must not be described as a hardened sandbox without evidence.
+
+## 14. Dashboard Widget API
+
+Dashboard widgets use the restricted host contract in [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md). The host owns dashboard layout and persistence. A widget provider may read its own validated instance configuration, publish a schema-validated JSON snapshot, request a coalesced refresh, invoke a declared action, or ask to open its owning mini-app.
+
+Widget API access is scoped to the active widget instance and provider identity. Widgets do not receive a general dashboard mutation API, arbitrary HTML/JavaScript rendering, arbitrary URLs, native handles, or autonomous background scheduling. A widget does not automatically inherit its parent mini-app's capabilities; widget grants are evaluated independently at every protected operation.
+
+## 15. Navigation route contract
+
+The `navigation.open` service accepts only host-registered route IDs and validated parameters. The host owns route availability, history, mini-app launch, and Android Back behavior. Mini-apps cannot mutate navigation history or request arbitrary URLs/native intents through this service. See [NAVIGATION.md](./NAVIGATION.md) for the route, history, gesture-arbitration, and Back contract.
