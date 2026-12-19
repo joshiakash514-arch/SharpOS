@@ -69,7 +69,8 @@ jobs:
           yes | "$SDKMANAGER" --licenses
 
       - name: Install stable Android SDK packages
-        run: "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0"
+        run: |
+          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
