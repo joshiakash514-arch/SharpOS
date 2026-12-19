@@ -72,7 +72,16 @@ Rules:
 - Storage errors must be returned as rejected promises or typed results.
 - The initial API does not promise encryption or secure-vault behavior.
 
-### 4.3 Notifications — `notifications.show`
+#### 4.3 First-party File Manager storage access
+
+The File Manager uses a dedicated host-controlled storage-access service for user-selected files and folders. This is a privileged first-party integration, not a general mini-app capability in API v1.
+
+- The host owns Android Storage Access Framework (SAF) picker integration, URI-grant persistence and validation, and native provider operations.
+- The File Manager is authorized by trusted host registration as the designated first-party consumer; authorization is checked at the service boundary for every operation.
+- The service exposes only scoped, documented file-operation results. It does not expose unrestricted filesystem paths, storage roots, or a direct native bridge.
+- SAF grants are not shared with other mini-apps. Third-party mini-app file access remains deferred and requires a separate capability, permission, and security design.
+
+### 4.4 Notifications — `notifications.show`
 
 Proposed method:
 
@@ -164,7 +173,7 @@ The host must keep mini-app code trusted and bundled for the initial release, va
 The following are intentionally not specified yet:
 - Inter-mini-app messaging.
 - Network access APIs.
-- File picker and broad file-system access.
+- General-purpose file picker and file-system access for third-party mini-apps (the dedicated first-party File Manager service is specified in §4.3).
 - Background tasks.
 - Native plugin access beyond host-approved services.
 - Deep links and external intents.
