@@ -85,6 +85,8 @@ Added on `product-ui`:
 - `src/startup/sakura-canvas-renderer.js` — retained lightweight 2D fallback.
 - Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
 - The scene is a finite ~14.5-second sequence rather than a loop; startup coordination still waits for animation and browser initialization.
+- Follow-up visual fix: widened the camera field of view, raised the target and increased camera distance to keep the full canopy visible; softened the orbit/push-in and bloom intensity.
+- Vite now separates Three.js core and post-processing addon chunks to reduce the initial bundle warning.
 - Reduced-motion mode renders a still completed scene; device-pixel ratio and particle count are capped.
 - `tests/unit/sakura-renderer.test.js` covers Canvas fallback, no-Canvas behavior, reduced motion, and adapter fallback when WebGL setup fails.
 - Home content remains unavailable until startup animation and placeholder browser initialization both complete.
@@ -96,7 +98,7 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 
 ### User-confirmed local verification
 - The user ran `npm run check` on the latest Sakura startup coordinator version: **12 tests passed, 0 failed**, and Vite production build succeeded.
-- The user has not yet run the Three.js renderer update locally; request `npm install` followed by `npm run check`, then a browser visual review.
+- User reported `npm run check` after the Three.js update: 16 tests passed and Vite build succeeded. The build emitted a >500 kB chunk warning before the vendor chunk split was added. User also reported the initial camera framing showed mainly the trunk; the camera framing fix and chunk split have since been pushed but are not yet locally re-verified.
 - Node.js 22.12+ is required by the project. A fresh extracted folder needs `npm install`; overwriting source files in an existing folder normally does not require reinstalling unless dependencies changed.
 - A local `package-lock.json` may exist from the user's install, but it was not included in the earlier GitHub foundation commits. Check repository state before changing lockfile/dependency setup.
 
@@ -108,7 +110,7 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 ## 7. Known gaps / not yet built
 
 - Real host bootstrap and platform initialization.
-- Three.js Sakura primary renderer and automatic quality/renderer selection (Canvas 2D adapter is implemented; static fallback is present).
+- Measured automatic quality adaptation; the Three.js renderer and Canvas 2D fallback are implemented, but visual and performance verification on real browsers/devices remains outstanding.
 - Sakura Customizer UI and persistence/history.
 - Full Home dashboard, app library, recent apps and settings functionality (current screens are scaffolds/placeholders).
 - Mini-app manifest validation, registry, lifecycle manager and runtime.
@@ -121,8 +123,8 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 
 ## 8. Immediate next steps
 
-1. Sync the latest `product-ui` branch and run `npm run check` to verify the Canvas 2D renderer additions.
-2. Review the new Three.js startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion and WebGL fallback behavior.
+1. Sync the latest `product-ui` branch and run `npm run check` to verify the camera framing and vendor chunk split.
+2. Review the Three.js startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion and WebGL fallback behavior.
 3. Tune tree silhouette, camera framing, bloom intensity and sequence timing from the user's visual feedback.
 4. Add automatic quality selection only after defining measurable device/performance signals.
 5. Keep docs and this handover file synchronized with verified implementation.
