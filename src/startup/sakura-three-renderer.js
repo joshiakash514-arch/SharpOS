@@ -131,6 +131,8 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     });
   });
 
+  const terminalPoints = [];
+
   // The trunk has a broad root flare, a narrowing lower bole and a thinner upper leader.
   const trunkPoints = [
     new THREE.Vector3(0, 0, 0),
@@ -176,7 +178,6 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     terminalPoints.push({ point: attachment.clone().add(limb.curve.getPointAt(0.96)), seed: 80 + index });
   });
 
-  const terminalPoints = [];
   const primarySpecs = [
     { side: -1, height: 2.45, reach: 3.15, rise: 1.35, depth: -0.1, start: 1.65 },
     { side: 1, height: 2.8, reach: 3.35, rise: 1.2, depth: 0.12, start: 1.9 },
