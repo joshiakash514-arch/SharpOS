@@ -124,7 +124,7 @@ The intended update sequence is:
 
 Package replacement and user-data migration are separate operations. The first release must define what happens when an app changes its data schema. If no safe migration is available, SharpOS should preserve the prior data and fail or defer the update rather than silently wipe it.
 
-The backup retention period, storage overhead limits, atomicity, and rollback guarantees remain to be specified and tested. Do not claim guaranteed rollback until implementation proves it.
+The selected mini-app update snapshot retention is the latest three backups per mini-app, with user protection and manual deletion. Remaining implementation details—including storage overhead limits, atomicity, and rollback guarantees—must be specified and tested. Do not claim guaranteed rollback until implementation proves it. This policy is separate from the five-version user-managed File Manager backup policy.
 
 ## 8. Quotas and resource limits
 
