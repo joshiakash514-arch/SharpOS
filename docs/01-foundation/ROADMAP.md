@@ -18,7 +18,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [x] Define testing and release strategies.
 - [x] Choose built-in mini-apps only for v1; no local `.sapp` sideloading.
 - [x] Defer third-party `.sapp` distribution to a future curated SharpOS Marketplace.
-- [x] Choose ZIP-based `.sapp` package extension for v1.
+- [x] Reserve the ZIP-based `.sapp` package format for a future curated Marketplace; package importing/installation is not part of v1.
 - [x] Choose hybrid foreground/background lifecycle policy.
 - [x] Choose hybrid capability and Android permission flow.
 - [x] Choose Home Dashboard with separate App Library, Recent Apps, and Settings.
