@@ -70,12 +70,16 @@ export function createSakuraThreeRenderer({canvas,reducedMotion=false,quality="a
   const dustGeometry=new THREE.BufferGeometry();
   const positions=new Float32Array(dustCount*3);
   const phases=new Float32Array(dustCount);
+  const basePositions=new Float32Array(dustCount*3);
   for(let i=0;i<dustCount;i++){
     const angle=i*2.399;
     const radius=2.5+(i%5)*.28;
-    positions[i*3]=Math.cos(angle)*radius;
-    positions[i*3+1]=Math.sin(angle*1.7)*1.75;
-    positions[i*3+2]=Math.sin(angle)*.7;
+    basePositions[i*3]=Math.cos(angle)*radius;
+    basePositions[i*3+1]=Math.sin(angle*1.7)*1.75;
+    basePositions[i*3+2]=Math.sin(angle)*.7;
+    positions[i*3]=basePositions[i*3];
+    positions[i*3+1]=basePositions[i*3+1];
+    positions[i*3+2]=basePositions[i*3+2];
     phases[i]=i*1.71;
   }
   dustGeometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
@@ -116,7 +120,7 @@ export function createSakuraThreeRenderer({canvas,reducedMotion=false,quality="a
     dustMaterial.opacity=reveal*.5;
     const attr=dustGeometry.attributes.position;
     for(let i=0;i<dustCount;i++){
-      attr.array[i*3+1]+=Math.sin(seconds*.5+phases[i])*.0008;
+      attr.array[i*3+1]=basePositions[i*3+1]+Math.sin(seconds*.5+phases[i])*.035;
     }
     attr.needsUpdate=true;
     bloom.strength=.24+reveal*.2;
