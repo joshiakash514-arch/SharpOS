@@ -62,6 +62,12 @@ Reviewed against `product-ui` commit `223a381e097362c88865812f1fac3d17ed5276fb` 
 
 For the first integration, prefer preserving the existing cleanup-function return shape and adding an optional, narrowly typed host adapter argument. The host bootstrap should retain and call the disposer. Do not let the UI import service-registry internals or Capacitor plugins.
 
+## 3.1 Implemented host lifecycle primitive
+
+The core branch now has an internal `createHostRuntime({ initialize })` coordinator. It exposes a readiness promise and a `destroy()` operation, accepts cleanup handlers only during initialization, runs cleanup in reverse registration order, cleans up after startup failure, and handles teardown requested while startup is still pending.
+
+This is not yet the complete UI composition contract. The initializer must return only an explicitly approved UI-facing adapter; the runtime does not expose the service registry, capability authority, native plugin handles, or service implementations. The UI mount/disposer integration and real service initialization remain follow-up work.
+
 ## 4. Dependency and toolchain reconciliation
 
 The current branch candidates differ:
