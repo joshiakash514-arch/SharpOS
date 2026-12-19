@@ -1,9 +1,19 @@
-import { buildTree, QUALITY, radiusAt, smooth } from './sakuraTreeModel.js';
+import { buildTree, QUALITY, radiusAt, smooth } from './sakura-tree-model.js';
 const BARK = ['#2e2120', '#38262a', '#45303a', '#4d3641', '#523a46'];
 
 // Canvas 2D fallback: same tree model, orthographic-ish projection, pre-tinted blossom sprites.
 export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMotion = false, seed = 7, onComplete } = {}) {
-  const M = buildTree(seed, quality === 'high' ? 'medium' : quality), tm = M.times, ctx = canvas.getContext('2d');
+  if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError("Sakura Canvas renderer requires a canvas element.");
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return {
+    mode: 'static',
+    duration: 0,
+    resize() {},
+    start() { onComplete?.(); },
+    stop() {},
+    dispose() {}
+  };
+  const M = buildTree(seed, quality === 'high' ? 'medium' : quality), tm = M.times;
   const sprites = Array.from({ length: 8 }, (_, i) => {
     const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'), k = i / 7;
     x.translate(20, 20); x.fillStyle = `rgb(255,${Math.round(148 + 90 * k)},${Math.round(184 + 60 * k)})`;
