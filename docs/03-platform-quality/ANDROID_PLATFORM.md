@@ -77,7 +77,7 @@ Important compatibility rules:
 - Keep Capacitor core, CLI, Android platform, and official plugins on mutually compatible versions; current core/CLI/android packages are pinned to 9.2.0. Generate and commit `package-lock.json` from a clean Node 24 install before treating dependency resolution as reproducible.
 - Do not add Google Services, Kotlin, Cordova, NDK, or other build plugins unless a selected feature actually requires them. Capacitor 9 makes Cordova compatibility optional; avoid carrying unused Cordova modules or stale Gradle references.
 - Use the Gradle wrapper committed with the project and a documented JDK selection. AGP 9.4 requires Gradle 9.6.0 or newer; the candidate pins the minimum compatible 9.6.0 baseline. Local Android Studio and CI must use the same Gradle/JDK combination.
-- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded. Android 17/API 37 remains Beta according to Android's release tracker. The Android scaffold smoke-test job runs automatically in CI using the Beta SDK channel; this validates a development candidate only, not a release toolchain.
+- Re-check official compatibility matrices before the first project scaffold and whenever Capacitor or a native plugin is upgraded. Android 17/API 37 remains Beta according to Android's release tracker. The Android scaffold smoke-test job runs automatically in CI using the prerelease SDK channel; this validates a development candidate only, not a release toolchain.
 
 ### Initial build smoke-test sequence
 
@@ -99,7 +99,7 @@ References reviewed for this candidate:
 - [Capacitor 9 support policy](https://capacitorjs.com/docs/main/reference/support-policy)
 - [Capacitor 9 Android requirements](https://capacitorjs.com/docs/android)
 - [Capacitor 9 target SDK policy](https://capacitorjs.com/docs/android/setting-target-sdk)
-- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — API 37 is currently in Android 17 Beta; use SDK channel 1 packages for smoke testing only.
+- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — API 37 is currently in Android 17 Beta; use SDK channel 3 (canary) packages for smoke testing only.
 - [Capacitor 9 upgrade guide](https://capacitorjs.com/docs/updating/9-0)
 - [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp) — AGP 9.4 requires Gradle 9.6.0 or newer; JDK 17 is the documented minimum/default for AGP 9.4.
 - [Android Gradle JDK guidance](https://developer.android.com/build/jdks)
