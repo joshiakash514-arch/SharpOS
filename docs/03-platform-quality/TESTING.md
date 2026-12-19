@@ -156,3 +156,33 @@ Before update/migration behavior is considered implemented, automate coverage fo
 - Separation between host-managed mini-app update snapshots and File Manager user-managed backups.
 
 A passing specification checklist is not evidence that migration code or automated tests already exist.
+
+## 10. Dashboard, widget, and navigation contract tests
+
+Automated coverage must be added before these platform contracts are considered implemented.
+
+### Dashboard persistence and backup
+- Validate dashboard schema versions, unique page/instance IDs, provider identity, ordering, grid bounds, widget size constraints, and configuration schemas.
+- Verify atomic revision commits and recovery after process death or corrupt/unsupported documents.
+- Verify full/selective reset scope; app data, installed apps, permissions, and global themes remain untouched.
+- Verify local backup excludes app-private data and secrets; restore previews missing/disabled providers and applies atomically without installing apps or granting capabilities.
+- Verify dashboard backups remain separate from mini-app update snapshots and File Manager backups.
+
+### Widget provider and permission boundary
+- Reject duplicate widget types, unknown capabilities, malformed declarations, oversized output, invalid view models, and forged provider identities.
+- Verify a widget receives only its own configuration and cannot mutate layout or read another widget/app's data.
+- Verify widget grants do not inherit parent-app grants; test first-use explanation, revocation, and Android permission checks independently.
+- Verify actions are allowlisted, payload-validated, and routed through host navigation/services.
+
+### Scheduling and failure handling
+- Test refresh coalescing, concurrency/queue bounds, timeout, resource limits, dashboard-hidden/background behavior, battery saver, and manual refresh.
+- Test stale snapshot display, invalid provider output, provider crash, repeated failure, bounded retry, and failure isolation from other widgets/dashboard.
+- Verify widget code cannot create autonomous background loops or unrestricted native work.
+
+### Navigation
+- Test unknown routes, malformed parameters, unauthorized callers, disabled/unregistered destinations, and launch failures.
+- Verify history is host-owned, interrupted transitions recover to a valid surface, and mini-apps cannot mutate the host stack.
+- Verify Back dismisses overlays/submodes before leaving a screen and that mini-app Back handling is bounded.
+- Test drawer/page-swipe/widget/system-Back gesture arbitration and accessible navigation reveal behavior on API 29 and newer supported Android versions.
+
+These are planned test cases; no widget, dashboard backup, or navigation implementation/test suite currently exists.
