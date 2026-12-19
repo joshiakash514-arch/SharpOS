@@ -123,3 +123,8 @@ A feature is not complete until:
 ---
 
 **Testing note:** The initial unit suite covers pure configuration and preference helpers only. It is not evidence that browser UI, platform contracts, or Android behavior have been verified.
+
+
+## Sakura startup preview
+
+The browser scaffold includes a CSS/2D Sakura startup preview and a unit-tested coordinator that waits for both the startup animation and the initialization task before releasing the Home content. The current browser initialization task is intentionally a placeholder; this does not validate real host bootstrap, renderer selection, native startup, or Android performance. Reduced-motion mode skips the decorative animation. The Three.js primary renderer and lightweight/static renderer strategy remain future implementation work.
