@@ -10,6 +10,7 @@ test('exposes the UI adapter only after host initialization succeeds', async () 
   });
 
   assert.equal(runtime.state, 'starting');
+  await Promise.resolve();
   finishInitialization({ navigation: Object.freeze({ open: async () => true }) });
 
   const host = await runtime.ready;
