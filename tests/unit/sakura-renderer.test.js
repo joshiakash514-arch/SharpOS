@@ -73,7 +73,7 @@ test("renderer adapter uses Canvas fallback when WebGL initialization fails", as
   const fallbackCanvas = createCanvas(context);
   fallbackCanvas.hidden = true;
   const renderer = createSakuraRenderer({ canvas: webglCanvas, fallbackCanvas, reducedMotion: true });
-  assert.equal(renderer.mode, "webgl");
+  assert.equal(renderer.mode, "canvas-fallback");
   assert.equal(webglCanvas.hidden, true);
   assert.equal(fallbackCanvas.hidden, false);
   await renderer.start();
