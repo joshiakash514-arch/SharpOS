@@ -89,7 +89,23 @@ All specifications are proposals until implementation and testing confirm their 
 
 ## Development
 
-The initial Vite-based browser UI scaffold is available on the `product-ui` development branch. Install dependencies with `npm install`, then use `npm run dev` for browser-first development or `npm run build` for a production bundle. The current shell is a UI foundation only: Capacitor/Android packaging, the runtime, app registry, platform services, and production mini-apps are not implemented yet. Android packaging will follow the documented Capacitor toolchain validation.
+The initial Vite-based browser UI scaffold is available on the `product-ui` development branch. Use Node.js 22.12 or newer (the `.nvmrc` file selects the Node 22 line) and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Useful commands:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the browser development server |
+| `npm run test` | Run the Node.js unit tests |
+| `npm run build` | Create a production browser bundle in `dist/` |
+| `npm run check` | Run unit tests followed by the production build |
+
+Open the local URL printed by Vite, usually `http://localhost:5173`. The current unit tests cover route metadata and theme-preference helpers; they do not test the rendered UI. The current shell is a UI foundation only: Capacitor/Android packaging, the runtime, app registry, platform services, and production mini-apps are not implemented yet. Android packaging will follow the documented Capacitor toolchain validation.
 
 ## License
 
