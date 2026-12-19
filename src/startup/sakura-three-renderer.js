@@ -34,7 +34,7 @@ function buildTree(scene, random) {
       point = point.clone().addScaledVector(heading, length / steps);
       points.push(point);
     }
-    branches.push({ points, radius, depth, order });
+    branches.push({ points, radius, depth, order: depth * 0.13 + random() * 0.04 });
     if (depth >= 5 || radius < 0.018) {
       blossoms.push(point.clone());
       return;
@@ -152,7 +152,7 @@ export function createSakuraThreeRenderer({ canvas, reducedMotion = false, quali
     color: 0xff9bc3, side: THREE.DoubleSide, transparent: true, opacity: 0
   });
   const falling = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(0.075, 0.12), petalMaterial, quality === "low" ? 90 : 180
+    new THREE.PlaneGeometry(0.075, 0.12), petalMaterial, quality === "high" ? 260 : quality === "low" ? 80 : 140
   );
   falling.frustumCulled = false;
   scene.add(falling);
