@@ -85,7 +85,7 @@ Added on `product-ui`:
 - `src/startup/sakura-canvas-renderer.js` — retained lightweight 2D fallback.
 - Startup overlay and dual-canvas renderer selection integrated into `src/core/app-shell.js` and `src/styles/global.css`.
 - The scene is a finite ~14.5-second sequence rather than a loop; startup coordination still waits for animation and browser initialization.
-- Follow-up visual fix: widened the camera field of view, raised the target and increased camera distance to keep the full canopy visible; softened the orbit/push-in and bloom intensity.
+- Follow-up visual fix: widened the camera field of view, raised the target and increased camera distance to keep the full canopy visible; softened the orbit/push-in and bloom intensity. A subsequent visual review found the limbs converged too tightly at the crown and the green skeleton looked artificial, so primary limbs were redistributed along the trunk, the canopy was widened, and the early growth tint was muted.
 - Vite now separates Three.js core and post-processing addon chunks to reduce the initial bundle warning.
 - Reduced-motion mode renders a still completed scene; device-pixel ratio and particle count are capped.
 - `tests/unit/sakura-renderer.test.js` covers Canvas fallback, no-Canvas behavior, reduced motion, and adapter fallback when WebGL setup fails.
@@ -123,9 +123,9 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 
 ## 8. Immediate next steps
 
-1. Sync the latest `product-ui` branch and run `npm run check` to verify the camera framing and vendor chunk split.
+1. Sync the latest `product-ui` branch and run `npm run check` to verify the tree geometry revision and vendor chunk split.
 2. Review the Three.js startup scene in the browser at desktop and narrow mobile sizes, including reduced-motion and WebGL fallback behavior.
-3. Tune tree silhouette, camera framing, bloom intensity and sequence timing from the user's visual feedback.
+3. Tune the tree silhouette, branch spread, camera framing, bloom intensity and sequence timing from the next visual review.
 4. Add automatic quality selection only after defining measurable device/performance signals.
 5. Keep docs and this handover file synchronized with verified implementation.
 6. Move to Android packaging only after the browser foundation and proposed toolchain are ready for validation.
