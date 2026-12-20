@@ -195,3 +195,8 @@ The user requested a more aesthetic Home screen and asked for inspiration from o
 ## Home launcher redesign v2 — 2026-12-20
 
 Screenshot review showed that the prior Home read as a promotional landing page: two large marketing cards, excessive micro-labels and repeated navigation shortcuts. Replaced it with a quieter wallpaper-led launcher: simple live clock/date, subtle Sakura watermark/ambient petals, compact app shortcuts, and the existing bottom dock as primary navigation. No fabricated widget data or additional app features were introduced; Files remains disabled. User visual acceptance and viewport testing are still pending.
+
+
+### Sakura-inspired Home composition
+
+Following the user's visual reference, Home now uses a floral Sakura canopy across the upper area, a large live clock/date, two compact widget-style panels (Focus is explicitly marked coming soon; Sakura theme links to Settings), a two-row app icon grid, page indicators and a softer glass dock. Only implemented destinations are interactive; Files, Notes, Calendar, Gallery, Wallet and Focus are visibly unavailable placeholders. The layout intentionally leaves breathing room rather than filling the viewport. Browser visual and viewport verification remain pending.
