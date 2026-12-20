@@ -173,3 +173,8 @@ Following the user's visual reference, Home now uses a floral Sakura canopy acro
 ### Home launcher visual refinement
 
 The Home reference-led composition now uses layered decorative branch paths and varied blossom rotations, consistent outline glyphs for the app grid, refined widget spacing, and a restrained active-dock outline. Verify the 320px–560px width range, short/tall viewports, light and dark themes, and keyboard focus. The visual changes do not add app functionality: Files, Notes, Calendar, Gallery, Wallet and Focus remain unavailable placeholders, while the Sakura theme widget opens the Settings foundation screen. Run `npm run check` and inspect the browser preview before treating the pass as verified.
+
+
+### App Library foundation
+
+The current Product UI implementation includes a responsive first-party preview catalog, grid/list switching, category filters, and search across names, descriptions, categories, and tags. Entries are marked Planned and must not be treated as installed or launchable mini-apps. Unit tests cover catalog identity and filtering. Still pending: run `npm run check`, verify narrow and wide layouts, keyboard/screen-reader interaction, and integrate live app data and lifecycle actions only after the App Registry and Mini-App Manager contracts are available.
