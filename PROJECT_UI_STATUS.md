@@ -155,6 +155,18 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 9. Validate the Capacitor/Android toolchain and API 29 baseline, then test emulator and physical devices before claiming Android compatibility.
 10. Keep this handover and the relevant docs synchronized with verified implementation.
 
+## Latest navigation shell foundation — 2026-12-20
+
+Implemented on `product-ui`:
+- Added `src/navigation/navigation-controller.js` with an allowlisted top-level route stack and nested Settings category entries.
+- Connected Home, App Library, Recent Apps placeholder, and Settings destinations to the stack.
+- Added browser History snapshots so browser Back and Forward restore the corresponding SharpOS preview destination.
+- Added keyboard Escape/Backspace handling; a visible drawer is dismissed before route history is changed.
+- Added unit tests for invalid routes, duplicate route selection, Settings detail nesting, root behavior, and history snapshot restoration.
+- Updated the navigation contract, roadmap, README, and testing guidance.
+
+This is a browser-preview navigation foundation only. Native Android Back integration, gesture arbitration, route authorization through the Core Platform Host API, real mini-app destinations, and lifecycle-aware navigation remain pending. No Recent Apps functionality was added, in line with the decision to defer it until apps exist. Local tests/build and browser interaction verification are still required.
+
 ## 9. Working with this handover in a new chat
 
 At the start of a new SharpOS conversation:
