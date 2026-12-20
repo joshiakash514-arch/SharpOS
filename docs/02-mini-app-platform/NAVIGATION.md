@@ -44,7 +44,7 @@ The host maintains navigation history and owns transition start/completion. Mini
 - Interrupted transitions recover to a valid stable surface.
 - A failed destination launch leaves the previous valid surface available and reports a recoverable error.
 
-The Product UI browser preview currently stores route IDs and Settings category IDs in an in-memory stack; it does not store private payloads. Browser History is used to make browser Back/Forward participate in this preview. Exact production history depth, route parameter schemas, and animation timing remain to be finalized with the host runtime.
+The Product UI browser preview stores route IDs and Settings category IDs in an in-memory stack; it does not store private payloads. Browser History snapshots allow browser Back and Forward to restore the matching preview state. Exact production history depth, route parameter schemas, and animation timing remain to be finalized with the host runtime.
 
 ## 4. Android Back and system integration
 
