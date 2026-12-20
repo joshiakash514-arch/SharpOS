@@ -124,3 +124,8 @@ The startup scene now uses the uploaded Three.js renderer in `src/startup/sakura
 ### Home dashboard visual refresh
 
 The Home browser preview has been recomposed around a compact SharpOS identity header, a large live clock/date hero with subtle orbital Sakura detailing, a branded Sakura atmosphere card, and a Quick access app grid. The visual direction takes broad inspiration from Nothing OS's typographic restraint and monochrome discipline, Pixel's glanceable hierarchy, and iOS's spacing/material layering without reproducing their interfaces. The Home shortcuts still route only to the existing foundation screens; Files remains unavailable. This is a visual refinement, not a completed customizable dashboard or native Android launcher. Browser visual review across desktop, narrow, short-height and light-theme viewports is still required.
+
+
+### Home launcher redesign v2
+
+The prior Home composition (two stacked promotional cards, repeated branding and a labeled quick-access section) was removed after screenshot review. The replacement is a wallpaper-led launcher: a simple live clock/date, subtle Sakura-inspired background artwork and a compact app shortcut row. Existing bottom navigation remains the primary destination switcher. Files stays disabled because its feature is not implemented. This is still a browser preview; visual spacing must be checked at short and tall viewports before acceptance.
