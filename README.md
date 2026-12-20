@@ -134,3 +134,8 @@ The prior Home composition (two stacked promotional cards, repeated branding and
 ### Sakura-inspired Home composition
 
 Following the user's visual reference, Home now uses a floral Sakura canopy across the upper area, a large live clock/date, two compact widget-style panels (Focus is explicitly marked coming soon; Sakura theme links to Settings), a two-row app icon grid, page indicators and a softer glass dock. Only implemented destinations are interactive; Files, Notes, Calendar, Gallery, Wallet and Focus are visibly unavailable placeholders. The layout intentionally leaves breathing room rather than filling the viewport. Browser visual and viewport verification remain pending.
+
+
+### Home visual refinement
+
+The Sakura-inspired launcher composition has received a visual polish pass based on the user's reference screenshot: a more natural layered branch silhouette, less uniform blossom placement, more consistent widget spacing, a shared outline-icon treatment for the app grid, and a subtle active-dock outline. The layout proportions and breathing room remain intentionally close to the reference. Placeholder apps remain disabled; no new app functionality or native status data is implied.
