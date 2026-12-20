@@ -65,7 +65,7 @@ function libraryView() {
   ).join("");
   const appCards = sortAppCatalog(APP_CATALOG).map(libraryAppCard).join("");
   return '<section class="app-library" aria-labelledby="library-title">' +
-    '<header class="library-heading"><div><span class="eyebrow">YOUR MINI-APPS</span><h2 id="library-title">App Library</h2><p>One place for the tools that make SharpOS yours.</p></div><span class="library-count">' + APP_CATALOG.length + ' planned</span></header>' +
+    '<header class="library-heading"><div><span class="eyebrow">YOUR MINI-APPS</span><h2 id="library-title">App Library</h2><p>One place for the tools that make SharpOS yours.</p></div><span class="library-count">' + APP_CATALOG.filter(app => app.status === "demo").length + ' demo · ' + APP_CATALOG.filter(app => app.status === "planned").length + ' planned</span></header>' +
     '<label class="library-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input type="search" data-library-search placeholder="Search apps, categories or tags" autocomplete="off" aria-label="Search apps, categories or tags"></label>' +
     '<div class="library-toolbar"><div class="library-filters" role="group" aria-label="Filter apps by category">' + categoryButtons + '</div><div class="library-tools"><label class="library-sort"><span>Sort</span><select data-library-sort aria-label="Sort apps"><option value="name">Name</option><option value="category">Category</option></select></label><div class="library-view-switch" role="group" aria-label="App layout"><button type="button" data-library-view="grid" class="is-active" aria-pressed="true" aria-label="Grid view">▦</button><button type="button" data-library-view="list" aria-pressed="false" aria-label="List view">☷</button></div></div></div>' +
     '<div class="library-results" data-library-results>' + appCards + '</div>' +
@@ -337,7 +337,7 @@ export function mountAppShell(root) {
       const library = root.querySelector(".app-library");
       if (!app || !library) return;
       const detail = library.querySelector("[data-library-detail]");
-      detail.innerHTML = '<div class="library-detail__top"><span class="eyebrow">APP OVERVIEW</span><button type="button" class="library-detail__close" data-library-detail-close aria-label="Close app details">×</button></div><h3>' + app.name + '</h3><p>' + app.description + '</p><div class="library-detail__meta"><span>' + app.category + '</span><span>Planned · Not installed</span></div><div class="library-detail__tags">' + app.tags.map(tag => '<span>' + tag + '</span>').join("") + '</div><p class="library-detail__note">This app is not available to launch yet. Its interface will be enabled when the first-party mini-app and host integration are implemented.</p>';
+      detail.innerHTML = '<div class="library-detail__top"><span class="eyebrow">APP OVERVIEW</span><button type="button" class="library-detail__close" data-library-detail-close aria-label="Close app details">×</button></div><h3>' + app.name + '</h3><p>' + app.description + '</p><div class="library-detail__meta"><span>' + app.category + '</span><span>Planned · Not installed</span></div><div class="library-detail__tags">' + app.tags.map(tag => '<span>' + tag + '</span>').join("") + '</div><p class="library-detail__note">This app runs with sample data only. Real device storage will be connected through the Core Platform host service later.</p>';
       detail.hidden = false;
       detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
