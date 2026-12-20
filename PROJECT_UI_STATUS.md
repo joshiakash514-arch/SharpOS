@@ -279,3 +279,11 @@ The local theme preference now accepts `sakura` and `monochrome`. Existing store
 ## Appearance transition — 2026-12-20
 
 Added a brief 420ms transition when switching between Sakura and Monochrome from either Appearance control. Background/surface colors, text, borders, shadows and grayscale treatment transition together; the temporary transition class is removed after the change. The transition is disabled under `prefers-reduced-motion: reduce`. Theme persistence and selected-state behavior are unchanged. Local browser visual verification and `npm run check` are still required.
+
+
+## Navigation polish and Home-root behavior — 2026-12-20
+
+- Home is now a true launcher root. Selecting Home from another destination resets the route stack to a single Home entry; selecting it while already on Home is a no-op. Browser Back at the root is kept on Home rather than exposing a stale in-app destination.
+- Expanded the drawer with direct Home, App Library, Recent Apps, Settings, and About shortcuts, plus the Sakura/Monochrome appearance switch and a clear UI-preview status note. About opens the documented Settings > About category; the page remains a preview where platform data is not yet available.
+- Added restrained screen-enter transitions, reduced-motion handling, drawer scrolling for short viewports, keyboard-visible focus, and basic drawer focus return/expanded-state semantics.
+- Local `npm run check` and browser/device verification are pending; no test/build result is claimed here. Native Android Back and runtime navigation remain integration work.
