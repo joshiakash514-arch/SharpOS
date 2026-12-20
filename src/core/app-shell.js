@@ -207,6 +207,7 @@ export function mountAppShell(root) {
     closeDrawer();
   }
   function setRoute(route) {
+    if (dashboardEditMode) leaveDashboardEdit(true);
     if (!routeController.navigate(route)) { if (route === "home") closeDrawer(); return; }
     const historyState = { sharposShell: true, navigation: routeController.getSnapshot() };
     if (route === "home") window.history.replaceState(historyState, "");
@@ -349,6 +350,7 @@ export function mountAppShell(root) {
   updateClock();
   const clockTimer = window.setInterval(updateClock, 30000);
   function onKeyDown(event) {
+    if (event.key === "Enter" && event.target.matches("[data-dashboard-search]")) { const query = event.target.value; setRoute("library"); const search = root.querySelector("[data-library-search]"); if (search) { search.value = query; renderLibraryResults(root.querySelector(".app-library"), query); } event.preventDefault(); return; }
     if (event.key !== "Escape" && event.key !== "Backspace") return;
     if (dashboardEditMode) { leaveDashboardEdit(false); event.preventDefault(); return; }
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))) return;
