@@ -353,3 +353,15 @@ Changed files:
 - docs/03-platform-quality/TESTING.md
 
 Verification: no local npm run check or browser interaction result has been reported for this milestone. Pull product-ui, run npm run check, then verify drawer expansion, right-side panel behavior, mutual exclusion, scrim/close/Escape handling, focus return, narrow/short layouts, both themes, and reduced motion.
+
+
+## App Library refinement — 2026-12-20
+
+Expanded the existing catalog presentation rather than rebuilding it:
+- Added deterministic alphabetical and category sorting.
+- Refined app cards with clearer hierarchy and dedicated Details actions.
+- Added individual app detail previews showing description, category, tags and explicit Planned / Not installed status.
+- Search, category filters and grid/list switching remain supported; changing search/filter closes any stale detail preview.
+- Added catalog sorting unit coverage and updated testing guidance.
+
+No app launch, installation, registry lookup, or native service was introduced. All three catalog entries remain planned first-party previews. Local test/build and browser visual/accessibility checks are pending user verification.
