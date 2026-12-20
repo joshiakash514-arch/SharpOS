@@ -334,3 +334,22 @@ The user previously saw Vite HMR WebSocket handshake errors (`ERR_CONNECTION_RES
 - Done keeps changes for the current preview session; Cancel restores the snapshot from Edit Mode entry.
 - Dashboard state is still in-memory only and is not persisted across reloads. Host-owned storage/transaction integration remains future work.
 - Recent Apps remains intentionally deferred until actual apps are available.
+
+
+## Quick Settings and notification centre preview — 2026-12-20
+
+Implemented on product-ui:
+- Added an expandable **Quick Settings** section inside the left navigation drawer. Wi-Fi, Bluetooth, Do Not Disturb, Airplane mode, and brightness are explicitly disabled preview controls; they do not read or change device state.
+- Added a separate notification bell in the status area that opens a right-side Notifications panel.
+- The drawer and notification panel are mutually exclusive and share a dismissible scrim. Escape/Back closes the notification panel first, then the drawer, before navigating route history.
+- Added empty notification state and clear copy that device notifications and notification history are not connected.
+- Added safe-area-aware, responsive panel styling and a scrollable drawer.
+
+The implementation deliberately does not add top-edge pull-down gestures, preserving Android's real system notification shade and Quick Settings gestures. No native Android controls, notification listener, brightness API, notification history, or live device status have been implemented. These browser-preview surfaces must remain clearly marked as previews until the Core Platform/native integration contract is available.
+
+Changed files:
+- src/core/app-shell.js
+- src/styles/global.css
+- docs/03-platform-quality/TESTING.md
+
+Verification: no local npm run check or browser interaction result has been reported for this milestone. Pull product-ui, run npm run check, then verify drawer expansion, right-side panel behavior, mutual exclusion, scrim/close/Escape handling, focus return, narrow/short layouts, both themes, and reduced motion.
