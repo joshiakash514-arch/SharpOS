@@ -20,7 +20,7 @@ The design system defines shared visual and interaction rules for the SharpOS ho
 
 ## 3. Approved default visual identity
 
-The default SharpOS visual identity is **Sakura**, with a pure-black foundation, vibrant neon-pink primary accent, white text, supporting accent colors, elegant lighting, and restrained effects. The overall visual language uses a modern, clean sans-serif typeface, smooth rounded components, subtle glass treatments, controlled shadows, and restrained glow. Users choose Light or Dark manually; there is no automatic system-theme-following mode. The default identity is a starting point, not a restriction on user-created themes. Exact color values, font selections, gradients, radii, and elevation values remain subject to visual prototyping and accessibility review.
+The default SharpOS visual identity is **Sakura**, with a pure-black foundation, vibrant neon-pink primary accent, white text, supporting accent colors, elegant lighting, and restrained effects. The overall visual language uses a modern, clean sans-serif typeface, smooth rounded components, subtle glass treatments, controlled shadows, and restrained glow. Users choose between the Sakura pink default and a monochrome near-black variant. Light mode is not included in the current UI scope. The default identity is a starting point, not a restriction on user-created themes. Exact color values, font selections, gradients, radii, and elevation values remain subject to visual prototyping and accessibility review.
 
 ## 4. Startup loading experience — Sakura
 
@@ -144,7 +144,7 @@ Tap launches an app. Long-press opens a context menu for launch, favourite/pin, 
 - Mandatory first-launch wizard after Sakura startup and before Home.
 - English only for v1.
 - Strict guided sequence with Back navigation; no skipping ahead.
-- Theme options: Sakura, Dark, Light, and additional curated presets.
+- Current theme options: Sakura (default pink identity) and Monochrome (near-black, grayscale variant). Light mode is deferred. Future curated presets may be added.
 - Theme selection applies its default wallpaper; user may customize wallpaper during setup.
 - Use default dashboard layout; detailed customization happens later in Edit Mode.
 - Explain permissions in setup; request each Android permission only when the related feature is first used.
@@ -166,7 +166,7 @@ Main categories are **Appearance**, **Apps**, **Permissions**, **Storage**, **No
 
 The default overview cards are **Appearance**, **Apps**, **Permissions**, **Storage**, and **Security & Privacy**. Users can reorder, hide, restore, and reset these cards. Other categories remain available through browsing and search.
 
-Quick Controls use a predefined available-control list. Users can add, reorder and remove controls, or restore defaults. The default controls are Light/Dark theme, Reduce Motion, Notifications, Battery Saver preference, and Haptic Feedback. Settings always follows the global SharpOS theme; no independent Settings theme override is provided.
+Quick Controls use a predefined available-control list. Users can add, reorder and remove controls, or restore defaults. The default controls include Sakura/Monochrome theme selection, Reduce Motion, Notifications, Battery Saver preference, and Haptic Feedback. Settings always follows the global SharpOS theme; no independent Settings theme override is provided.
 
 ### Functional requirements
 
@@ -232,7 +232,7 @@ Customization must not make SharpOS unusable: preserve readable contrast, touch 
 
 Host-owned screens and first-party mini-apps should consume shared semantic design tokens so global appearance changes are applied consistently. Third-party mini-apps may opt into the documented theming API; SharpOS cannot guarantee that an app which ignores the theme contract will follow every global visual setting. Mini-apps must not be allowed to change the host's global theme without explicit user action.
 
-The system includes manually selected Light and Dark modes; it does not automatically follow the Android system theme. Components should consume semantic values (for example, surface, text, primary accent, and supporting accent colors), not hard-code theme-specific colors. Host-owned screens and first-party mini-apps share the host design language. Mini-apps may customize within documented bounds and conventions, but must preserve usability, accessibility, and predictable interaction. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
+The current host UI includes manually selected Sakura and Monochrome dark themes; Light mode and automatic Android system-theme following are not included in the current scope. Components should consume semantic values (for example, surface, text, primary accent, and supporting accent colors), not hard-code theme-specific colors. Host-owned screens and first-party mini-apps share the host design language. Mini-apps may customize within documented bounds and conventions, but must preserve usability, accessibility, and predictable interaction. Theme changes must preserve app data and must not unexpectedly reset mini-app state.
 
 ## 8. Typography and content
 
