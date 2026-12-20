@@ -1,7 +1,7 @@
 # Host Navigation Contract
 
 **Status:** Proposed v1 platform contract  
-**Implementation status:** Documentation only; no navigation coordinator or gesture controller is implemented.
+**Implementation status:** An internal navigation service foundation now validates host-registered route IDs, runtime capability grants, route allowlists, and bounded JSON parameters before dispatch. The host route catalogue, production dispatcher/history, UI integration, and gesture controller are not implemented.
 
 This document defines navigation ownership, route validation, history, Android Back behavior, and the host-facing navigation service. Visual styling and gesture animation details remain shared with the product UI workstream.
 
@@ -75,6 +75,10 @@ The navigation gesture controller must coordinate with dashboard horizontal page
 The `navigation.open` service accepts only a host-defined route identifier and validated parameters. It returns a structured result indicating accepted, denied, unavailable, or failed. Acceptance means the host accepted the request—not that the destination has completed loading.
 
 The service is versioned and bound to the caller's active runtime. It re-checks route authorization and destination state at dispatch. It cannot open arbitrary external URLs or native intents in v1.
+
+## 6.1 Implemented navigation service foundation
+
+The core branch now includes an internal `createNavigationService({ capabilityAuthority, routes, dispatch })` primitive. The host supplies a static route catalogue and dispatcher. A facade is issued only for a host-created runtime context; the service checks the `navigation.open` capability on every call, verifies the route is registered and permitted for the caller app, validates route-specific parameters, rejects non-JSON/reserved/cyclic/deep/oversized payloads, and passes a frozen request with host-derived caller identity to the dispatcher. It returns `{ status: "accepted", routeId }` only after the dispatcher resolves. This is an internal primitive, not yet the complete navigation coordinator or public Host API.
 
 ## 7. Acceptance tests
 
