@@ -8,9 +8,10 @@ test("app metadata exposes the expected initial identity", () => {
 });
 
 test("known host routes are registered", () => {
-  assert.deepEqual(Object.keys(ROUTES), ["home", "library", "recent", "settings"]);
+  assert.deepEqual(Object.keys(ROUTES), ["home", "library", "files", "recent", "settings"]);
   assert.equal(isRouteId("home"), true);
   assert.equal(isRouteId("settings"), true);
+  assert.equal(isRouteId("files"), true);
 });
 
 test("unknown and invalid route identifiers are rejected", () => {
