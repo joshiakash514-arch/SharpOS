@@ -93,7 +93,9 @@ test('rejects non-JSON, cyclic, reserved-key, deeply nested, and oversized param
   await assert.rejects(facade.open('settings.appearance', cyclic), { code: 'INVALID_ARGUMENT' });
   await assert.rejects(facade.open('settings.appearance', JSON.parse('{"__proto__":{"polluted":true}}')), { code: 'INVALID_ARGUMENT' });
   await assert.rejects(facade.open('settings.appearance', { text: 'x'.repeat(100) }), { code: 'PAYLOAD_TOO_LARGE' });
-  await assert.rejects(facade.open('settings.appearance', { nested: { nested: { nested: { nested: { nested: { nested: { nested: { nested: { tooDeep: true } } } } } } } }), { code: 'INVALID_ARGUMENT' });
+  let deep = { tooDeep: true };
+  for (let index = 0; index < 9; index += 1) deep = { nested: deep };
+  await assert.rejects(facade.open('settings.appearance', deep), { code: 'INVALID_ARGUMENT' });
 });
 
 test('rejects invalid route catalogues and exposes only route IDs', () => {
