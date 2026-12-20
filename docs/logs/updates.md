@@ -404,3 +404,7 @@
 - Added unit tests for route definitions, route parameter validation, history, app lifecycle handoff, serialized requests, failed launch recovery, Back-handler order/timeouts, facade authorization, and runtime-context revocation.
 - Production bootstrap, Android system Back listener, UI/gesture integration, process-death history recovery, and physical-device validation remain pending. The new coordinator is an internal foundation, not a claim of end-to-end Android navigation.
 - All changes are scoped to `core-platform`. Do not modify `product-ui` or `main`; do not merge PR #2.
+- Implementation commit: `54081543cb7f839513cba784b403a69f081ce29a` (`feat(navigation): add host route catalogue and coordinator`); parent: `f135632a219420c9544e444fbfb6145ca063ec96`.
+- Updated `docs/02-mini-app-platform/NAVIGATION.md` to distinguish the implemented internal foundation from pending production bootstrap, Android Back listener, UI/gesture integration, process-death recovery, and device validation.
+- Added six files and updated two files in the commit: three navigation modules, three unit-test files, the navigation contract, and this daily log.
+- GitHub Actions Core platform CI run `50598995056` completed successfully for this commit. This confirms the configured CI checks passed; it does not replace Android 10 device validation.
