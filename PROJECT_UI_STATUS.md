@@ -219,3 +219,15 @@ Implemented on `product-ui`:
 - Unit tests for catalog identity and search/category filtering.
 
 Not implemented yet: live registry integration, app launch, recent-use/install metadata, sorting by runtime metadata, favourites/pinning persistence, context menus, enable/disable, permission shortcuts, app data clearing, or removal. These depend on the App Registry, Mini-App Manager, app lifecycle, and host service contracts. No native Android or Core Platform files were changed. Build/test and browser visual verification remain pending.
+
+
+## Settings overview foundation — 2026-12-20
+
+Following the user's choice of the visual overview layout and balanced density, added the Settings UI foundation on `product-ui`:
+- A visual-first Settings overview with compact personalization summary, working local Light/Dark theme quick control, and balanced category cards.
+- Search across category names, descriptions and grouped setting names.
+- All eight documented categories in roadmap order: Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, and About.
+- Category detail previews with clear Ready/Planned labels. Appearance exposes the existing local theme preference; other settings are not presented as functional before their host services exist.
+- Added a settings catalog module and unit tests for category order, search and lookup.
+
+Not implemented: native/device settings, app registry integration, permission management, storage/backup services, notifications, security controls, theme manager, wallpaper controls, and other planned sub-settings. No Recent Apps work was started. Local test/build and browser visual verification remain pending user review; no Android compatibility claim is made.
