@@ -18,8 +18,9 @@ export function createNavigationController(initialRoute = "home") {
 
   function openSettingsCategory(categoryId) {
     if (!getSettingsCategory(categoryId)) return false;
-    if (stack[stack.length - 1].route !== "settings") stack.push({ route: "settings", settingsCategory: categoryId });
-    else stack.push({ route: "settings", settingsCategory: categoryId });
+    const currentEntry = stack[stack.length - 1];
+    if (currentEntry.route === "settings" && currentEntry.settingsCategory === categoryId) return false;
+    stack.push({ route: "settings", settingsCategory: categoryId });
     return true;
   }
 
