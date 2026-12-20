@@ -172,3 +172,16 @@ At the start of a new SharpOS conversation:
 The uploaded procedural renderer has now been integrated into the existing startup pipeline on `product-ui`. A deterministic shared tree model drives both the Three.js primary renderer and Canvas 2D fallback. The model builds a hierarchy of roots, trunk, primary/secondary/tertiary branches, blossom positions and falling-petal origins. The medium profile currently generates roughly 390 branch records, about 7,400 blossom points and 140 petal origins; the full sequence completes at approximately 18 seconds. Reduced-motion mode shows the fully blossomed tree as a still and omits falling-petal animation.
 
 The renderer adapter now exposes the lifecycle expected by the startup coordinator and resolves only when the animation reports completion, so Home remains gated until both startup tasks finish. The Canvas fallback handles unavailable 2D contexts safely. Unit coverage was expanded for deterministic model generation, phase timing, reduced motion and fallback selection. **Verification still pending:** a fresh local `npm run check` and real-browser WebGL visual review. Do not treat shader compilation, performance or final tree appearance as verified until those checks are run.
+
+
+## Latest Sakura scene update — 2026-12-20
+
+The user supplied two new files: `sakuraStartup.js` and `example-usage.js`. The scene implementation is now stored as `src/startup/sakura-startup.js`; `src/startup/sakura-three-renderer.js` adapts its API to the existing host contract. The new scene has four explicit stages (0 Roots, 1 Bark, 2 Blossom, 3 Petals), recursive branching, a bark texture reveal, five-petal blossom sprites, animated falling petals plus petals settled on the ground, rocks, floating dust, bloom post-processing and a slow cinematic camera orbit/push-in. Its duration is approximately 18 seconds.
+
+Integration changes on `product-ui`:
+- The startup renderer adapter forwards `onStage` and continues to use the Canvas 2D fallback when WebGL initialization fails.
+- The startup overlay message now changes with each of the four scene stages.
+- The new scene stops requesting animation frames after its final frame, supports replay/seek/stop/dispose, and has idempotent cleanup. Shader reveal smoothsteps were normalized to ascending edge order.
+- The Canvas fallback reports the same four stage indices, though it remains a simplified 2D rendering path.
+
+**Still unverified:** no local `npm run check` or real-browser WebGL visual/performance review has yet been reported for this update. The new scene imports Three.js addons already covered by the existing Three.js dependency. Its quality option is currently a host-level compatibility parameter; the uploaded scene has one authored particle profile rather than measured adaptive quality tiers. Do not mark the tree visually finished until the user inspects the complete 18-second startup sequence.
