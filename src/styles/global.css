@@ -220,3 +220,68 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 @media(max-width:600px){
   .sakura-startup__scene{width:100vw;height:min(54vh,410px)}
 }
+
+/* SharpOS Home refresh — atmospheric Sakura / minimal hardware-inspired composition */
+.os-home{position:relative;min-height:100%;padding:clamp(16px,3.2vh,28px) 0 18px}
+.os-home:before{position:absolute;z-index:-1;inset:-20px -24px 0;content:"";pointer-events:none;background:radial-gradient(ellipse at 88% 9%,rgba(255,105,170,.13),transparent 30%),radial-gradient(ellipse at 4% 48%,rgba(133,105,190,.10),transparent 32%),radial-gradient(ellipse at 55% 82%,rgba(255,91,163,.055),transparent 36%)}
+.home-topline{display:flex;align-items:center;justify-content:space-between;margin:0 4px 18px}
+.home-brand{display:flex;align-items:center;gap:10px}
+.home-brand__mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,148,195,.24);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));color:#ff9ac7;font-family:Georgia,serif;font-size:20px;box-shadow:0 5px 20px rgba(255,79,163,.10)}
+.home-brand__copy{display:flex;flex-direction:column;gap:3px}
+.home-brand__copy strong{font-size:10px;letter-spacing:.19em;font-weight:800}
+.home-brand__copy small{color:var(--color-subtle);font-size:7px;letter-spacing:.16em}
+.home-edition{display:flex;align-items:center;gap:8px;color:var(--color-subtle);font-size:7px;font-weight:750;letter-spacing:.13em}
+.home-edition i{width:5px;height:5px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 10px var(--color-accent)}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:20px 21px 17px;border:1px solid rgba(255,255,255,.13);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 48%,rgba(255,255,255,.018));backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);box-shadow:0 20px 48px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.13)}
+.home-hero:before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at 88% 45%,rgba(255,81,160,.16),transparent 44%),linear-gradient(115deg,transparent 45%,rgba(255,255,255,.035))}
+.home-hero__meta,.home-hero__foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-hero__meta{color:var(--color-muted);font-size:7px;font-weight:800;letter-spacing:.16em}
+.home-hero__meta span:last-child{text-align:right;font-size:7px;letter-spacing:.11em}
+.home-clock__time{position:relative;z-index:2;margin:17px 0 12px;font-family:"DotGothic16",ui-monospace,monospace;font-size:clamp(61px,14.5vw,79px);font-weight:400;line-height:1;letter-spacing:-.075em;color:var(--color-text);font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(255,255,255,.08)}
+.home-hero__foot{color:var(--color-subtle);font-size:7px;font-weight:750;letter-spacing:.14em}
+.home-hero__index{display:flex;align-items:center;gap:6px;color:var(--color-muted)}
+.home-hero__index i{width:18px;height:1px;background:var(--color-accent);opacity:.8}
+.home-hero__flower{position:absolute;z-index:1;right:17px;top:35px;color:rgba(255,159,202,.12);font-family:Georgia,serif;font-size:106px;line-height:1;transform:rotate(12deg);pointer-events:none}
+.home-hero__ring{position:absolute;z-index:0;right:-54px;top:-74px;width:230px;height:230px;border:1px solid rgba(255,142,190,.12);border-radius:50%;pointer-events:none}
+.home-hero__ring--two{right:-24px;top:-45px;width:170px;height:170px;border-style:dashed;opacity:.55}
+.home-sakura-card{position:relative;isolation:isolate;overflow:hidden;min-height:142px;margin-top:13px;padding:17px 18px;border:1px solid rgba(255,116,177,.17);border-radius:24px;background:linear-gradient(112deg,rgba(48,25,43,.88),rgba(25,19,31,.92) 62%,rgba(33,20,37,.88));box-shadow:0 14px 36px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.055)}
+.home-sakura-card:after{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at 86% 48%,rgba(255,82,161,.15),transparent 38%)}
+.home-sakura-card__copy{position:relative;z-index:2}
+.home-sakura-card__eyebrow{color:#e9a6c4;font-size:7px;font-weight:800;letter-spacing:.16em}
+.home-sakura-card h2{margin:10px 0 6px;color:#fff4fa;font-size:clamp(19px,5vw,23px);font-weight:650;line-height:1.12;letter-spacing:-.045em}
+.home-sakura-card p{margin:0;color:#c4adbc;font-size:9px;letter-spacing:.01em}
+.home-sakura-card__art{position:absolute;right:13px;top:8px;width:126px;height:126px;display:grid;place-items:center;color:rgba(255,162,204,.8);font-family:Georgia,serif;font-size:57px;text-shadow:0 0 28px rgba(255,105,170,.42)}
+.home-sakura-card__art:before,.home-sakura-card__art:after{position:absolute;content:"";border:1px solid rgba(255,148,195,.18);border-radius:50%;width:94px;height:94px}
+.home-sakura-card__art:after{width:118px;height:118px;border-style:dashed;opacity:.65}
+.home-sakura-card__art i{position:absolute;width:6px;height:11px;border-radius:100% 0 100% 0;background:#ff8fbd;box-shadow:0 0 12px rgba(255,110,175,.6)}
+.home-sakura-card__art i:nth-of-type(1){top:15px;right:24px;transform:rotate(30deg)}
+.home-sakura-card__art i:nth-of-type(2){bottom:20px;right:9px;transform:rotate(130deg)}
+.home-sakura-card__art i:nth-of-type(3){bottom:12px;left:20px;transform:rotate(220deg)}
+.home-sakura-card__serial{position:absolute;right:17px;bottom:13px;color:rgba(238,186,210,.36);font-size:6px;font-weight:800;letter-spacing:.16em}
+.home-apps{margin-top:25px}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;margin:0 4px 14px}
+.home-section-head>div{display:flex;flex-direction:column;gap:5px}
+.home-section-head>div>span{color:var(--color-accent);font-size:7px;font-weight:800;letter-spacing:.19em}
+.home-section-head h2{margin:0;color:var(--color-text);font-size:19px;font-weight:650;letter-spacing:-.045em}
+.home-section-head button{display:flex;align-items:center;gap:7px;padding:7px 0;border:0;background:transparent;color:var(--color-muted);font-size:8px;font-weight:800;letter-spacing:.11em;cursor:pointer}
+.home-app-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 5px}
+.home-app{min-height:86px;gap:8px;padding:4px 1px;color:var(--color-muted);font-size:9px;font-weight:650;transition:transform 160ms ease,color 160ms ease}
+.home-app__icon{width:49px;height:49px;border-radius:17px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035));box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.13);transition:transform 160ms ease,border-color 160ms ease}
+.home-app__icon svg{width:21px;height:21px}
+.home-app:hover{color:var(--color-text);transform:translateY(-2px)}
+.home-app:hover .home-app__icon{border-color:rgba(255,144,192,.42);transform:translateY(-2px)}
+.home-app:disabled{opacity:.4}
+.home-app small{font-size:6px;letter-spacing:.08em}
+.home-bottom-note{display:flex;align-items:center;justify-content:space-between;margin:17px 4px 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);color:var(--color-subtle);font-size:6px;font-weight:750;letter-spacing:.16em}
+.home-bottom-note b{margin-left:4px;color:var(--color-accent);font-size:10px}
+.app-frame[data-theme="light"] .home-hero{border-color:rgba(89,55,83,.13);background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.56))}
+.app-frame[data-theme="light"] .home-hero:before{background:radial-gradient(ellipse at 88% 45%,rgba(217,45,128,.10),transparent 44%)}
+.app-frame[data-theme="light"] .home-sakura-card{background:linear-gradient(112deg,rgba(255,233,244,.96),rgba(247,239,249,.96) 62%,rgba(241,231,245,.96))}
+.app-frame[data-theme="light"] .home-sakura-card h2{color:#342536}
+.app-frame[data-theme="light"] .home-sakura-card p{color:#766477}
+.app-frame[data-theme="light"] .home-sakura-card__eyebrow{color:#a52c68}
+.app-frame[data-theme="light"] .home-sakura-card__serial{color:rgba(103,61,85,.42)}
+.app-frame[data-theme="light"] .home-bottom-note{border-color:rgba(43,27,48,.10)}
+@media(max-height:700px){.os-home{padding-top:12px}.home-topline{margin-bottom:12px}.home-hero{min-height:166px;padding:16px 18px 14px}.home-clock__time{margin:13px 0 9px;font-size:clamp(55px,13vw,68px)}.home-sakura-card{min-height:124px;padding:14px 16px}.home-sakura-card__art{transform:scale(.82);transform-origin:center right}.home-apps{margin-top:18px}.home-app{min-height:76px}.home-app__icon{width:44px;height:44px}}
+@media(max-width:360px){.home-hero{padding-right:15px;padding-left:15px}.home-hero__flower{right:8px;font-size:88px}.home-sakura-card__art{right:0;opacity:.78}.home-sakura-card__copy{max-width:66%}}
+@media(prefers-reduced-motion:reduce){.home-app,.home-app__icon{transition:none}}
