@@ -303,3 +303,8 @@ The first browser-first shell establishes the following provisional implementati
 - Navigation destinations currently render foundation placeholders. They are not connected to a runtime, app registry, settings service, or mini-app manager.
 
 The implementation is a visual/interaction scaffold only. It does not claim native Android behavior, persistent platform settings, Sakura startup coordination, or completed accessibility/device validation. Replace local browser persistence with the host-owned Personalization Service when that contract is implemented.
+
+
+#### Product UI implementation note — App Library
+
+The initial Product UI surface now provides responsive grid/list layouts, category chips, search, and a clearly marked preview catalog for planned first-party apps. The planned state is intentional until the App Registry and Mini-App Manager supply authoritative installed-app records. Context actions and runtime-dependent sorting/favourites are not yet represented as working controls.
