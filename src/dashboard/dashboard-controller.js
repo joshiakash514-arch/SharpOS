@@ -18,17 +18,21 @@ function normalizeSnapshot(snapshot) {
   }
 
   const pageIds = new Set();
+  const widgetIds = new Set();
   const widgetTypes = new Set();
   for (const page of snapshot.pages) {
-    if (!page || typeof page.id !== "string" || !page.id || pageIds.has(page.id) || !Array.isArray(page.widgets)) {
+    if (!page || typeof page.id !== "string" || !page.id || pageIds.has(page.id) ||
+        typeof page.title !== "string" || !Array.isArray(page.widgets)) {
       return null;
     }
     pageIds.add(page.id);
     for (const widget of page.widgets) {
-      if (!widget || !BUILT_IN_WIDGETS[widget.type] || widgetTypes.has(widget.type) || typeof widget.id !== "string" || !widget.id) {
+      if (!widget || !BUILT_IN_WIDGETS[widget.type] || widgetTypes.has(widget.type) ||
+          typeof widget.id !== "string" || !widget.id || widgetIds.has(widget.id)) {
         return null;
       }
       widgetTypes.add(widget.type);
+      widgetIds.add(widget.id);
     }
   }
 
@@ -51,15 +55,19 @@ export function createDashboardController(initialSnapshot) {
     return clone(state);
   }
 
-  function getActivePage() {
+  function activePage() {
     return state.pages.find(page => page.id === state.activePageId) || state.pages[0];
+  }
+
+  function getActivePage() {
+    return clone(activePage());
   }
 
   function addWidget(type) {
     if (!BUILT_IN_WIDGETS[type] || state.pages.some(page => page.widgets.some(widget => widget.type === type))) {
       return false;
     }
-    getActivePage().widgets.push({ id: createId("widget", ++sequence), type });
+    activePage().widgets.push({ id: createId("widget", ++sequence), type });
     return true;
   }
 
@@ -76,7 +84,7 @@ export function createDashboardController(initialSnapshot) {
 
   function moveWidget(widgetId, direction) {
     if (direction !== "up" && direction !== "down") return false;
-    const page = getActivePage();
+    const page = activePage();
     const index = page.widgets.findIndex(widget => widget.id === widgetId);
     const target = index + (direction === "up" ? -1 : 1);
     if (index === -1 || target < 0 || target >= page.widgets.length) return false;
