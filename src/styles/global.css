@@ -472,3 +472,15 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 .app-frame[data-theme="monochrome"] .sakura-startup{filter:grayscale(1)}
 .app-frame[data-theme="monochrome"] .brand-mark{background:linear-gradient(145deg,#555,#171717);box-shadow:none}
 .app-frame[data-theme="monochrome"] .settings-theme-switch button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+
+
+/* Brief crossfade when switching between Sakura and Monochrome appearance. */
+.app-frame.theme-transitioning,
+.app-frame.theme-transitioning * {
+  transition: background-color 420ms ease, background-image 420ms ease, color 420ms ease,
+    border-color 420ms ease, box-shadow 420ms ease, filter 420ms ease, opacity 420ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame.theme-transitioning,
+  .app-frame.theme-transitioning * { transition: none !important; }
+}
