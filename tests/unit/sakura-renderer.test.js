@@ -58,10 +58,17 @@ test("reduced-motion Canvas renderer draws a completed scene and completes immed
   const { context, calls } = create2dContext();
   const canvas = createCanvas(context);
   let completed = false;
-  const renderer = createSakuraCanvasRenderer({ canvas, reducedMotion: true, onComplete: () => { completed = true; } });
+  const stages = [];
+  const renderer = createSakuraCanvasRenderer({
+    canvas,
+    reducedMotion: true,
+    onStage: stage => stages.push(stage),
+    onComplete: () => { completed = true; }
+  });
   assert.equal(renderer.mode, undefined);
   renderer.start();
   assert.equal(completed, true);
+  assert.deepEqual(stages, [3]);
   assert.ok(calls.some(([name]) => name === "arc"));
   renderer.dispose();
   assert.ok(calls.some(([name]) => name === "clearRect"));
@@ -74,10 +81,17 @@ test("renderer adapter uses Canvas fallback when WebGL initialization fails", as
   webglCanvas.removeEventListener = () => {};
   const fallbackCanvas = createCanvas(context);
   fallbackCanvas.hidden = true;
-  const renderer = createSakuraRenderer({ canvas: webglCanvas, fallbackCanvas, reducedMotion: true });
+  const stages = [];
+  const renderer = createSakuraRenderer({
+    canvas: webglCanvas,
+    fallbackCanvas,
+    reducedMotion: true,
+    onStage: stage => stages.push(stage)
+  });
   assert.equal(renderer.mode, "canvas-fallback");
   assert.equal(webglCanvas.hidden, true);
   assert.equal(fallbackCanvas.hidden, false);
   await renderer.start();
+  assert.deepEqual(stages, [3]);
   renderer.destroy();
 });
