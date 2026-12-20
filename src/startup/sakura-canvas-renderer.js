@@ -2,7 +2,7 @@ import { buildTree, QUALITY, radiusAt, smooth } from './sakura-tree-model.js';
 const BARK = ['#2e2120', '#38262a', '#45303a', '#4d3641', '#523a46'];
 
 // Canvas 2D fallback: same tree model, orthographic-ish projection, pre-tinted blossom sprites.
-export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMotion = false, seed = 7, onComplete } = {}) {
+export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMotion = false, seed = 7, onStage, onComplete } = {}) {
   if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError("Sakura Canvas renderer requires a canvas element.");
   const ctx = canvas.getContext('2d');
   if (!ctx) return {
@@ -22,7 +22,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
   });
   const order = M.blossoms.map((_, i) => i).sort((a, b) => M.blossoms[a].p[2] - M.blossoms[b].p[2]);
   const seeds = M.petals.map(() => [Math.random(), Math.random(), Math.random(), Math.random()]);
-  let W = 800, H = 600, sc = 40, T = 0, raf = 0, last = 0, done = false, running = false;
+  let W = 800, H = 600, sc = 40, T = 0, raf = 0, last = 0, done = false, running = false, lastStage = -1;
   const resize = (w = canvas.clientWidth || 800, h = canvas.clientHeight || 600) => {
     const d = Math.min(window.devicePixelRatio || 1, (QUALITY[quality] || QUALITY.low).dpr);
     canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); W = w; H = h; sc = Math.min(w / 13.6, h / 11.5);
@@ -56,6 +56,8 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
       ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.05, sc * (0.09 + c * 0.04), 0, 0, 6.283); ctx.fill(); ctx.restore();
     });
     ctx.globalAlpha = 1;
+    const stage = T < 4.6 ? 0 : T < 7.6 ? 1 : T < 10.6 ? 2 : 3;
+    if (stage !== lastStage) { lastStage = stage; onStage?.(stage); }
   };
   const frame = (now) => {
     raf = requestAnimationFrame(frame); T += Math.min(0.05, (now - last) / 1000); last = now; draw();
