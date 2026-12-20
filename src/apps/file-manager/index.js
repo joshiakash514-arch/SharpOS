@@ -46,8 +46,9 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
     const config = { create: ["New folder", "Folder name", "Create"], rename: ["Rename item", "New name", "Save"], copy: ["Copy item", "Copy name", "Copy"], move: ["Move item", "", "Move"], remove: ["Move to Recycle Bin", "", "Move to bin"], permanent: ["Delete permanently", "", "Delete forever"] }[action];
     $("[data-fm-dialog-title]").textContent = config[0];
     $("[data-fm-dialog-label]").firstChild.textContent = config[1] || " ";
+    const needsName = action === "create" || action === "rename" || action === "copy";
     dialogInput.value = action === "rename" || action === "copy" ? item.name : "";
-    dialogInput.hidden = action === "move";
+    $("[data-fm-dialog-label]").hidden = !needsName;
     $("[data-fm-destination-wrap]").hidden = action !== "copy" && action !== "move";
     $("[data-fm-dialog-error]").textContent = "";
     $("[data-fm-dialog-confirm]").textContent = config[2];
@@ -71,6 +72,8 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
       if (dialogAction === "rename") { selected = await storage.rename(dialogItem.id, dialogInput.value); }
       if (dialogAction === "copy") { selected = await storage.copy(dialogItem.id, $("[data-fm-destination]").value); }
       if (dialogAction === "move") { selected = await storage.move(dialogItem.id, $("[data-fm-destination]").value); }
+      if (dialogAction === "remove") { await storage.delete(dialogItem.id); selected = null; }
+      if (dialogAction === "permanent") { await storage.permanentlyDelete(dialogItem.id); selected = null; }
       dialog.close(); await refresh(); if (selected) await renderDetails();
     } catch (error) { $("[data-fm-dialog-error]").textContent = error.message || "The operation failed."; }
   }
@@ -88,9 +91,9 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
     if (button.matches("[data-fm-trash]")) { showingTrash = !showingTrash; selected = null; button.textContent = showingTrash ? "Back to files" : "Recycle Bin"; $("[data-fm-create]").hidden = showingTrash; await refresh(); await renderDetails(); return; }
     if (button.matches("[data-fm-create]")) { openDialog("create"); return; }
     for (const action of ["rename", "copy", "move"]) if (button.matches("[data-fm-" + action + "]")) { const item = await storage.getEntry(button.dataset["fm" + action[0].toUpperCase() + action.slice(1)]); if (!item) return; await loadFolders(); openDialog(action, item); return; }
-    if (button.matches("[data-fm-delete]")) { const item = await storage.getEntry(button.dataset.fmDelete); if (item && window.confirm('Move "' + item.name + '" to the Recycle Bin?')) { await storage.delete(item.id); selected = null; await refresh(); await renderDetails(); } return; }
+    if (button.matches("[data-fm-delete]")) { const item = await storage.getEntry(button.dataset.fmDelete); if (item) openDialog("remove", item); return; }
     if (button.matches("[data-fm-restore]")) { await storage.restore(button.dataset.fmRestore); selected = null; await refresh(); await renderDetails(); return; }
-    if (button.matches("[data-fm-permanent]")) { const item = (await storage.listTrash()).find(entry => entry.id === button.dataset.fmPermanent); if (item && window.confirm('Permanently delete "' + item.name + '"? This cannot be undone.')) { await storage.permanentlyDelete(item.id); selected = null; await refresh(); await renderDetails(); } return; }
+    if (button.matches("[data-fm-permanent]")) { const item = (await storage.listTrash()).find(entry => entry.id === button.dataset.fmPermanent); if (item) openDialog("permanent", item); return; }
     if (button.matches("[data-fm-preview]")) { try { const value = await storage.readPreview(button.dataset.fmPreview); const node = detailNode.querySelector("[data-fm-preview-content]"); node.textContent = value; node.hidden = false; } catch (error) { showError(error); } }
   });
   refresh();
