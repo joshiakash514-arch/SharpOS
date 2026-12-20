@@ -71,7 +71,7 @@ function libraryView() {
     '<div class="library-results" data-library-results>' + appCards + '</div>' +
     '<p class="library-empty" data-library-empty hidden>No apps match this search. Try another name or category.</p>' +
     '<section class="library-detail" data-library-detail hidden aria-live="polite"></section>' +
-    '<p class="library-footnote">These are planned first-party apps, not launchable installations yet. The App Registry and Mini-App Manager will provide live installed-app data in a later integration.</p>' +
+    '<p class="library-footnote">File Manager is a mock-data demo. The remaining entries are planned first-party apps; live installed-app data will come from the App Registry and Mini-App Manager later.</p>' +
     '</section>';
 }
 function settingsView() {
@@ -337,7 +337,7 @@ export function mountAppShell(root) {
       const library = root.querySelector(".app-library");
       if (!app || !library) return;
       const detail = library.querySelector("[data-library-detail]");
-      detail.innerHTML = '<div class="library-detail__top"><span class="eyebrow">APP OVERVIEW</span><button type="button" class="library-detail__close" data-library-detail-close aria-label="Close app details">×</button></div><h3>' + app.name + '</h3><p>' + app.description + '</p><div class="library-detail__meta"><span>' + app.category + '</span><span>Planned · Not installed</span></div><div class="library-detail__tags">' + app.tags.map(tag => '<span>' + tag + '</span>').join("") + '</div><p class="library-detail__note">This app runs with sample data only. Real device storage will be connected through the Core Platform host service later.</p>';
+      detail.innerHTML = '<div class="library-detail__top"><span class="eyebrow">APP OVERVIEW</span><button type="button" class="library-detail__close" data-library-detail-close aria-label="Close app details">×</button></div><h3>' + app.name + '</h3><p>' + app.description + '</p><div class="library-detail__meta"><span>' + app.category + '</span><span>Planned · Not installed</span></div><div class="library-detail__tags">' + app.tags.map(tag => '<span>' + tag + '</span>').join("") + '</div><p class="library-detail__note">' + (app.status === "demo" ? "This demo uses sample data only. Real device storage will be connected through the Core Platform host service later." : "This app is not available to launch yet. Its interface will be enabled when the first-party mini-app and host integration are implemented.") + '</p>';
       detail.hidden = false;
       detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
