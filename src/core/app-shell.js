@@ -189,7 +189,7 @@ export function mountAppShell(root) {
     const heading = content.querySelector("h2");
     if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
     eyebrow.textContent = routes[state.route].eyebrow;
-    root.querySelectorAll(".nav-item, .dock-item").forEach(button => {
+    root.querySelectorAll(".nav-item, .dock-item, .drawer-link[data-route]").forEach(button => {
       const selected = button.dataset.route === state.route;
       button.classList.toggle("active", selected);
       if (selected) button.setAttribute("aria-current", "page");
@@ -197,7 +197,6 @@ export function mountAppShell(root) {
     });
     nav.hide();
     closeDrawer();
-    if (drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus({ preventScroll: true });
   }
   function setRoute(route) {
     if (!routeController.navigate(route)) { if (route === "home") closeDrawer(); return; }
@@ -207,7 +206,7 @@ export function mountAppShell(root) {
     renderNavigationState();
   }
   function goBack() {
-    if (drawer.classList.contains("is-open")) { closeDrawer(); return true; }
+    if (drawer.classList.contains("is-open")) { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); return true; }
     if (!routeController.canGoBack()) return false;
     if (window.history.state?.sharposShell) window.history.back();
     else { routeController.back(); renderNavigationState(); }
