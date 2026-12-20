@@ -103,7 +103,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
 - [ ] Implement the v1 app registry and discovery rules for built-in apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
-- [x] Add host-internal service-registry and capability-authority foundations with unit tests; they are not yet connected to runtime or service dispatch.
+- [x] Add host-internal service-registry, capability-authority, and request/response gateway foundations with unit tests; the gateway is not yet wired into production bootstrap or exposed as the public mini-app API.
 - [ ] Implement the runtime manager and connect host-issued contexts to a central Host API gateway.
 - [ ] Enforce capabilities at every service boundary and implement app-scoped storage.
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
