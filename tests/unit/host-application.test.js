@@ -18,13 +18,15 @@ test('mounts the UI with the host adapter and tears down in reverse order', asyn
   const root = {};
   let receivedRoot;
   let receivedHost;
+  let receivedCleanupRegistrar;
 
   const application = createHostApplication({
     root,
     createPlatform: async () => platformFixture(events),
-    mountUi: (mountRoot, { host }) => {
+    mountUi: (mountRoot, { host, registerCleanup }) => {
       receivedRoot = mountRoot;
       receivedHost = host;
+      receivedCleanupRegistrar = registerCleanup;
       events.push('ui:mount');
       return () => { events.push('ui:destroy'); };
     },
@@ -35,6 +37,7 @@ test('mounts the UI with the host adapter and tears down in reverse order', asyn
   assert.equal(application.state, 'ready');
   assert.equal(receivedRoot, root);
   assert.equal(receivedHost.navigation instanceof Object, true);
+  assert.equal(typeof receivedCleanupRegistrar, 'function');
 
   await receivedHost.navigation.open('home.dashboard');
   await application.destroy();
@@ -49,7 +52,30 @@ test('mounts the UI with the host adapter and tears down in reverse order', asyn
   assert.equal(application.state, 'stopped');
 });
 
-test('cleans up the platform if UI mounting fails', async () => {
+test('rolls back partially mounted UI before destroying the platform', async () => {
+  const events = [];
+  const application = createHostApplication({
+    root: {},
+    createPlatform: async () => platformFixture(events),
+    mountUi: (_root, { registerCleanup }) => {
+      events.push('ui:begin');
+      registerCleanup(() => { events.push('ui:rollback'); });
+      events.push('ui:partial-mount');
+      throw new Error('UI failed after partial mount');
+    },
+  });
+
+  await assert.rejects(application.ready, /UI failed after partial mount/);
+  assert.deepEqual(events, [
+    'ui:begin',
+    'ui:partial-mount',
+    'ui:rollback',
+    'platform:destroy',
+  ]);
+  assert.equal(application.state, 'failed');
+});
+
+test('cleans up the platform if UI mounting fails before registering rollback', async () => {
   const events = [];
   const application = createHostApplication({
     root: {},

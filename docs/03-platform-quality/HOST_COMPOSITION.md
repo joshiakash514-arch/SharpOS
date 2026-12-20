@@ -26,11 +26,13 @@ Startup order:
 
 1. Create the platform.
 2. Register platform teardown with the host runtime.
-3. Mount the UI with the platform-issued branded adapter.
-4. Require the UI mount function to return a cleanup function.
+3. Mount the UI with the platform-issued branded adapter and a host cleanup registrar.
+4. The UI may register rollback handlers before performing fallible mount work, then must return its normal cleanup function.
 5. Resolve host readiness only after the UI mount succeeds and the adapter passes the host-issued identity check.
 
-Shutdown runs registered cleanup in reverse order: UI teardown first, then platform teardown. If UI mounting fails, platform cleanup still runs. Startup and shutdown are idempotent through the underlying host runtime.
+Shutdown runs registered cleanup in reverse order: the returned UI disposer first, then any earlier UI rollback handlers, then platform teardown. If UI mounting fails after registering rollback handlers, those handlers run before platform cleanup. Startup and shutdown are idempotent through the underlying host runtime.
+
+The cleanup registrar is a lifecycle mechanism for trusted host UI code; it is not exposed to mini-apps. UI mount code should register cleanup before making DOM changes or acquiring resources that may need rollback.
 
 This is an injectable composition boundary, not yet the production `src/main.js` bootstrap. The product UI branch must adopt the host adapter contract before the two workstreams are integrated.
 
@@ -58,9 +60,9 @@ Unit tests cover:
 - Rejection of an app ID absent from the registry.
 - Runtime shutdown and stale navigation-facade revocation.
 - Host runtime readiness, cleanup ordering, startup failure, and cancellation.
-- Host application composition, UI adapter injection, reverse-order teardown, and cleanup after UI mount failure.
+- Host application composition, UI adapter injection, reverse-order teardown, cleanup after UI mount failure, and rollback after partial UI mounting.
 
-The new host-application tests are committed but require the next CI run for verification.
+The partial-mount rollback test and updated host-application tests require the next CI run for verification.
 
 ## 6. Still pending
 

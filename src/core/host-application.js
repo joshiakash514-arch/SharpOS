@@ -4,8 +4,8 @@ import { createHostRuntime } from './host-runtime.js';
  * Composes the platform and UI into one application lifecycle.
  *
  * The platform factory and UI mount function are trusted host-owned modules.
- * The UI receives only the branded adapter created by the platform. This
- * module does not import product UI code or create mini-app execution contexts.
+ * The UI receives only the branded adapter plus a lifecycle cleanup registrar.
+ * This module does not import product UI code or create mini-app contexts.
  */
 export function createHostApplication({ root, createPlatform, mountUi } = {}) {
   if (root === null || (typeof root !== 'object' && typeof root !== 'function')) {
@@ -28,11 +28,13 @@ export function createHostApplication({ root, createPlatform, mountUi } = {}) {
         throw new TypeError('The platform factory must return uiHost and destroy().');
       }
 
-      // Register platform cleanup first so the UI disposer runs before it.
+      // Register platform cleanup first so UI cleanup runs before it.
       registerCleanup(() => platform.destroy());
 
       const disposeUi = await mountUi(root, Object.freeze({
         host: platform.uiHost,
+        // UI code can register rollback before performing fallible mount work.
+        registerCleanup,
       }));
 
       if (typeof disposeUi !== 'function') {
