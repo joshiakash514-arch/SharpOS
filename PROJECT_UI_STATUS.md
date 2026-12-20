@@ -35,7 +35,7 @@ The repository is `joshiakash514-arch/SharpOS`.
 ### Design identity
 - Sakura visual identity: pure-black foundation, vibrant neon-pink accent, white text and supporting semantic accents.
 - Clean sans-serif typography, rounded components, subtle glass treatments, restrained glow and efficient motion.
-- Users manually select Light or Dark; no automatic system-theme-following mode.
+- Users manually select Sakura (default pink) or Monochrome (near-black grayscale); Light mode is deferred and there is no automatic system-theme-following mode.
 - Exact token values and component details remain subject to visual prototyping, accessibility review and Android testing.
 
 ### Architecture and security
