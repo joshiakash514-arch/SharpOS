@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only; no lifecycle runtime is implemented yet.
+**Implementation status:** An internal lifecycle manager foundation exists for trusted bundled apps. It is not wired into production bootstrap, manifest validation, or a built-in app registry.
 
 This document defines how SharpOS discovers, validates, starts, pauses, resumes, stops, and cleans up mini-applications. The Mini-App Manager is the authority for lifecycle transitions.
 
@@ -175,7 +175,7 @@ Before lifecycle management is considered implemented, verify that:
 
 ---
 
-**Specification note:** This is an architectural contract for future implementation. It does not mean lifecycle management, multitasking, process isolation, or automatic state restoration already exists in SharpOS.
+**Implementation note:** The internal manager implements serialized start/pause/resume/stop transitions, a single foreground runtime, best-effort paused-instance retention, startup/lifecycle timeouts, context revocation, and cleanup hooks. Production bootstrap, manifest/app registry integration, process-death recovery, resource-pressure eviction, and Android lifecycle integration remain unimplemented. This is not process isolation or automatic state restoration.
 
 ## 13. Confirmed full lifecycle and recovery requirements
 
