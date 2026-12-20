@@ -45,3 +45,32 @@ test("snapshot restore rejects invalid layouts and clones accepted state", () =>
   snapshot.pages[0].widgets.length = 0;
   assert.equal(dashboard.getActivePage().widgets.length, 2);
 });
+
+test("active-page reads cannot mutate the controller's internal state", () => {
+  const dashboard = createDashboardController();
+  const page = dashboard.getActivePage();
+  page.widgets.length = 0;
+  assert.equal(dashboard.getActivePage().widgets.length, 2);
+});
+
+test("restore rejects duplicate widget IDs and duplicate widget types", () => {
+  const dashboard = createDashboardController();
+  const duplicateIds = {
+    schemaVersion: 1,
+    activePageId: "one",
+    pages: [{ id: "one", title: "Home", widgets: [
+      { id: "same", type: "clock" },
+      { id: "same", type: "date" }
+    ] }]
+  };
+  const duplicateTypes = {
+    schemaVersion: 1,
+    activePageId: "one",
+    pages: [{ id: "one", title: "Home", widgets: [
+      { id: "clock-one", type: "clock" },
+      { id: "clock-two", type: "clock" }
+    ] }]
+  };
+  assert.equal(dashboard.restore(duplicateIds), false);
+  assert.equal(dashboard.restore(duplicateTypes), false);
+});
