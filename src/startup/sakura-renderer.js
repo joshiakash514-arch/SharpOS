@@ -1,4 +1,4 @@
-import { createSakuraThreeRenderer } from "./sakura-three-renderer.js";
+import { createSakuraStartup } from "./sakura-startup.js";
 import { createSakuraCanvasRenderer } from "./sakura-canvas-renderer.js";
 
 export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto", reducedMotion = false, seed = 1717, onStage } = {}) {
@@ -14,9 +14,9 @@ export function createSakuraRenderer({ canvas, fallbackCanvas, quality = "auto",
     resolveCompletion = null;
     resolve();
   };
-  const options = { canvas, quality: quality === "auto" ? "medium" : quality, reducedMotion, seed, onStage, onComplete: complete };
+  const options = { canvas, reducedMotion, seed, onStage, onComplete: complete };
   try {
-    renderer = createSakuraThreeRenderer(options);
+    renderer = createSakuraStartup(options);
     if (fallbackCanvas) fallbackCanvas.hidden = true;
   } catch (error) {
     if (!fallbackCanvas) throw error;
