@@ -204,3 +204,10 @@ Manual browser checks:
 - Check desktop, narrow mobile, short viewport, keyboard focus, Sakura/Monochrome themes, and reduced-motion behavior.
 
 These are presentation-only browser previews. There is no native Android Quick Settings control, brightness integration, notification listener, notification history, or Android shade gesture interception. Do not add top-edge pull-down gestures: the real Android system shade must retain those gestures. A future Core Platform/native contract is required before showing real device state or enabling these controls.
+
+
+## App Library refinement
+
+The Product UI App Library now includes alphabetical and category sorting, more descriptive app cards, and an individual detail preview for each planned first-party app. Detail previews show the catalog description, category, tags and explicit Planned / Not installed status. Closing a detail preview returns to the catalog; changing search or category clears the stale detail view. Grid/list switching, category filters and search remain available. Sorting is deterministic and uses only catalog metadata. No app is launchable, and no live registry or installed-app state is implied.
+
+Manual UI checks: change sort order, combine sorting with search and category filters, open/close each app detail preview, and verify grid/list layout and keyboard focus at narrow and wide widths.
