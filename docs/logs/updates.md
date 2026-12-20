@@ -408,3 +408,10 @@
 - Updated `docs/02-mini-app-platform/NAVIGATION.md` to distinguish the implemented internal foundation from pending production bootstrap, Android Back listener, UI/gesture integration, process-death recovery, and device validation.
 - Added six files and updated two files in the commit: three navigation modules, three unit-test files, the navigation contract, and this daily log.
 - GitHub Actions Core platform CI run `50598995056` completed successfully for this commit. This confirms the configured CI checks passed; it does not replace Android 10 device validation.
+
+### Built-in mini-app registry foundation — in progress
+- Added an internal registry module that accepts host-supplied bundled definitions, validates manifests against host-owned bundle file inventories, rejects duplicate app IDs, and exposes immutable definitions to the runtime manager resolver contract.
+- Capability declarations remain requests: the registry delegates effective grants to an explicit host policy resolver and rejects grants not requested by the manifest or duplicated by policy.
+- Added unit coverage for registration, duplicate/invalid definitions, immutable records, capability-policy enforcement, and compatibility with the runtime manager's `getAppDefinition` contract.
+- No built-in app bundles or entry modules currently exist under `src/apps`; production bootstrap and bundle loading remain pending. This registry does not execute app code or enable `.sapp` imports.
+- Updated `LIFECYCLE.md` and `MINI_APP_MANIFEST.md` to distinguish the implemented registry foundation from pending production integration.

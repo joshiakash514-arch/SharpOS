@@ -128,7 +128,7 @@ Remote download URLs, arbitrary script URLs, native permission declarations, bac
 
 SharpOS v1 registers bundled built-in mini-apps only. It does not provide user-facing local package import, `.sapp` installation, or Marketplace distribution. A future package importer would need to implement the archive-inspection and validation requirements in §6–7 before packages could be installed.
 
-Specification only. No manifest parser, archive inspector, validator, registry, capability broker, package importer, or mini-app runtime has been implemented yet.
+Manifest validation and an internal built-in registry foundation are implemented on `core-platform`. The registry accepts host-supplied bundled definitions, validates each manifest against a host-owned bundle file inventory, rejects duplicate IDs, and records only capabilities explicitly granted by host policy. It does not load or execute entry modules. No archive inspector, package importer, production bundle loader, or end-to-end mini-app runtime integration is implemented.
 
 ## 11. Confirmed manifest completeness requirements
 
