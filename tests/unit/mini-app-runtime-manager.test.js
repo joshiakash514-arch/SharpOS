@@ -1,0 +1,127 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createMiniAppRuntimeManager } from '../../src/core/mini-app-runtime-manager.js';
+import { createCapabilityAuthority } from '../../src/core/security/capability-authority.js';
+
+function setup(overrides = {}) {
+  const authority = createCapabilityAuthority();
+  const revoked = [];
+  const originalRevoke = authority.revokeContext;
+  const trackedAuthority = Object.freeze({
+    ...authority,
+    revokeContext(context) { revoked.push(context); return originalRevoke(context); },
+  });
+  const apps = new Map([
+    ['com.sharpos.notes', { id: 'com.sharpos.notes', version: '1.0.0', grantedCapabilities: ['theme.read'] }],
+    ['com.sharpos.files', { id: 'com.sharpos.files', version: '1.0.0', grantedCapabilities: [] }],
+  ]);
+  const events = [];
+  let sequence = 0;
+  const manager = createMiniAppRuntimeManager({
+    getAppDefinition: async (id) => apps.get(id),
+    capabilityAuthority: trackedAuthority,
+    hostApiGateway: { createFacade: () => Object.freeze({ call: async () => ({}) }) },
+    createRuntime: async ({ app }) => ({
+      onStart: async () => events.push(`${app.id}:start`),
+      onPause: async () => events.push(`${app.id}:pause`),
+      onResume: async () => events.push(`${app.id}:resume`),
+      onStop: async () => events.push(`${app.id}:stop`),
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+    createRuntimeId: () => `runtime_${String(++sequence).padStart(4, '0')}`,
+    ...overrides,
+  });
+  return { manager, events, revoked, apps };
+}
+
+test('starts a registered app and exposes a host-owned runtime snapshot', async () => {
+  const { manager, events } = setup();
+  const result = await manager.start('com.sharpos.notes');
+  assert.equal(result.state, 'running');
+  assert.equal(manager.foregroundAppId, 'com.sharpos.notes');
+  assert.deepEqual(events, ['com.sharpos.notes:start']);
+});
+
+test('pauses the previous foreground app and resumes it when selected again', async () => {
+  const { manager, events } = setup();
+  await manager.start('com.sharpos.notes');
+  await manager.start('com.sharpos.files');
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'paused');
+  assert.equal(manager.foregroundAppId, 'com.sharpos.files');
+  await manager.start('com.sharpos.notes');
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'running');
+  assert.equal(manager.getSnapshot('com.sharpos.files').state, 'paused');
+  assert.deepEqual(events, [
+    'com.sharpos.notes:start',
+    'com.sharpos.notes:pause',
+    'com.sharpos.files:start',
+    'com.sharpos.files:pause',
+    'com.sharpos.notes:resume',
+  ]);
+});
+
+test('serializes concurrent start requests and avoids duplicate instances', async () => {
+  const { manager, events } = setup();
+  const results = await Promise.all([
+    manager.start('com.sharpos.notes'),
+    manager.start('com.sharpos.notes'),
+  ]);
+  assert.equal(results[0].runtimeId, results[1].runtimeId);
+  assert.equal(events.filter((event) => event.endsWith(':start')).length, 1);
+});
+
+test('rejects invalid transitions and unknown apps', async () => {
+  const { manager } = setup();
+  await assert.rejects(manager.resume('com.sharpos.notes'), { code: 'APP_NOT_RUNNING' });
+  await assert.rejects(manager.start('com.sharpos.unknown'), { code: 'APP_UNAVAILABLE' });
+  await manager.start('com.sharpos.notes');
+  await assert.rejects(manager.resume('com.sharpos.notes'), { code: 'INVALID_TRANSITION' });
+});
+
+test('revokes the runtime context and remains idempotent on repeated stop', async () => {
+  const { manager, revoked, events } = setup();
+  await manager.start('com.sharpos.notes');
+  await manager.stop('com.sharpos.notes');
+  await manager.stop('com.sharpos.notes');
+  assert.equal(revoked.length, 1);
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+  assert.deepEqual(events.slice(-2), ['com.sharpos.notes:stop', 'com.sharpos.notes:destroy']);
+});
+
+test('cleans up failed startup and restores the previously foreground app', async () => {
+  let fail = false;
+  const { manager, events } = setup({
+    createRuntime: async ({ app }) => ({
+      onStart: async () => { events.push(`${app.id}:start`); if (fail) throw new Error('boot failed'); },
+      onPause: async () => events.push(`${app.id}:pause`),
+      onResume: async () => events.push(`${app.id}:resume`),
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+  });
+  await manager.start('com.sharpos.notes');
+  fail = true;
+  await assert.rejects(manager.start('com.sharpos.files'), /boot failed/);
+  assert.equal(manager.foregroundAppId, 'com.sharpos.notes');
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'running');
+  assert.deepEqual(events.slice(-3), ['com.sharpos.notes:pause', 'com.sharpos.files:start', 'com.sharpos.files:destroy']);
+});
+
+test('rejects invalid runtime factories and enforces startup timeout', async () => {
+  const invalid = setup({ createRuntime: async () => null });
+  await assert.rejects(invalid.manager.start('com.sharpos.notes'), { code: 'STARTUP_FAILED' });
+  const timeout = setup({
+    startupTimeoutMs: 5,
+    createRuntime: async () => new Promise(() => {}),
+  });
+  await assert.rejects(timeout.manager.start('com.sharpos.notes'), { code: 'STARTUP_TIMEOUT' });
+});
+
+test('stopAll releases paused and foreground runtimes', async () => {
+  const { manager, revoked } = setup();
+  await manager.start('com.sharpos.notes');
+  await manager.start('com.sharpos.files');
+  await manager.stopAll();
+  assert.equal(manager.list().length, 0);
+  assert.equal(revoked.length, 2);
+});
