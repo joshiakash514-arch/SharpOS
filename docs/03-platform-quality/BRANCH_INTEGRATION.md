@@ -120,3 +120,10 @@ A green APK smoke build is necessary build evidence, not sufficient acceptance f
 The development branches are intentionally kept separate while they evolve. `product-ui` currently contains an initial mobile launcher-style shell, preferences adapter, navigation placeholders, and a Three.js Sakura startup renderer. `core-platform` currently contains the runtime/security foundations and a separate browser bootstrap scaffold plus temporary Capacitor Android CI generation.
 
 The next shared milestone is to agree the host composition interface and reconcile the dependency graph. Do not merge either development branch into the other or into `main` solely because the branches are individually green.
+
+
+## 3.3 Host navigation registry bridge
+
+The core branch now includes `createHostNavigationBridge({ capabilityAuthority, routes, dispatch })`. It creates the host-owned navigation service, registers its `open` operation as version 1 of `navigation.service`, and exposes only a context-bound `navigation.open(routeId, params)` facade. The runtime context is captured by the host closure and is not passed to the UI. The navigation service re-checks the grant on each request, so capability revocation remains effective after adapter creation.
+
+Unit integration tests exercise the complete internal path: host-issued runtime context → registry-resolved navigation method → route/capability/parameter validation → host dispatcher → branded UI adapter. This bridge is not yet called by the production bootstrap; the route catalogue and dispatcher remain host integration inputs, and navigation history, Android Back coordination, and real destination lifecycle management are still pending.
