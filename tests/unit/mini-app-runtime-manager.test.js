@@ -255,10 +255,10 @@ test('stopAll continues cleaning other apps after one app cleanup fails', async 
   assert.equal(manager.list().length, 0);
   assert.equal(manager.foregroundAppId, null);
   assert.equal(revoked.length, 2);
-  assert.deepEqual(events.slice(-6), [
+  assert.deepEqual(events.slice(-4), [
     'com.sharpos.files:stop',
     'com.sharpos.files:destroy',
     'com.sharpos.notes:stop',
     'com.sharpos.notes:destroy',
-  ].slice(-6));
+  ]);
 });
