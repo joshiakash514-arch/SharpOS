@@ -6,7 +6,7 @@ export const APP_CATALOG = Object.freeze([
     category: "Utility",
     icon: "folder",
     accent: "pink",
-    status: "planned",
+    status: "demo",
     tags: Object.freeze(["files", "storage", "documents"])
   }),
   Object.freeze({
