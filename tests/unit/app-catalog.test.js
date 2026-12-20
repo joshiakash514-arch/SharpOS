@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { APP_CATALOG, filterAppCatalog } from "../../src/apps/catalog.js";
+
+test("first-party catalog contains unique planned app identities", () => {
+  const ids = APP_CATALOG.map(app => app.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(APP_CATALOG.every(app => app.status === "planned"));
+  assert.deepEqual(ids, ["file-manager", "theme-studio", "sakura-customizer"]);
+});
+
+test("catalog search matches names, descriptions, categories and tags", () => {
+  assert.equal(filterAppCatalog(APP_CATALOG, { query: "storage" })[0].id, "file-manager");
+  assert.equal(filterAppCatalog(APP_CATALOG, { query: "startup" })[0].id, "sakura-customizer");
+  assert.equal(filterAppCatalog(APP_CATALOG, { query: "personalization" }).length, 2);
+});
+
+test("catalog category filter is applied with search", () => {
+  const results = filterAppCatalog(APP_CATALOG, { query: "theme", category: "Personalization" });
+  assert.deepEqual(results.map(app => app.id), ["theme-studio"]);
+  assert.deepEqual(filterAppCatalog(APP_CATALOG, { category: "Unknown" }), []);
+});
