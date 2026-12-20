@@ -34,3 +34,13 @@ test("unknown settings categories are rejected and Home is the root", () => {
   assert.equal(navigation.back(), false);
   assert.equal(navigation.canGoBack(), false);
 });
+
+test("navigation snapshots restore Back and Forward destinations safely", () => {
+  const navigation = createNavigationController();
+  navigation.navigate("library");
+  const librarySnapshot = navigation.getSnapshot();
+  navigation.navigate("settings");
+  assert.equal(navigation.restore(librarySnapshot), true);
+  assert.deepEqual(navigation.getCurrent(), { route: "library", settingsCategory: null });
+  assert.equal(navigation.restore([{ route: "unknown", settingsCategory: null }]), false);
+});
