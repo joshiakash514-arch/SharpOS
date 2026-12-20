@@ -62,6 +62,7 @@ Rules:
 - Resume is valid only for a paused app.
 - Stop is valid for starting, running, paused, or error states and should be safe to request more than once.
 - A failed app must be cleaned up before a fresh launch is attempted.
+- If a paused app fails to resume, destroy that failed instance and restore the previously foreground app where possible.
 - The manager records transition failures and does not silently pretend a transition succeeded.
 
 ## 4. Startup sequence
