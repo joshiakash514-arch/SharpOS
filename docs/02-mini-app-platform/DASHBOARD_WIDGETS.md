@@ -205,3 +205,16 @@ Before the widget system is considered implemented:
 The Product UI branch now contains an initial pure-JavaScript dashboard layout controller at `src/dashboard/dashboard-controller.js`. It provides an in-memory version-1 snapshot, the built-in Clock/Date/Search widget type catalogue, one-instance-per-type enforcement, widget removal and ordering, page creation/selection/removal, and validated snapshot restoration. Reads return cloned state so callers cannot mutate the controller's internal layout by reference.
 
 This is a model/controller foundation only. It is not yet connected to the Home screen, Edit Mode UI, browser persistence, a host-owned storage transaction, widget rendering/provider execution, grid placement, drag gestures, backup/restore, or the Core Platform services. The current Home screen visuals are unchanged. Do not treat controller state as durable dashboard state; the host must validate and confirm a transaction before a layout change is considered saved.
+
+
+## Product UI Edit Mode prototype — 2026-12-20
+
+The Product UI branch now connects the Home screen to the in-memory dashboard controller and exposes a first Edit Mode prototype:
+- Enter Edit Mode with the Customize control or by pressing and holding an empty/non-control area of Home.
+- Add the built-in Clock, Date, and Search widgets, with the controller enforcing one instance of each widget type across all pages.
+- Reorder or remove widgets.
+- Create, switch between, and remove dashboard pages; the last remaining page cannot be removed.
+- Done keeps the current in-memory edits for the active preview session. Escape cancels the current edit session and restores its starting snapshot.
+- Widget cards and editor controls use host-owned markup and respect reduced-motion preferences.
+
+This is a browser-preview interaction layer only. It does not persist across reloads, commit through a Core Platform host transaction, execute mini-app widget providers, or implement drag-and-drop placement. The Search widget is a visual entry point only until installed-app search is connected. Do not describe Done as a durable save.
