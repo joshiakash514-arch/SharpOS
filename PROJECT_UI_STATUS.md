@@ -252,4 +252,13 @@ Scope boundaries:
 - No native Android services, permission manager, app registry, storage service, notification service, or security dashboard were added.
 - Recent Apps and Sakura startup behavior were not changed.
 
-Verification still required: run `npm run check`, then inspect Settings in the browser at desktop and narrow mobile widths, including search, category detail/back navigation, Light/Dark persistence, keyboard focus, and short viewport heights. No local browser or Android visual verification is claimed.
+Verification still required: run `npm run check`, then inspect Settings in the browser at desktop and narrow mobile widths, including search, category detail/back navigation, Sakura/Monochrome persistence, keyboard focus, and short viewport heights. No local browser or Android visual verification is claimed.
+
+
+## Appearance theme update — 2026-12-20
+
+The appearance quick control now offers two dark variants only:
+- **Sakura** is the default, preserving the pink-accented SharpOS identity.
+- **Monochrome** is a near-black, grayscale variant with neutral white/gray accents.
+
+The local theme preference now accepts `sakura` and `monochrome`. Existing stored `dark` values migrate to Sakura; old `light` or invalid values safely fall back to Sakura. The drawer and Settings Appearance page share the same two-way control. Light mode is deferred. Preference tests were updated for defaults, migration, persistence, invalid values and storage failures. Browser visual verification and `npm run check` are still pending.
