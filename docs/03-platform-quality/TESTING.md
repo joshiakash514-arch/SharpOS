@@ -178,3 +178,8 @@ The Home reference-led composition now uses layered decorative branch paths and 
 ### App Library foundation
 
 The current Product UI implementation includes a responsive first-party preview catalog, grid/list switching, category filters, and search across names, descriptions, categories, and tags. Entries are marked Planned and must not be treated as installed or launchable mini-apps. Unit tests cover catalog identity and filtering. Still pending: run `npm run check`, verify narrow and wide layouts, keyboard/screen-reader interaction, and integrate live app data and lifecycle actions only after the App Registry and Mini-App Manager contracts are available.
+
+
+## Settings overview UI foundation
+
+The browser-first Settings surface uses a visual overview with balanced spacing, a searchable directory of the eight documented categories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About), category detail previews, and a local Light/Dark theme quick control. The category catalog and search behavior have unit tests. Only the existing local theme preference is a working setting; other entries are explicitly labelled Planned and must not be treated as implemented host services. Browser layout/accessibility review and Android validation remain pending.
