@@ -122,6 +122,31 @@ test('rejects invalid runtime factories and enforces startup timeout', async () 
   await assert.rejects(timeout.manager.start('com.sharpos.notes'), { code: 'STARTUP_TIMEOUT' });
 });
 
+test('aborts timed-out runtime creation and destroys a runtime that resolves late', async () => {
+  let finishCreation;
+  let receivedSignal;
+  let destroyed = 0;
+  const { manager, revoked } = setup({
+    startupTimeoutMs: 5,
+    createRuntime: ({ signal }) => {
+      receivedSignal = signal;
+      return new Promise((resolve) => { finishCreation = resolve; });
+    },
+  });
+
+  await assert.rejects(manager.start('com.sharpos.notes'), { code: 'STARTUP_TIMEOUT' });
+  assert.equal(receivedSignal.aborted, true);
+  assert.equal(revoked.length, 1);
+
+  finishCreation({
+    onDestroy: async () => { destroyed += 1; },
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(destroyed, 1);
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+});
+
 test('stopAll releases paused and foreground runtimes', async () => {
   const { manager, revoked } = setup();
   await manager.start('com.sharpos.notes');
