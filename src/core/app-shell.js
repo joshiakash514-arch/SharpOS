@@ -1,4 +1,5 @@
 import { createNavigation } from "../components/navigation.js";
+import { APP_CATALOG, filterAppCatalog } from "../apps/catalog.js";
 import { isRouteId, ROUTES } from "../config/app.js";
 import { readThemePreference, writeThemePreference } from "../services/preferences.js";
 import { coordinateStartup } from "../startup/startup-coordinator.js";
@@ -36,10 +37,34 @@ function homeView() {
     '<div class="sakura-home__page-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
     '</section>';
 }
+function libraryView() {
+  const categories = ["All", ...new Set(APP_CATALOG.map(app => app.category))];
+  const categoryButtons = categories.map(category =>
+    '<button class="library-filter' + (category === "All" ? ' is-active' : '') + '" type="button" data-library-category="' + category + '" aria-pressed="' + (category === "All") + '">' + category + '</button>'
+  ).join("");
+  const appCards = APP_CATALOG.map(app =>
+    '<article class="library-app library-app--planned" data-app-id="' + app.id + '">' +
+      '<span class="library-app__icon library-app__icon--' + app.accent + '" aria-hidden="true">' +
+        (app.icon === "folder" ? '<svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M3.5 7.5V5h7l2 2.5"/></svg>' : app.icon === "palette" ? '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a1.8 1.8 0 0 0 1.2-3.1 1.7 1.7 0 0 1 1.2-2.9H17a3.5 3.5 0 0 0 3.5-3.5A8.5 8.5 0 0 0 12 3.5Z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 20c-1.7-2.8-6.5-5.2-6.5-9.3A3.7 3.7 0 0 1 12 8.8a3.7 3.7 0 0 1 6.5 1.9C18.5 14.8 13.7 17.2 12 20Z"/><path d="M12 3v2M4.5 5.5 6 7M19.5 5.5 18 7"/></svg>') +
+      '</span>' +
+      '<span class="library-app__copy"><strong>' + app.name + '</strong><small>' + app.category + '</small></span>' +
+      '<span class="library-app__status">Planned</span>' +
+    '</article>'
+  ).join("");
+  return '<section class="app-library" aria-labelledby="library-title">' +
+    '<header class="library-heading"><div><span class="eyebrow">YOUR MINI-APPS</span><h2 id="library-title">App Library</h2><p>One place for the tools that make SharpOS yours.</p></div><span class="library-count">' + APP_CATALOG.length + ' planned</span></header>' +
+    '<label class="library-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input type="search" data-library-search placeholder="Search apps, categories or tags" autocomplete="off" aria-label="Search apps, categories or tags"></label>' +
+    '<div class="library-toolbar"><div class="library-filters" role="group" aria-label="Filter apps by category">' + categoryButtons + '</div><div class="library-view-switch" role="group" aria-label="App layout"><button type="button" data-library-view="grid" class="is-active" aria-pressed="true" aria-label="Grid view">▦</button><button type="button" data-library-view="list" aria-pressed="false" aria-label="List view">☷</button></div></div>' +
+    '<div class="library-results" data-library-results>' + appCards + '</div>' +
+    '<p class="library-empty" data-library-empty hidden>No apps match this search. Try another name or category.</p>' +
+    '<p class="library-footnote">These are planned first-party apps, not launchable installations yet. The App Registry and Mini-App Manager will provide live installed-app data in a later integration.</p>' +
+    '</section>';
+}
 function destinationView(route) {
   if (route === "home") return homeView();
+  if (route === "library") return libraryView();
   const entry = routes[route] || routes.home;
-  return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "library" ? "Your built-in mini-apps will live here. The library is ready to grow." : route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
+  return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
 
 export function mountAppShell(root) {
@@ -127,9 +152,50 @@ export function mountAppShell(root) {
     nav.hide();
     closeDrawer();
   }
+  root.addEventListener("input", event => {
+    if (!event.target.matches("[data-library-search]")) return;
+    const library = root.querySelector(".app-library");
+    if (!library) return;
+    const category = library.querySelector(".library-filter.is-active")?.dataset.libraryCategory || "All";
+    renderLibraryResults(library, event.target.value, category);
+  });
+  function renderLibraryResults(library, query = "", category = "All") {
+    const results = filterAppCatalog(APP_CATALOG, { query, category });
+    const resultsNode = library.querySelector("[data-library-results]");
+    resultsNode.innerHTML = results.map(app =>
+      '<article class="library-app library-app--planned" data-app-id="' + app.id + '">' +
+        '<span class="library-app__icon library-app__icon--' + app.accent + '" aria-hidden="true">' +
+          (app.icon === "folder" ? '<svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M3.5 7.5V5h7l2 2.5"/></svg>' : app.icon === "palette" ? '<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a1.8 1.8 0 0 0 1.2-3.1 1.7 1.7 0 0 1 1.2-2.9H17a3.5 3.5 0 0 0 3.5-3.5A8.5 8.5 0 0 0 12 3.5Z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 20c-1.7-2.8-6.5-5.2-6.5-9.3A3.7 3.7 0 0 1 12 8.8a3.7 3.7 0 0 1 6.5 1.9C18.5 14.8 13.7 17.2 12 20Z"/><path d="M12 3v2M4.5 5.5 6 7M19.5 5.5 18 7"/></svg>') +
+        '</span><span class="library-app__copy"><strong>' + app.name + '</strong><small>' + app.category + '</small></span><span class="library-app__status">Planned</span></article>'
+    ).join("");
+    library.querySelector("[data-library-empty]").hidden = results.length !== 0;
+  }
+
   root.addEventListener("click", event => {
     const routeButton = event.target.closest("[data-route]");
     if (routeButton) { event.preventDefault(); setRoute(routeButton.dataset.route); return; }
+    const categoryButton = event.target.closest("[data-library-category]");
+    if (categoryButton) {
+      const library = root.querySelector(".app-library");
+      library.querySelectorAll("[data-library-category]").forEach(button => {
+        const selected = button === categoryButton;
+        button.classList.toggle("is-active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+      renderLibraryResults(library, library.querySelector("[data-library-search]").value, categoryButton.dataset.libraryCategory);
+      return;
+    }
+    const viewButton = event.target.closest("[data-library-view]");
+    if (viewButton) {
+      const library = root.querySelector(".app-library");
+      library.querySelectorAll("[data-library-view]").forEach(button => {
+        const selected = button === viewButton;
+        button.classList.toggle("is-active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+      library.querySelector("[data-library-results]").classList.toggle("is-list", viewButton.dataset.libraryView === "list");
+      return;
+    }
     const actionButton = event.target.closest("[data-action]");
     if (actionButton) {
       const action = actionButton.dataset.action;
