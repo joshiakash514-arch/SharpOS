@@ -104,7 +104,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement the v1 app registry and discovery rules for built-in apps.
 - [ ] Implement the mini-app manager and lifecycle transitions.
 - [x] Add host-internal service-registry, capability-authority, and request/response gateway foundations with unit tests; the gateway is not yet wired into production bootstrap or exposed as the public mini-app API.
-- [ ] Implement the runtime manager and connect host-issued contexts to a central Host API gateway.
+- [ ] Wire the internal mini-app lifecycle manager and Host API gateway into production bootstrap, manifest validation, and the built-in app registry; internal manager/gateway foundations exist but are not production-integrated.
 - [ ] Enforce capabilities at every service boundary and implement app-scoped storage.
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
 - [ ] Add gateway, service-contract, integration, revocation, and lifecycle tests.
