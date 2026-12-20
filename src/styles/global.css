@@ -361,3 +361,33 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 @media(max-height:760px){.sakura-home{padding-top:18px}.sakura-home__date{margin-top:42px}.sakura-home__widgets{margin-top:17px}.sakura-widget{min-height:116px}.sakura-home__apps{gap:10px 4px;margin-top:14px}.sakura-home-app__icon{width:39px;height:39px}.sakura-home__page-dots{margin-top:12px}}
 @media(max-width:360px){.sakura-home__widgets{gap:7px}.sakura-widget{padding:10px}.sakura-widget__theme-mark{width:30px;height:30px;flex-basis:30px}.sakura-home-app__icon{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.sakura-home-app__icon{transition:none}}
+
+
+/* Home polish: organic blossom branch, unified app glyphs and calmer widget rhythm */
+.sakura-home__canopy{top:-18px;height:158px;left:5%;right:-5%;filter:drop-shadow(0 5px 15px rgba(255,111,174,.19))}
+.sakura-home__branch-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sakura-home__branch-art path{fill:none;stroke:rgba(83,48,67,.82);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.sakura-home__branch-art path:nth-child(2){stroke-width:2.8;opacity:.9}
+.sakura-home__branch-art path:nth-child(3){stroke-width:1.9;opacity:.7}
+.bloom{font-family:Georgia,"Times New Roman",serif;font-size:clamp(18px,4.5vw,27px);font-weight:700;transform-origin:center;text-shadow:0 0 8px rgba(255,135,185,.78),0 0 19px rgba(255,105,170,.4)}
+.bloom--1{transform:rotate(-12deg)}.bloom--2{transform:rotate(14deg)}.bloom--3{transform:rotate(-8deg)}.bloom--4{transform:rotate(19deg)}.bloom--5{transform:rotate(-16deg)}.bloom--6{transform:rotate(11deg)}.bloom--7{transform:rotate(-7deg)}.bloom--8{transform:rotate(18deg)}.bloom--9{transform:rotate(-19deg)}.bloom--10{transform:rotate(8deg)}.bloom--11{transform:rotate(-11deg)}.bloom--12{transform:rotate(15deg)}
+.sakura-home__widgets{gap:11px;margin-top:23px}
+.sakura-widget{min-height:130px;padding:13px;border-radius:20px;background:linear-gradient(145deg,rgba(43,31,48,.9),rgba(22,19,29,.94));box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.09)}
+.sakura-widget--focus{align-items:stretch}
+.sakura-widget__visual{width:66px;height:66px;margin:6px auto 1px;border-width:4px;box-shadow:0 0 22px rgba(241,140,187,.08)}
+.sakura-widget--focus strong{font-size:11px;letter-spacing:-.01em}
+.sakura-widget--focus small{font-size:7px}
+.sakura-widget--theme{gap:10px;padding:12px}
+.sakura-widget__theme-mark{flex-basis:37px;width:37px;height:37px;border:1px solid rgba(255,210,230,.2);border-radius:12px}
+.sakura-widget__theme-copy{gap:6px}
+.sakura-widget__theme-copy strong{font-size:10px;letter-spacing:-.015em}
+.sakura-widget__theme-copy small{font-size:8px}
+.sakura-widget__theme-copy em{margin-top:8px}
+.sakura-home-app__icon{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045));box-shadow:0 7px 18px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.13)}
+.sakura-home-app__icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.sakura-home-app{gap:7px;font-size:9px;letter-spacing:.005em}
+.sakura-home-app:disabled{opacity:.62}
+.os-dock{box-shadow:0 10px 32px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.08)!important}
+.dock-item.active{outline:1px solid rgba(255,119,181,.7);outline-offset:2px}
+@media(max-height:760px){.sakura-home__widgets{margin-top:18px}.sakura-widget{min-height:122px}.sakura-home__apps{margin-top:13px;gap:9px 4px}.sakura-home-app__icon{width:41px;height:41px}.sakura-home__page-dots{margin-top:11px}}
+@media(max-width:360px){.sakura-widget{padding:9px}.sakura-widget__theme-mark{flex-basis:31px;width:31px;height:31px}.sakura-widget__theme-copy strong{font-size:9px}}
