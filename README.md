@@ -114,3 +114,8 @@ No license has been selected yet. Until a license is added, all rights are reser
 ---
 
 **SharpOS** — one host, a growing ecosystem of mini-apps.
+
+
+### Latest Sakura startup scene
+
+The startup scene now uses the uploaded Three.js renderer in `src/startup/sakura-startup.js`. It builds procedural surface roots and recursive branches, reveals a textured trunk and limbs, opens a dense five-petal blossom canopy, then animates drifting and settled petals over a dark ground scene with restrained camera movement and bloom. The sequence is finite (about 18 seconds) and reports four stages through `onStage`: Roots, Bark, Blossom, and Petals. The scene exposes `start()`, `replay()`, `seek(seconds)`, `stop()`, and `dispose()`; the host adapter connects completion to the startup coordinator and updates the startup copy as stages change. The existing Canvas 2D renderer remains the WebGL fallback. Reduced-motion mode renders the completed scene immediately. The renderer's visual quality, shader compilation and performance still need real-browser verification; the current quality argument is retained by the host adapter but the uploaded scene has one authored particle profile.
