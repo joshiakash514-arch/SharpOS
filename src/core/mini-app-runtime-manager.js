@@ -139,6 +139,7 @@ export function createMiniAppRuntimeManager({
     const runtimeId = createRuntimeId();
     let context;
     let runtime;
+    let controller;
     try {
       context = capabilityAuthority.createContext({
         appId: app.id,
@@ -147,7 +148,7 @@ export function createMiniAppRuntimeManager({
         grantedCapabilities: [...app.grantedCapabilities],
       });
       const api = hostApiGateway.createFacade(context);
-      const controller = new AbortController();
+      controller = new AbortController();
       const runtimeCreation = Promise.resolve().then(() => createRuntime(Object.freeze({
         app: Object.freeze({ ...app }),
         context,
