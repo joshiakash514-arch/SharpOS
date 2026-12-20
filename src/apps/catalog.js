@@ -39,3 +39,11 @@ export function filterAppCatalog(apps, { query = "", category = "All" } = {}) {
     return matchesCategory && (!normalizedQuery || searchable.includes(normalizedQuery));
   });
 }
+
+export function sortAppCatalog(apps, sortBy = "name") {
+  const copy = [...apps];
+  if (sortBy === "category") {
+    return copy.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+  }
+  return copy.sort((a, b) => a.name.localeCompare(b.name));
+}
