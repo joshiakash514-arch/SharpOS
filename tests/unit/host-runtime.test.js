@@ -62,6 +62,9 @@ test('cancels startup and cleans up if destroy is requested while initializing',
     },
   });
 
+  // Let the scheduled initializer start before requesting shutdown. Otherwise
+  // destroy() can run before initialize() has assigned finishInitialization.
+  await Promise.resolve();
   const destroying = runtime.destroy();
   finishInitialization(createUiHostAdapter({ navigation: { open: async () => true } }));
 
@@ -84,7 +87,7 @@ test('rejects cleanup registration after initialization has completed', async ()
   const runtime = createHostRuntime({
     initialize: (context) => {
       registerCleanup = context.registerCleanup;
-      return { ready: true };
+      return createUiHostAdapter({ navigation: { open: async () => true } });
     },
   });
 
@@ -97,7 +100,7 @@ test('reports cleanup failures while still completing shutdown', async () => {
   const runtime = createHostRuntime({
     initialize: ({ registerCleanup }) => {
       registerCleanup(() => { throw new Error('cleanup failed'); });
-      return { ready: true };
+      return createUiHostAdapter({ navigation: { open: async () => true } });
     },
   });
 
