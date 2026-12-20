@@ -365,3 +365,24 @@ Expanded the existing catalog presentation rather than rebuilding it:
 - Added catalog sorting unit coverage and updated testing guidance.
 
 No app launch, installation, registry lookup, or native service was introduced. All three catalog entries remain planned first-party previews. Local test/build and browser visual/accessibility checks are pending user verification.
+
+
+## File Manager first mini-app demo — 2026-12-20
+
+Started the first first-party mini-app UI on `product-ui` using a dedicated module and storage-adapter boundary.
+
+Implemented:
+- File Manager route, Home Files shortcut, and App Library **Open demo** entry.
+- Responsive grid/list browser, nested folder navigation, breadcrumbs, current-folder filename search, and name/date/size sorting.
+- File details, metadata, text preview for sample text entries, folder creation, rename, and delete with confirmation.
+- Stable mock entry IDs and an asynchronous adapter with list/get/create/rename/delete/preview methods.
+- Explicit **MOCK FILES** notice and footer. Seeded content is fictional and is not read from the PC or Android device.
+- Unit tests for directory listing, nested listing, create/rename/delete, duplicate/empty names, non-empty folder protection, and preview behavior.
+- `docs/02-mini-app-platform/FILE_MANAGER.md` records the UI adapter seam and the future Core/SAF integration boundary.
+
+Integration boundary:
+- UI imports only the mock adapter in the current demo. No direct filesystem, browser File System Access API, Capacitor, Android, or native bridge access was added.
+- The future Core-backed adapter must be agreed with the Core owner against the dedicated first-party storage service in `STORAGE.md`; this UI contract is provisional and does not claim the service exists.
+- Copy/move, bulk operations, archive support, real image/document previews, trash/recovery, and Android SAF access remain future work.
+
+Verification: GitHub source and branch state are confirmed, but no local `npm run check` or browser interaction result has been reported for this milestone. User should pull `product-ui`, run `npm run check`, and inspect the File Manager demo at desktop and narrow mobile widths.
