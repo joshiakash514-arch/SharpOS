@@ -391,3 +391,19 @@ Verification: GitHub source and branch state are confirmed, but no local `npm ru
 ### File Manager route test follow-up — 2026-12-20
 
 After the user ran `npm run check`, 42 tests passed and the route registration test failed because its expected route list predated the new `files` route. Updated `tests/unit/routes.test.js` to include and validate `files`. The user should pull and rerun `npm run check`; no post-fix local result is available yet.
+
+
+## File Manager v2 — copy, move and Recycle Bin
+
+Expanded the first-party File Manager demo on `product-ui`:
+- Added asynchronous mock adapter operations for file/folder copy, move, trash listing, restore, permanent deletion, and emptying trash.
+- Folder copy recursively duplicates its sample tree with new stable mock IDs. Folder move/copy rejects self/descendant destinations and name collisions.
+- Delete now moves the selected item and its descendant tree into the mock Recycle Bin. Restore returns the tree to its original parent, falling back to root if that parent is unavailable.
+- Added UI actions for Copy, Move, Move to bin, Restore, and Delete forever, plus a Recycle Bin view.
+- Replaced browser text prompts with an in-app SharpOS dialog for create, rename, copy and move. Destructive confirmation dialogs are also in-app.
+- Expanded unit coverage for recursive copy, move validation, trash/restore, permanent deletion, and fallback restore.
+- Updated `docs/02-mini-app-platform/FILE_MANAGER.md` with the provisional adapter contract and Core integration boundaries.
+
+All operations remain in-memory mock behavior. They do not access real PC/Android storage and are not persistent. The Core storage API names and semantics remain provisional pending agreement with the Core owner.
+
+**Verification pending:** run `npm run check` and inspect copy/move dialogs, recursive folder operations, trash/restore/permanent delete, error states, and narrow viewport layout in the browser. No test/build result is claimed for this update.
