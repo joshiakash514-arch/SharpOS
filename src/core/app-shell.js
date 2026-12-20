@@ -336,7 +336,7 @@ export function mountAppShell(root) {
       const action = actionButton.dataset.action;
       if (action === "toggle-nav") nav.toggle();
       if (action === "open-drawer") openDrawer();
-      if (action === "close-drawer") { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); }
+      if (action === "close-drawer") { if (notificationPanel.classList.contains("is-open")) { closeNotifications(); root.querySelector(".status-notifications")?.focus({ preventScroll: true }); } else { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); } }
       if (action === "open-notifications") openNotifications();
       if (action === "close-notifications") { closeNotifications(); root.querySelector(".status-notifications")?.focus({ preventScroll: true }); }
       if (action === "toggle-quick-settings") {
