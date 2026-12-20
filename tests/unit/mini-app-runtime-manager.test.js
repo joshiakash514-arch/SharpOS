@@ -71,6 +71,38 @@ test('serializes concurrent start requests and avoids duplicate instances', asyn
   assert.equal(events.filter((event) => event.endsWith(':start')).length, 1);
 });
 
+test('destroys an app whose resume hook fails and restores the prior foreground app', async () => {
+  let failResume = false;
+  const { manager, events } = setup({
+    createRuntime: async ({ app }) => ({
+      onStart: async () => events.push(`${app.id}:start`),
+      onPause: async () => events.push(`${app.id}:pause`),
+      onResume: async () => {
+        events.push(`${app.id}:resume`);
+        if (app.id === 'com.sharpos.notes' && failResume) throw new Error('resume failed');
+      },
+      onStop: async () => events.push(`${app.id}:stop`),
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+  });
+
+  await manager.start('com.sharpos.notes');
+  await manager.start('com.sharpos.files');
+  failResume = true;
+
+  await assert.rejects(manager.start('com.sharpos.notes'), /resume failed/);
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+  assert.equal(manager.getSnapshot('com.sharpos.files').state, 'running');
+  assert.equal(manager.foregroundAppId, 'com.sharpos.files');
+  assert.deepEqual(events.slice(-5), [
+    'com.sharpos.files:pause',
+    'com.sharpos.notes:resume',
+    'com.sharpos.notes:stop',
+    'com.sharpos.notes:destroy',
+    'com.sharpos.files:resume',
+  ]);
+});
+
 test('rejects invalid transitions and unknown apps', async () => {
   const { manager } = setup();
   await assert.rejects(manager.resume('com.sharpos.notes'), { code: 'APP_NOT_RUNNING' });
