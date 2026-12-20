@@ -36,7 +36,7 @@ A successful build proves packaging only. It does not establish runtime compatib
 
 ### Unit tests
 
-Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The initial suite covers host route metadata and safe theme-preference behavior. Add tests for manifest validation, ID/path validation, state transitions, capability matching, and serialization as those modules are implemented.
+Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The suite covers host route metadata, the browser navigation stack (top-level routes, Settings category nesting, and Back), safe theme-preference behavior, startup coordination, app/settings catalogs, and the Canvas 2D renderer adapter. The navigation tests do not exercise DOM focus, browser gestures, native Android Back, or runtime authorization.
 
 ### Contract tests
 
