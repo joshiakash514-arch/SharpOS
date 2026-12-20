@@ -209,7 +209,7 @@ function setTime(t) {
     const th = .5 + Math.min(t, 16) * .05, rad = (lerp(10.5, 12.5, ss(0, 8, t)) - 2.6 * ss(12.6, 16, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect);
     const hy = lerp(1.2, 3.6, ss(0, 9, t)) + .2 * ss(12.6, 16, t);
     const target = V(0, lerp(1.4, 3.0, ss(.5, 6, t)) + 1.3 * ss(12.6, 16, t), 0);
-    cam.position.set(Math.cos(th) * rad, hy, Math.sin(th) * rad); cam.lookAt(target); controls.target.copy(target);
+    cam.position.set(Math.cos(th) * rad, hy, Math.sin(th) * rad); cam.lookAt(target);
   }
   hemi.intensity = lerp(.15, 1.1, wood); key.intensity = 2.2 * wood; rim.intensity = 1.6 * ss(7, 9, t);
   rockW.opacity = ss(0, .6, t) * (1 - wood) * .7; rockM.opacity = wood; ground.material.opacity = wood * .9;
