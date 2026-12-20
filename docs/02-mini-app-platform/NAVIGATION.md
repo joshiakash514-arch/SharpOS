@@ -16,7 +16,7 @@ Top-level surfaces:
 - Settings
 - Approved mini-app screens managed by the Mini-App Manager
 
-The bottom-left floating navigation pill switches among Home, App Library, and Recent Apps. The side drawer is opened by the left-edge gesture or the Home Dashboard menu button. Settings and other destinations remain host-approved destinations, not arbitrary strings supplied by a mini-app.
+The bottom-left floating navigation pill switches among Home, App Library, and Recent Apps. Home is the launcher root: selecting Home from any destination resets the in-app stack, and selecting Home while already there is a no-op. Back at the Home root remains on Home. The side drawer provides direct Home, App Library, Recent Apps, Settings, and About shortcuts plus the local appearance switch. Settings and other destinations remain host-approved destinations, not arbitrary strings supplied by a mini-app.
 
 ## 2. Route model
 
@@ -37,7 +37,8 @@ Unknown routes and malformed parameters fail with stable errors. A request to op
 
 The host maintains navigation history and owns transition start/completion. Mini-apps may request a destination but cannot push/pop arbitrary entries or clear host history.
 
-- Switching top-level surfaces follows the product's defined Home/App Library/Recent Apps behavior.
+- Home is the root destination. Explicit Home selection resets the host stack; Back at root does not navigate to a previously visited surface.
+- Switching between non-root top-level surfaces preserves in-app Back history unless the user explicitly selects Home.
 - Opening a mini-app creates or reuses an allowed manager-owned runtime according to the lifecycle policy.
 - Returning from a mini-app restores the host surface without assuming the mini-app remains resident.
 - History entries must not contain secrets or full private payloads.
@@ -86,6 +87,9 @@ The service is versioned and bound to the caller's active runtime. It re-checks 
 - Mini-app Back callbacks are bounded and cannot trap the user.
 - Drawer gesture, dashboard page swipe, widget interaction, and Android system Back are arbitrated without conflicting actions.
 - Auto-hide retains accessible navigation reveal controls.
+- Selecting Home from a nested Settings category or another destination resets the stack to one Home entry.
+- Selecting Home while already at the Home root does not add a history entry.
+- The drawer exposes currently available host destinations and returns focus to its opener when dismissed.
 - Process death or interrupted transitions recover to a valid host surface.
 
 ---
