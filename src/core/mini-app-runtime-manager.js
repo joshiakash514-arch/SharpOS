@@ -121,11 +121,17 @@ export function createMiniAppRuntimeManager({
     const existing = instances.get(appId);
     if (existing?.state === 'running') return snapshot(existing);
     if (existing?.state === 'paused') {
-      await pauseForeground(appId);
-      await callHook(existing, 'onResume');
-      existing.state = 'running';
-      foregroundAppId = appId;
-      return snapshot(existing);
+      const previousAppId = await pauseForeground(appId);
+      try {
+        await callHook(existing, 'onResume');
+        existing.state = 'running';
+        foregroundAppId = appId;
+        return snapshot(existing);
+      } catch (error) {
+        try { await destroyInstance(existing); } catch {}
+        await resumePrevious(previousAppId);
+        throw error;
+      }
     }
     if (existing) throw managerError('APP_TRANSITION_IN_PROGRESS', 'The mini-app is already transitioning.');
 
@@ -240,11 +246,17 @@ export function createMiniAppRuntimeManager({
     return serialize(async () => {
       const instance = getInstance(appId);
       if (instance.state !== 'paused') throw managerError('INVALID_TRANSITION', 'Only a paused mini-app can be resumed.');
-      await pauseForeground(appId);
-      await callHook(instance, 'onResume');
-      instance.state = 'running';
-      foregroundAppId = appId;
-      return snapshot(instance);
+      const previousAppId = await pauseForeground(appId);
+      try {
+        await callHook(instance, 'onResume');
+        instance.state = 'running';
+        foregroundAppId = appId;
+        return snapshot(instance);
+      } catch (error) {
+        try { await destroyInstance(instance); } catch {}
+        await resumePrevious(previousAppId);
+        throw error;
+      }
     });
   }
 
