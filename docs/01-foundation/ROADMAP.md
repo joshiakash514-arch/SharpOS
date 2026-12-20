@@ -98,6 +98,7 @@ This roadmap describes intended work, not completed product functionality. Sharp
 ## Phase 2 — Platform core
 
 - [ ] Implement host bootstrap and navigation shell (Home, App Library, Recent Apps, Settings).
+  - Product UI browser-preview foundation now includes a tested route stack, nested Settings category entries, browser Back/Forward restoration, and keyboard Back/Escape handling. This does not complete host bootstrap, native Android Back, runtime-authorized navigation, or mini-app lifecycle integration.
 - [ ] Implement manifest parsing and validation.
 - [ ] Define and test the `.sapp` ZIP archive format and validator for future Marketplace distribution; do not expose a local-file installer in v1.
 - [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
