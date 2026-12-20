@@ -390,3 +390,17 @@
 - Open draft PR #2: https://github.com/joshiakash514-arch/SharpOS/pull/2. Current `core-platform` head: `550a9cbd79647a2de9a286980186936243a26d90`; PR base `main` head observed as `67e7747719dcdac985ad001aae05b3dcfa513cd8`. No merge performed.
 - Merge recommendation: **wait**. Keep PR #2 draft while current CI completes, the native project generation strategy and generated source are reviewed, the real host/UI composition is integrated, and Android emulator/physical-device checks remain pending. Confirm provisional application ID `com.sharpos.app` before release.
 - Next work: poll CI for current head; implement registered-route validation and safe navigation parameter handling behind the host adapter; review generated Android template artifacts and remove unnecessary boilerplate only after confirming impact; agree dependency/toolchain versions and composition contract with `product-ui`; then run full browser and Android validation.
+
+
+---
+
+## 2026-12-20 — Host route catalogue and navigation coordinator
+
+- Confirmed the five stable v1 route IDs with the project owner: `home.dashboard`, `app-library.root`, `recent-apps.root`, `settings.root`, and `mini-app.launch`.
+- Added a fixed host route catalogue with strict parameter validation. Host surface routes accept no parameters; mini-app launch accepts exactly one reverse-domain-style app ID.
+- Added a serialized host navigation coordinator with in-memory history and runtime-manager-mediated mini-app start, pause, and resume behavior. Mini-app lifecycle state remains owned by the Mini-App Manager.
+- Added bounded Android Back arbitration hooks in the required order: transient overlay, host submode, active mini-app, then host history. Root Back returns an explicit `at-root` result rather than silently exiting the host.
+- Added a composition module joining the route catalogue, existing capability-checked navigation bridge, and coordinator; it exposes only the narrow navigation facade and host Back/snapshot operations.
+- Added unit tests for route definitions, route parameter validation, history, app lifecycle handoff, serialized requests, failed launch recovery, Back-handler order/timeouts, facade authorization, and runtime-context revocation.
+- Production bootstrap, Android system Back listener, UI/gesture integration, process-death history recovery, and physical-device validation remain pending. The new coordinator is an internal foundation, not a claim of end-to-end Android navigation.
+- All changes are scoped to `core-platform`. Do not modify `product-ui` or `main`; do not merge PR #2.

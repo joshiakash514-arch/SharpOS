@@ -1,7 +1,7 @@
 # Host Navigation Contract
 
-**Status:** Proposed v1 platform contract  
-**Implementation status:** An internal navigation service foundation now validates host-registered route IDs, runtime capability grants, route allowlists, and bounded JSON parameters before dispatch. The host route catalogue, production dispatcher/history, UI integration, and gesture controller are not implemented.
+**Status:** v1 host navigation contract with an implemented internal foundation  
+**Implementation status:** The core branch now includes a fixed host route catalogue, capability-checked navigation service, serialized host navigation coordinator, in-memory history, runtime-manager-driven mini-app launch/pause/resume, and bounded Back-handler arbitration. Production bootstrap wiring, Android system Back integration, UI rendering/gestures, process-death history recovery, and device validation remain unimplemented.
 
 This document defines navigation ownership, route validation, history, Android Back behavior, and the host-facing navigation service. Visual styling and gesture animation details remain shared with the product UI workstream.
 
@@ -44,7 +44,7 @@ The host maintains navigation history and owns transition start/completion. Mini
 - Interrupted transitions recover to a valid stable surface.
 - A failed destination launch leaves the previous valid surface available and reports a recoverable error.
 
-Exact history depth, route parameter schemas, and animation timing are implementation/UI decisions to finalize before implementation.
+v1 stable route IDs are `home.dashboard`, `app-library.root`, `recent-apps.root`, `settings.root`, and `mini-app.launch`. The first four accept no parameters; `mini-app.launch` accepts exactly one reverse-domain-style `appId`. The current coordinator keeps history in memory and delegates all runtime transitions to the Mini-App Manager. Persistence and restoration after process death are deferred.
 
 ## 4. Android Back and system integration
 
@@ -80,6 +80,12 @@ The service is versioned and bound to the caller's active runtime. It re-checks 
 
 The core branch now includes an internal `createNavigationService({ capabilityAuthority, routes, dispatch })` primitive and `createHostNavigationBridge(...)` composition. The host supplies a static route catalogue and dispatcher. A facade is issued only for a host-created runtime context; the service checks the `navigation.open` capability on every call, verifies the route is registered and permitted for the caller app, validates route-specific parameters, rejects non-JSON/reserved/cyclic/deep/oversized payloads, including accessor properties, symbol keys, sparse arrays, and arrays with custom properties, and passes a frozen request with host-derived caller identity to the dispatcher. It returns `{ status: "accepted", routeId }` only after the dispatcher resolves. The bridge registers a versioned `navigation.service.open` handler in the host service registry and issues a narrow facade that closes over the host-issued runtime context. The facade is injected into the branded UI adapter in integration tests; the registry and runtime context are not exposed. When created with the host runtime cleanup registrar, the bridge also revokes that runtime context during teardown, invalidating retained facade references. This remains an internal primitive, not the complete navigation coordinator or public Host API. The production route catalogue, history/Back coordinator, lifecycle-managed destination launch, and UI branch integration remain unimplemented.
 
+## 6.2 Implemented route catalogue and coordinator foundation
+
+`src/core/route-catalogue.js` defines the five approved stable route IDs and strict route-specific parameter validators. `src/core/host-navigation-coordinator.js` serializes route transitions, owns an in-memory history stack, pauses the foreground mini-app when moving to a host surface, and asks the runtime manager to start or resume a mini-app when its route becomes active again. Back handling checks transient overlays, host submodes, and the active mini-app callback in that order; callbacks are bounded by a host timeout and failures fall through to host history. At the root, Back returns `at-root` and does not silently exit the host.
+
+`src/core/host-navigation-platform.js` composes the route catalogue, coordinator, and existing capability-checked navigation bridge. It provides a narrow facade that can be injected into the branded UI host adapter. These modules are covered by unit tests but are not yet connected to production bootstrap or Android system event listeners. A timed-out mini-app Back callback is no longer awaited by the host, but callback implementations must still avoid late side effects after timeout.
+
 ## 7. Acceptance tests
 
 - Unknown route IDs and malformed/oversized parameters are rejected.
@@ -94,4 +100,4 @@ The core branch now includes an internal `createNavigationService({ capabilityAu
 
 ---
 
-**Contract note:** This is a proposed host contract, not evidence of a working navigation implementation.
+**Contract note:** The route/service/coordinator foundation is implemented and unit-tested on `core-platform`. This does not establish production UI integration, Android Back wiring, gesture arbitration, process-death recovery, or Android device compatibility.
