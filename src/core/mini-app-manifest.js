@@ -1,7 +1,7 @@
 import { DEFAULT_CAPABILITIES } from './security/capability-authority.js';
 
-const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$/;
-const SEMVER_PATTERN = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/;
+const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*)+$/;
+const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const SAFE_PATH_SEGMENT = /^[A-Za-z0-9._-]+$/;
 const ALLOWED_FIELDS = new Set([
   'manifestVersion', 'id', 'name', 'version', 'description',
@@ -23,7 +23,7 @@ function isPlainObject(value) {
 
 function validateBundlePath(value, field, files) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 240 ||
-      value.startsWith('/') || value.includes('\\\\') || value.includes(':') ||
+      value.startsWith('/') || value.includes('\\') || value.includes(':') ||
       value.includes('?') || value.includes('#') || value.includes('%')) {
     throw manifestError('INVALID_PATH', `Manifest ${field} must be a safe bundle-relative path.`);
   }
