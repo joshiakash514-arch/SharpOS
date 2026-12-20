@@ -183,3 +183,8 @@ The current Product UI implementation includes a responsive first-party preview 
 ## Settings overview UI foundation
 
 The browser-first Settings surface uses a visual overview with balanced spacing, a searchable directory of the eight documented categories (Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, About), category detail previews, and a local Sakura/Monochrome theme quick control (Sakura is the pink default; Monochrome is a near-black grayscale variant). Light mode is deferred. The category catalog and search behavior have unit tests. Only Sakura/Monochrome selection in the local theme preference is a working setting; other entries are explicitly labelled Planned and must not be treated as implemented host services. Browser layout/accessibility review and Android validation remain pending.
+
+
+## Dashboard layout controller — 2026-12-20
+
+The unit suite now includes `tests/unit/dashboard-controller.test.js`, covering the initial Clock/Date layout, built-in widget uniqueness, widget ordering/removal, page management, snapshot restoration, defensive cloning, and rejection of duplicate widget IDs/types. These tests exercise only the in-memory model; they do not validate a Home Edit Mode interface, persistence, atomic host transactions, grid geometry, provider execution, or Android behavior.
