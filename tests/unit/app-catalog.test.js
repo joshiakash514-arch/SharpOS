@@ -20,3 +20,9 @@ test("catalog category filter is applied with search", () => {
   assert.deepEqual(results.map(app => app.id), ["theme-studio"]);
   assert.deepEqual(filterAppCatalog(APP_CATALOG, { category: "Unknown" }), []);
 });
+
+test("catalog sorting is stable and supports category grouping", async () => {
+  const { sortAppCatalog } = await import("../../src/apps/catalog.js");
+  assert.deepEqual(sortAppCatalog(APP_CATALOG).map(app => app.name), ["File Manager", "Sakura Customizer", "Theme Studio"]);
+  assert.deepEqual(sortAppCatalog(APP_CATALOG, "category").map(app => app.id), ["sakura-customizer", "theme-studio", "file-manager"]);
+});
