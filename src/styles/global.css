@@ -506,3 +506,17 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.dashboard-widget.is-editing{animation:none}}
 
 .dashboard-editor__finish{display:flex;align-items:center;gap:7px}.dashboard-cancel{padding:8px 12px;border:1px solid var(--color-border);border-radius:10px;background:transparent;color:var(--color-muted);font-size:10px;font-weight:650}
+
+
+/* Dashboard page navigation and drawer customization polish */
+.sakura-home__page-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin:16px 0 0}
+.sakura-home__page-dots button{appearance:none;width:6px;height:6px;min-width:6px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.24);box-shadow:none;cursor:pointer;transition:width 180ms ease,background 180ms ease,opacity 180ms ease}
+.sakura-home__page-dots button.is-active{width:19px;background:var(--color-accent);box-shadow:0 0 10px color-mix(in srgb,var(--color-accent) 45%,transparent)}
+.sakura-home__page-dots button:focus-visible{outline:2px solid var(--color-accent);outline-offset:5px}
+.dashboard-page-picker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 0}
+.dashboard-page-picker button{min-height:32px;padding:7px 12px;border:1px solid transparent;border-radius:9px;background:var(--color-surface);color:var(--color-muted);font-size:10px;font-weight:650;transition:background 160ms ease,border-color 160ms ease,color 160ms ease}
+.dashboard-page-picker button:hover{border-color:var(--color-border);color:var(--color-text)}
+.dashboard-page-picker button.is-active{border-color:color-mix(in srgb,var(--color-accent) 35%,transparent);background:var(--color-accent-soft);color:var(--color-accent)}
+.drawer-customize{margin-top:-7px}
+.drawer-customize__icon{display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;margin:0!important;border-radius:6px;background:var(--color-accent-soft);color:var(--color-accent);font-size:13px!important}
+@media(prefers-reduced-motion:reduce){.sakura-home__page-dots button,.dashboard-page-picker button{transition:none}}
