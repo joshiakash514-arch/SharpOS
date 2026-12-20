@@ -1,7 +1,7 @@
 import { DEFAULT_CAPABILITIES } from './security/capability-authority.js';
 
-const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*)+$/;
-const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:[.][a-z][a-z0-9-]*)+$/;
+const SEMVER_PATTERN = /^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$/;
 const SAFE_PATH_SEGMENT = /^[A-Za-z0-9._-]+$/;
 const ALLOWED_FIELDS = new Set([
   'manifestVersion', 'id', 'name', 'version', 'description',
