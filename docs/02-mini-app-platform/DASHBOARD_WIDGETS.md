@@ -198,3 +198,10 @@ Before the widget system is considered implemented:
 ---
 
 **Contract note:** This document defines a proposed host contract. It is not evidence that widgets, scheduling, dashboard backups, or any runtime controls are implemented.
+
+
+## Product UI model foundation — 2026-12-20
+
+The Product UI branch now contains an initial pure-JavaScript dashboard layout controller at `src/dashboard/dashboard-controller.js`. It provides an in-memory version-1 snapshot, the built-in Clock/Date/Search widget type catalogue, one-instance-per-type enforcement, widget removal and ordering, page creation/selection/removal, and validated snapshot restoration. Reads return cloned state so callers cannot mutate the controller's internal layout by reference.
+
+This is a model/controller foundation only. It is not yet connected to the Home screen, Edit Mode UI, browser persistence, a host-owned storage transaction, widget rendering/provider execution, grid placement, drag gestures, backup/restore, or the Core Platform services. The current Home screen visuals are unchanged. Do not treat controller state as durable dashboard state; the host must validate and confirm a transaction before a layout change is considered saved.
