@@ -285,3 +285,30 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 @media(max-height:700px){.os-home{padding-top:12px}.home-topline{margin-bottom:12px}.home-hero{min-height:166px;padding:16px 18px 14px}.home-clock__time{margin:13px 0 9px;font-size:clamp(55px,13vw,68px)}.home-sakura-card{min-height:124px;padding:14px 16px}.home-sakura-card__art{transform:scale(.82);transform-origin:center right}.home-apps{margin-top:18px}.home-app{min-height:76px}.home-app__icon{width:44px;height:44px}}
 @media(max-width:360px){.home-hero{padding-right:15px;padding-left:15px}.home-hero__flower{right:8px;font-size:88px}.home-sakura-card__art{right:0;opacity:.78}.home-sakura-card__copy{max-width:66%}}
 @media(prefers-reduced-motion:reduce){.home-app,.home-app__icon{transition:none}}
+
+/* Launcher Home v2 — wallpaper-led, widget-light, no promotional panels */
+.os-home.launcher-home{position:relative;isolation:isolate;min-height:100%;overflow:hidden;padding:clamp(38px,8vh,76px) 5px 30px}
+.launcher-home:before{position:absolute;z-index:-2;inset:-60px -30px -10px;content:"";pointer-events:none;background:radial-gradient(ellipse at 82% 28%,rgba(255,105,170,.18),transparent 38%),radial-gradient(ellipse at 10% 72%,rgba(103,79,146,.10),transparent 38%),linear-gradient(155deg,rgba(255,255,255,.018),transparent 42%)}
+.launcher-wallpaper{position:absolute;z-index:-1;top:35px;right:-72px;width:320px;height:320px;pointer-events:none;opacity:.7}
+.wallpaper-orbit{position:absolute;inset:15px;border:1px solid rgba(255,148,195,.12);border-radius:50%;box-shadow:0 0 80px rgba(255,85,157,.05),inset 0 0 70px rgba(255,85,157,.035)}
+.wallpaper-bloom{position:absolute;top:52px;right:42px;color:rgba(255,155,199,.105);font-family:Georgia,serif;font-size:220px;line-height:1;transform:rotate(17deg)}
+.wallpaper-petal{position:absolute;width:11px;height:18px;border-radius:100% 0 100% 0;background:rgba(255,139,190,.45);filter:blur(.2px);box-shadow:0 0 18px rgba(255,111,174,.22)}
+.wallpaper-petal--one{top:24px;left:62px;transform:rotate(38deg)}.wallpaper-petal--two{top:194px;right:38px;transform:rotate(142deg)}.wallpaper-petal--three{bottom:18px;left:82px;transform:rotate(235deg)}
+.launcher-date{position:relative;margin:0 9px;color:var(--color-muted);font-size:10px;font-weight:650;letter-spacing:.13em}
+.launcher-clock{position:relative;margin:14px 8px 0}
+.launcher-clock__time{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(76px,20vw,112px);font-weight:250;line-height:1;letter-spacing:-.095em;font-variant-numeric:tabular-nums;color:var(--color-text);text-shadow:0 4px 35px rgba(255,255,255,.055)}
+.launcher-clock__caption{display:flex;align-items:center;gap:8px;margin:12px 0 0 5px;color:var(--color-subtle);font-size:8px;font-weight:750;letter-spacing:.18em}
+.launcher-clock__dot{width:5px;height:5px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 12px var(--color-accent)}
+.launcher-shortcuts{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:clamp(130px,25vh,220px) 0 0;padding:0 3px}
+.launcher-app{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:5px 0;border:0;background:transparent;color:var(--color-muted);font-size:10px;font-weight:600;cursor:pointer;transition:transform 160ms ease,color 160ms ease}
+.launcher-app__icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(255,255,255,.13);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));color:var(--color-text);box-shadow:0 10px 25px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform 160ms ease,border-color 160ms ease,background 160ms ease}
+.launcher-app__icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.launcher-app__icon--apps{color:#ff9ac7}.launcher-app__icon--recent{color:#c5b2ff}.launcher-app__icon--settings{color:#e9c2a2}.launcher-app__icon--files{color:#91a4d0}
+.launcher-app:hover{color:var(--color-text);transform:translateY(-3px)}.launcher-app:hover .launcher-app__icon{transform:translateY(-2px);border-color:rgba(255,145,192,.4);background:rgba(255,255,255,.12)}
+.launcher-app:disabled{opacity:.42;cursor:default}
+.app-frame[data-theme="light"] .launcher-home:before{background:radial-gradient(ellipse at 82% 28%,rgba(217,45,128,.12),transparent 38%),radial-gradient(ellipse at 10% 72%,rgba(103,79,146,.07),transparent 38%)}
+.app-frame[data-theme="light"] .wallpaper-bloom{color:rgba(165,44,104,.09)}
+.app-frame[data-theme="light"] .launcher-app__icon{border-color:rgba(69,49,66,.13);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.48));box-shadow:0 10px 25px rgba(48,29,47,.10),inset 0 1px rgba(255,255,255,.8)}
+@media(max-height:720px){.os-home.launcher-home{padding-top:34px}.launcher-clock__time{font-size:clamp(70px,18vw,94px)}.launcher-shortcuts{margin-top:clamp(95px,18vh,150px)}}
+@media(max-width:360px){.launcher-shortcuts{gap:2px;margin-top:clamp(115px,21vh,175px)}.launcher-app__icon{width:49px;height:49px;border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.launcher-app,.launcher-app__icon{transition:none}}
