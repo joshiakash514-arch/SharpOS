@@ -190,3 +190,8 @@ Integration changes on `product-ui`:
 ## Home dashboard visual refresh — 2026-12-20
 
 The user requested a more aesthetic Home screen and asked for inspiration from other operating systems. The Home composition has been revised on product-ui: compact SharpOS identity header; large live clock/date hero with restrained orbital Sakura detailing; Sakura identity card; refined Quick access grid; and quieter footer. Design references are broad principles only: Nothing OS typographic restraint/monochrome discipline, Pixel glanceable hierarchy, and iOS spacing/material layering. The existing startup animation is unchanged and remains cinematic/automatic. Shortcuts still route to foundation screens; Files remains disabled. No real weather/calendar/network/battery data is fabricated. Visual verification is pending: ask the user to pull and inspect desktop, narrow, short-height and light-theme layouts, then run npm run check. Do not call the Home experience finished or claim responsive/browser verification until reviewed.
+
+
+## Home launcher redesign v2 — 2026-12-20
+
+Screenshot review showed that the prior Home read as a promotional landing page: two large marketing cards, excessive micro-labels and repeated navigation shortcuts. Replaced it with a quieter wallpaper-led launcher: simple live clock/date, subtle Sakura watermark/ambient petals, compact app shortcuts, and the existing bottom dock as primary navigation. No fabricated widget data or additional app features were introduced; Files remains disabled. User visual acceptance and viewport testing are still pending.
