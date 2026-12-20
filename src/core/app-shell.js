@@ -103,7 +103,7 @@ export function mountAppShell(root) {
   const theme = readThemePreference();
   let activeRoute = "home";
   const routeController = createNavigationController(activeRoute);
-  root.innerHTML = '<div class="app-frame" data-theme="' + theme + '"><aside class="drawer" aria-hidden="true" inert><div class="drawer-head"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span> SharpOS</a><button class="icon-button" type="button" data-action="close-drawer" aria-label="Close menu">' + icons.close + '</button></div><span class="eyebrow drawer-label">PLATFORM</span><button class="drawer-link" type="button" data-route="settings">Settings <span>›</span></button><div class="drawer-divider"></div><span class="eyebrow drawer-label">APPEARANCE</span><p class="drawer-copy">Choose how SharpOS looks. Your preference stays on this device.</p><div class="theme-switch" role="group" aria-label="Appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (theme === "sakura") + '">✿ Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (theme === "monochrome") + '">◐ Mono</button></div><div class="drawer-footer"><i></i> SHARPOS UI FOUNDATION <span>v0.1</span></div></aside><button class="drawer-scrim" type="button" data-action="close-drawer" aria-label="Close menu"></button><div class="os-statusbar"><span id="status-time">09:41</span><div class="os-statusbar__right"><span aria-label="Mobile signal">▮▮▮</span><span aria-label="Wi-Fi">◔</span><span class="battery-indicator" aria-label="Battery">▰</span><button class="status-settings" type="button" data-action="open-drawer" aria-label="Open quick settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div><main class="main-content"><div class="page-meta"><span class="eyebrow" id="page-eyebrow">YOUR SPACE</span><span class="page-date">A NEW WAY TO WORK</span></div><div id="route-content">' + destinationView(activeRoute) + '</div></main><div class="os-dock" role="navigation" aria-label="OS dock"><button type="button" class="dock-item active" data-route="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Home</span></button><button type="button" class="dock-item" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg><span>Apps</span></button><button type="button" class="dock-item" data-route="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Recent</span></button><button type="button" class="dock-item" data-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/></svg><span>Settings</span></button></div><div class="gesture-handle" aria-hidden="true"></div>';
+  root.innerHTML = '<div class="app-frame" data-theme="' + theme + '"><aside class="drawer" aria-hidden="true" inert><div class="drawer-head"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span><span>SharpOS<small class="drawer-subtitle">YOUR PERSONAL SPACE</small></span></a><button class="icon-button" type="button" data-action="close-drawer" aria-label="Close menu">' + icons.close + '</button></div><span class="eyebrow drawer-label">WORKSPACE</span><nav class="drawer-navigation" aria-label="Main navigation"><button class="drawer-link" type="button" data-route="home">' + icons.home + '<strong>Home</strong><span>⌂</span></button><button class="drawer-link" type="button" data-route="library">' + icons.library + '<strong>App Library</strong><span>›</span></button><button class="drawer-link" type="button" data-route="recent">' + icons.recent + '<strong>Recent Apps</strong><span>›</span></button><button class="drawer-link" type="button" data-route="settings">' + icons.settings + '<strong>Settings</strong><span>›</span></button><button class="drawer-link" type="button" data-settings-category="about">' + icons.settings + '<strong>About SharpOS</strong><span>›</span></button></nav><div class="drawer-divider"></div><span class="eyebrow drawer-label">QUICK APPEARANCE</span><p class="drawer-copy">Switch between the Sakura signature and a quiet monochrome finish.</p><div class="theme-switch" role="group" aria-label="Appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (theme === "sakura") + '">✿ Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (theme === "monochrome") + '">◐ Mono</button></div><div class="drawer-divider drawer-divider--small"></div><div class="drawer-system-note"><span class="drawer-system-note__dot"></span><span><strong>SharpOS UI Preview</strong><small>Platform features are rolling out</small></span><b>v0.1</b></div><div class="drawer-footer">MADE TO FEEL LIKE YOURS</div></aside><button class="drawer-scrim" type="button" data-action="close-drawer" aria-label="Close menu"></button><div class="os-statusbar"><span id="status-time">09:41</span><div class="os-statusbar__right"><span aria-label="Mobile signal">▮▮▮</span><span aria-label="Wi-Fi">◔</span><span class="battery-indicator" aria-label="Battery">▰</span><button class="status-settings" type="button" data-action="open-drawer" aria-label="Open quick settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div><main class="main-content"><div class="page-meta"><span class="eyebrow" id="page-eyebrow">YOUR SPACE</span><span class="page-date">A NEW WAY TO WORK</span></div><div id="route-content">' + destinationView(activeRoute) + '</div></main><div class="os-dock" role="navigation" aria-label="OS dock"><button type="button" class="dock-item active" data-route="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Home</span></button><button type="button" class="dock-item" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg><span>Apps</span></button><button type="button" class="dock-item" data-route="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Recent</span></button><button type="button" class="dock-item" data-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/></svg><span>Settings</span></button></div><div class="gesture-handle" aria-hidden="true"></div>';
 
   const frame = root.querySelector(".app-frame");
   const mainContent = root.querySelector(".main-content");
@@ -159,17 +159,23 @@ export function mountAppShell(root) {
   const drawer = root.querySelector(".drawer");
   const scrim = root.querySelector(".drawer-scrim");
   const nav = createNavigation(root);
+  const drawerTrigger = root.querySelector(".status-settings");
+  let drawerReturnFocus = drawerTrigger;
   function closeDrawer() {
     drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
     drawer.inert = true;
     scrim.classList.remove("is-visible");
+    drawerTrigger?.setAttribute("aria-expanded", "false");
   }
   function openDrawer() {
+    drawerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : drawerTrigger;
     drawer.classList.add("is-open");
     drawer.setAttribute("aria-hidden", "false");
     drawer.inert = false;
     scrim.classList.add("is-visible");
+    drawerTrigger?.setAttribute("aria-expanded", "true");
+    drawer.querySelector("button")?.focus();
   }
   function renderNavigationState() {
     const state = routeController.getCurrent();
@@ -177,6 +183,11 @@ export function mountAppShell(root) {
     content.innerHTML = state.settingsCategory
       ? settingsCategoryView(state.settingsCategory)
       : destinationView(state.route);
+    content.classList.remove("screen-enter");
+    void content.offsetWidth;
+    content.classList.add("screen-enter");
+    const heading = content.querySelector("h2");
+    if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
     eyebrow.textContent = routes[state.route].eyebrow;
     root.querySelectorAll(".nav-item, .dock-item").forEach(button => {
       const selected = button.dataset.route === state.route;
@@ -186,10 +197,13 @@ export function mountAppShell(root) {
     });
     nav.hide();
     closeDrawer();
+    if (drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus({ preventScroll: true });
   }
   function setRoute(route) {
-    if (!routeController.navigate(route)) return;
-    window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
+    if (!routeController.navigate(route)) { if (route === "home") closeDrawer(); return; }
+    const historyState = { sharposShell: true, navigation: routeController.getSnapshot() };
+    if (route === "home") window.history.replaceState(historyState, "");
+    else window.history.pushState(historyState, "");
     renderNavigationState();
   }
   function goBack() {
@@ -267,7 +281,7 @@ export function mountAppShell(root) {
       const action = actionButton.dataset.action;
       if (action === "toggle-nav") nav.toggle();
       if (action === "open-drawer") openDrawer();
-      if (action === "close-drawer") closeDrawer();
+      if (action === "close-drawer") { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); }
       if (action === "open-library") setRoute("library");
       if (action === "open-settings") setRoute("settings");
     }
@@ -305,6 +319,10 @@ export function mountAppShell(root) {
     if (goBack()) { event.preventDefault(); nav.hide(); }
   }
   function onPopState(event) {
+    if (routeController.getDepth() === 1 && routeController.getCurrent().route === "home") {
+      window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
+      return;
+    }
     if (event.state?.sharposShell && routeController.restore(event.state.navigation)) renderNavigationState();
     else closeDrawer();
   }
