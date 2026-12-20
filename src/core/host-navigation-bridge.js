@@ -24,7 +24,9 @@ export function createHostNavigationBridge({
     name: 'navigation.service',
     version: 1,
     methods: {
-      open: (context, routeId, params) =>
+      // Keep the public service contract promise-based even when facade
+      // construction rejects an inactive or invalid runtime context.
+      open: async (context, routeId, params) =>
         navigationService.createFacade(context).open(routeId, params),
     },
   });
