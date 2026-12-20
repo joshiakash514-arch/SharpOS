@@ -14,16 +14,26 @@ const icons = {
 };
 
 function homeView() {
-  return '<section class="os-home launcher-home">' +
-    '<div class="launcher-wallpaper" aria-hidden="true"><span class="wallpaper-orbit"></span><span class="wallpaper-bloom">花</span><span class="wallpaper-petal wallpaper-petal--one"></span><span class="wallpaper-petal wallpaper-petal--two"></span><span class="wallpaper-petal wallpaper-petal--three"></span></div>' +
-    '<div class="launcher-date" id="home-date">SUNDAY, DECEMBER 20</div>' +
-    '<section class="launcher-clock" aria-label="Current local time"><div class="launcher-clock__time" id="home-clock">10:43</div><div class="launcher-clock__caption"><span class="launcher-clock__dot"></span> GOOD DAY</div></section>' +
-    '<section class="launcher-shortcuts" aria-label="Apps">' +
-    '<button class="launcher-app" type="button" data-route="library"><span class="launcher-app__icon launcher-app__icon--apps">' + icons.library + '</span><span>Apps</span></button>' +
-    '<button class="launcher-app" type="button" data-route="recent"><span class="launcher-app__icon launcher-app__icon--recent">' + icons.recent + '</span><span>Recent</span></button>' +
-    '<button class="launcher-app" type="button" data-route="settings"><span class="launcher-app__icon launcher-app__icon--settings">' + icons.settings + '</span><span>Settings</span></button>' +
-    '<button class="launcher-app" type="button" disabled><span class="launcher-app__icon launcher-app__icon--files"><span>▤</span></span><span>Files</span></button>' +
+  return '<section class="os-home sakura-home">' +
+    '<div class="sakura-home__canopy" aria-hidden="true"><span class="sakura-home__branch"></span>' +
+      '<i class="bloom bloom--1">✿</i><i class="bloom bloom--2">✿</i><i class="bloom bloom--3">✿</i><i class="bloom bloom--4">✿</i><i class="bloom bloom--5">✿</i><i class="bloom bloom--6">✿</i><i class="bloom bloom--7">✿</i><i class="bloom bloom--8">✿</i><i class="bloom bloom--9">✿</i><i class="bloom bloom--10">✿</i><i class="bloom bloom--11">✿</i><i class="bloom bloom--12">✿</i><i class="bloom-leaf bloom-leaf--1"></i><i class="bloom-leaf bloom-leaf--2"></i></div>' +
+    '<div class="sakura-home__date" id="home-date">SUNDAY, DECEMBER 20</div>' +
+    '<section class="sakura-home__clock" aria-label="Current local time"><div id="home-clock">10:43</div></section>' +
+    '<section class="sakura-home__widgets" aria-label="Home widgets">' +
+      '<button class="sakura-widget sakura-widget--focus" type="button" disabled><span class="sakura-widget__eyebrow">FOCUS</span><span class="sakura-widget__visual"><i></i><i></i><i></i></span><strong>Focus tools</strong><small>COMING SOON</small></button>' +
+      '<button class="sakura-widget sakura-widget--theme" type="button" data-route="settings"><span class="sakura-widget__theme-mark">花</span><span class="sakura-widget__theme-copy"><strong>Sakura theme</strong><small>Midnight bloom</small><em>Appearance <b>↗</b></em></span></button>' +
     '</section>' +
+    '<section class="sakura-home__apps" aria-label="Apps">' +
+      '<button class="sakura-home-app" type="button" data-route="library"><span class="sakura-home-app__icon app-pink">' + icons.library + '</span><span>Apps</span></button>' +
+      '<button class="sakura-home-app" type="button" data-route="recent"><span class="sakura-home-app__icon app-violet">' + icons.recent + '</span><span>Recent</span></button>' +
+      '<button class="sakura-home-app" type="button" data-route="settings"><span class="sakura-home-app__icon app-amber">' + icons.settings + '</span><span>Settings</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Files, coming soon"><span class="sakura-home-app__icon app-blue"><span>▤</span></span><span>Files</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Notes, coming soon"><span class="sakura-home-app__icon app-rose"><span>▤</span></span><span>Notes</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Calendar, coming soon"><span class="sakura-home-app__icon app-gold"><span>▦</span></span><span>Calendar</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Gallery, coming soon"><span class="sakura-home-app__icon app-lilac"><span>▧</span></span><span>Gallery</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Wallet, coming soon"><span class="sakura-home-app__icon app-slate"><span>▣</span></span><span>Wallet</span></button>' +
+    '</section>' +
+    '<div class="sakura-home__page-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
     '</section>';
 }
 function destinationView(route) {
