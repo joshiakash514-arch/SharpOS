@@ -104,7 +104,12 @@ test('cleans up failed startup and restores the previously foreground app', asyn
   await assert.rejects(manager.start('com.sharpos.files'), /boot failed/);
   assert.equal(manager.foregroundAppId, 'com.sharpos.notes');
   assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'running');
-  assert.deepEqual(events.slice(-3), ['com.sharpos.notes:pause', 'com.sharpos.files:start', 'com.sharpos.files:destroy']);
+  assert.deepEqual(events.slice(-4), [
+    'com.sharpos.notes:pause',
+    'com.sharpos.files:start',
+    'com.sharpos.files:destroy',
+    'com.sharpos.notes:resume',
+  ]);
 });
 
 test('rejects invalid runtime factories and enforces startup timeout', async () => {
