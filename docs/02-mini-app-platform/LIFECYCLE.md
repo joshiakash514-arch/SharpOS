@@ -138,7 +138,7 @@ The first implementation must document its chosen policy. It must not imply inde
 - Ignore or safely coalesce duplicate requests where appropriate.
 - Do not allow stale callbacks from a stopped instance to mutate a newly launched instance.
 - Associate service subscriptions and resources with the runtime instance that created them.
-- Apply timeouts to startup and cleanup operations.
+- Apply timeouts to startup and cleanup operations. If a trusted runtime factory resolves after its startup timeout, abort its signal and destroy any late-created runtime; timeout races must not leave resources alive.
 - Record diagnostic errors without exposing secrets or sensitive user data.
 - Do not automatically retry a failing app in an unbounded loop.
 
