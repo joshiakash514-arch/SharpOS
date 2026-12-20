@@ -185,3 +185,8 @@ Integration changes on `product-ui`:
 - The Canvas fallback reports the same four stage indices, though it remains a simplified 2D rendering path.
 
 **Still unverified:** no local `npm run check` or real-browser WebGL visual/performance review has yet been reported for this update. The new scene imports Three.js addons already covered by the existing Three.js dependency. Its quality option is currently a host-level compatibility parameter; the uploaded scene has one authored particle profile rather than measured adaptive quality tiers. Do not mark the tree visually finished until the user inspects the complete 18-second startup sequence.
+
+
+## Home dashboard visual refresh — 2026-12-20
+
+The user requested a more aesthetic Home screen and asked for inspiration from other operating systems. The Home composition has been revised on product-ui: compact SharpOS identity header; large live clock/date hero with restrained orbital Sakura detailing; Sakura identity card; refined Quick access grid; and quieter footer. Design references are broad principles only: Nothing OS typographic restraint/monochrome discipline, Pixel glanceable hierarchy, and iOS spacing/material layering. The existing startup animation is unchanged and remains cinematic/automatic. Shortcuts still route to foundation screens; Files remains disabled. No real weather/calendar/network/battery data is fabricated. Visual verification is pending: ask the user to pull and inspect desktop, narrow, short-height and light-theme layouts, then run npm run check. Do not call the Home experience finished or claim responsive/browser verification until reviewed.
