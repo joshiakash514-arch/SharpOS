@@ -25,8 +25,8 @@ test('routes UI adapter navigation through the host registry and authorized navi
     dispatch: async (request) => dispatched.push(request),
   });
   const runtime = createHostRuntime({
-    initialize: () => createUiHostAdapter({
-      navigation: bridge.createFacade(context),
+    initialize: ({ registerCleanup }) => createUiHostAdapter({
+      navigation: bridge.createFacade(context, { registerCleanup }),
     }),
   });
 
@@ -46,6 +46,9 @@ test('routes UI adapter navigation through the host registry and authorized navi
   }]);
 
   await runtime.destroy();
+  await assert.rejects(host.navigation.open('notes.list'), {
+    code: 'RUNTIME_INACTIVE',
+  });
 });
 
 test('keeps runtime identity and grants inside the host bridge', async () => {
@@ -98,5 +101,21 @@ test('rejects a forged context before exposing navigation to the UI', () => {
   assert.throws(
     () => bridge.createFacade({ app: { id: 'com.attacker', version: '1.0.0' } }),
     { code: 'INVALID_RUNTIME_CONTEXT' },
+  );
+});
+
+
+test('rejects invalid lifecycle cleanup registration', () => {
+  const authority = createCapabilityAuthority();
+  const context = createContext(authority);
+  const bridge = createHostNavigationBridge({
+    capabilityAuthority: authority,
+    routes: [{ id: 'notes.list' }],
+    dispatch: async () => {},
+  });
+
+  assert.throws(
+    () => bridge.createFacade(context, { registerCleanup: true }),
+    TypeError,
   );
 });
