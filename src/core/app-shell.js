@@ -105,7 +105,12 @@ function destinationView(route) {
 export function mountAppShell(root) {
   const theme = readThemePreference();
   let activeRoute = "home";
-  const routeController = createNavigationController(activeRoute);\n  const dashboard = createDashboardController();\n  let dashboardEditMode = false;\n  let dashboardEditOrigin = null;\n  let longPressTimer = null;\n  let longPressMoved = false;
+  const routeController = createNavigationController(activeRoute);
+  const dashboard = createDashboardController();
+  let dashboardEditMode = false;
+  let dashboardEditOrigin = null;
+  let longPressTimer = null;
+  let longPressMoved = false;
   root.innerHTML = '<div class="app-frame" data-theme="' + theme + '"><aside class="drawer" aria-hidden="true" inert><div class="drawer-head"><a class="brand-lockup" href="#" data-route="home"><span class="brand-mark">S</span><span>SharpOS<small class="drawer-subtitle">YOUR PERSONAL SPACE</small></span></a><button class="icon-button" type="button" data-action="close-drawer" aria-label="Close menu">' + icons.close + '</button></div><span class="eyebrow drawer-label">WORKSPACE</span><nav class="drawer-navigation" aria-label="Main navigation"><button class="drawer-link" type="button" data-route="home">' + icons.home + '<strong>Home</strong><span>⌂</span></button><button class="drawer-link" type="button" data-route="library">' + icons.library + '<strong>App Library</strong><span>›</span></button><button class="drawer-link" type="button" data-route="recent">' + icons.recent + '<strong>Recent Apps</strong><span>›</span></button><button class="drawer-link" type="button" data-route="settings">' + icons.settings + '<strong>Settings</strong><span>›</span></button><button class="drawer-link" type="button" data-settings-category="about">' + icons.settings + '<strong>About SharpOS</strong><span>›</span></button></nav><div class="drawer-divider"></div><span class="eyebrow drawer-label">QUICK APPEARANCE</span><p class="drawer-copy">Switch between the Sakura signature and a quiet monochrome finish.</p><div class="theme-switch" role="group" aria-label="Appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (theme === "sakura") + '">✿ Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (theme === "monochrome") + '">◐ Mono</button></div><div class="drawer-divider drawer-divider--small"></div><div class="drawer-system-note"><span class="drawer-system-note__dot"></span><span><strong>SharpOS UI Preview</strong><small>Platform features are rolling out</small></span><b>v0.1</b></div><div class="drawer-footer">MADE TO FEEL LIKE YOURS</div></aside><button class="drawer-scrim" type="button" data-action="close-drawer" aria-label="Close menu"></button><div class="os-statusbar"><span id="status-time">09:41</span><div class="os-statusbar__right"><span aria-label="Mobile signal">▮▮▮</span><span aria-label="Wi-Fi">◔</span><span class="battery-indicator" aria-label="Battery">▰</span><button class="status-settings" type="button" data-action="open-drawer" aria-label="Open quick settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div><main class="main-content"><div class="page-meta"><span class="eyebrow" id="page-eyebrow">YOUR SPACE</span><span class="page-date">A NEW WAY TO WORK</span></div><div id="route-content">' + destinationView(activeRoute) + '</div></main><div class="os-dock" role="navigation" aria-label="OS dock"><button type="button" class="dock-item active" data-route="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Home</span></button><button type="button" class="dock-item" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg><span>Apps</span></button><button type="button" class="dock-item" data-route="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Recent</span></button><button type="button" class="dock-item" data-route="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/></svg><span>Settings</span></button></div><div class="gesture-handle" aria-hidden="true"></div>';
 
   const frame = root.querySelector(".app-frame");
@@ -244,8 +249,32 @@ export function mountAppShell(root) {
     library.querySelector("[data-library-empty]").hidden = results.length !== 0;
   }
 
-  function renderDashboard() {\n    if (routeController.getCurrent().route === "home") { content.innerHTML = homeView(dashboard.getSnapshot(), dashboardEditMode); updateClock(); }\n  }\n  function enterDashboardEdit() { if (dashboardEditMode || routeController.getCurrent().route !== "home") return; dashboardEditOrigin = dashboard.getSnapshot(); dashboardEditMode = true; renderDashboard(); }\n  function leaveDashboardEdit(commit) { if (!dashboardEditMode) return; if (!commit && dashboardEditOrigin) dashboard.restore(dashboardEditOrigin); dashboardEditMode = false; dashboardEditOrigin = null; renderDashboard(); }\n  root.addEventListener("pointerdown", event => {\n    if (!event.target.closest("[data-dashboard-home]") || event.target.closest("button,input")) return;\n    longPressMoved = false; window.clearTimeout(longPressTimer); longPressTimer = window.setTimeout(enterDashboardEdit, 550);\n  });\n  root.addEventListener("pointermove", () => { longPressMoved = true; window.clearTimeout(longPressTimer); });\n  for (const name of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(name, () => window.clearTimeout(longPressTimer));\n  root.addEventListener("click", event => {
-    if (event.target.closest("[data-dashboard-edit]")) { enterDashboardEdit(); return; }\n    if (event.target.closest("[data-dashboard-done]")) { leaveDashboardEdit(true); return; }\n    if (event.target.closest("[data-dashboard-add-widget]")) { const picker = root.querySelector("[data-dashboard-widget-picker]"); if (picker) picker.hidden = !picker.hidden; return; }\n    const addType = event.target.closest("[data-dashboard-add-type]");\n    if (addType) { dashboard.addWidget(addType.dataset.dashboardAddType); renderDashboard(); return; }\n    const removeWidget = event.target.closest("[data-widget-remove]");\n    if (removeWidget) { dashboard.removeWidget(removeWidget.dataset.widgetRemove); renderDashboard(); return; }\n    const moveWidget = event.target.closest("[data-widget-move]");\n    if (moveWidget) { dashboard.moveWidget(moveWidget.dataset.widgetId, moveWidget.dataset.widgetMove); renderDashboard(); return; }\n    const pageButton = event.target.closest("[data-dashboard-page]");\n    if (pageButton) { dashboard.selectPage(pageButton.dataset.dashboardPage); renderDashboard(); return; }\n    if (event.target.closest("[data-dashboard-add-page]")) { dashboard.addPage("Page " + (dashboard.getSnapshot().pages.length + 1)); renderDashboard(); return; }\n    if (event.target.closest("[data-dashboard-remove-page]")) { const current = dashboard.getSnapshot().activePageId; if (dashboard.removePage(current)) renderDashboard(); return; }\n    const routeButton = event.target.closest("[data-route]");
+  function renderDashboard() {
+    if (routeController.getCurrent().route === "home") { content.innerHTML = homeView(dashboard.getSnapshot(), dashboardEditMode); updateClock(); }
+  }
+  function enterDashboardEdit() { if (dashboardEditMode || routeController.getCurrent().route !== "home") return; dashboardEditOrigin = dashboard.getSnapshot(); dashboardEditMode = true; renderDashboard(); }
+  function leaveDashboardEdit(commit) { if (!dashboardEditMode) return; if (!commit && dashboardEditOrigin) dashboard.restore(dashboardEditOrigin); dashboardEditMode = false; dashboardEditOrigin = null; renderDashboard(); }
+  root.addEventListener("pointerdown", event => {
+    if (!event.target.closest("[data-dashboard-home]") || event.target.closest("button,input")) return;
+    longPressMoved = false; window.clearTimeout(longPressTimer); longPressTimer = window.setTimeout(enterDashboardEdit, 550);
+  });
+  root.addEventListener("pointermove", () => { longPressMoved = true; window.clearTimeout(longPressTimer); });
+  for (const name of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(name, () => window.clearTimeout(longPressTimer));
+  root.addEventListener("click", event => {
+    if (event.target.closest("[data-dashboard-edit]")) { enterDashboardEdit(); return; }
+    if (event.target.closest("[data-dashboard-done]")) { leaveDashboardEdit(true); return; }
+    if (event.target.closest("[data-dashboard-add-widget]")) { const picker = root.querySelector("[data-dashboard-widget-picker]"); if (picker) picker.hidden = !picker.hidden; return; }
+    const addType = event.target.closest("[data-dashboard-add-type]");
+    if (addType) { dashboard.addWidget(addType.dataset.dashboardAddType); renderDashboard(); return; }
+    const removeWidget = event.target.closest("[data-widget-remove]");
+    if (removeWidget) { dashboard.removeWidget(removeWidget.dataset.widgetRemove); renderDashboard(); return; }
+    const moveWidget = event.target.closest("[data-widget-move]");
+    if (moveWidget) { dashboard.moveWidget(moveWidget.dataset.widgetId, moveWidget.dataset.widgetMove); renderDashboard(); return; }
+    const pageButton = event.target.closest("[data-dashboard-page]");
+    if (pageButton) { dashboard.selectPage(pageButton.dataset.dashboardPage); renderDashboard(); return; }
+    if (event.target.closest("[data-dashboard-add-page]")) { dashboard.addPage("Page " + (dashboard.getSnapshot().pages.length + 1)); renderDashboard(); return; }
+    if (event.target.closest("[data-dashboard-remove-page]")) { const current = dashboard.getSnapshot().activePageId; if (dashboard.removePage(current)) renderDashboard(); return; }
+    const routeButton = event.target.closest("[data-route]");
     if (routeButton) { event.preventDefault(); setRoute(routeButton.dataset.route); return; }
     const settingsCategoryButton = event.target.closest("[data-settings-category]");
     if (settingsCategoryButton) {
@@ -311,12 +340,17 @@ export function mountAppShell(root) {
     const homeDate = root.querySelector("#home-date");
     if (statusTime) statusTime.textContent = time;
     if (homeClock) homeClock.textContent = time;
-    if (homeDate) homeDate.textContent = date.toUpperCase();\n    const dashboardClock = root.querySelector("#dashboard-clock");\n    const dashboardDate = root.querySelector("#dashboard-date");\n    if (dashboardClock) dashboardClock.textContent = time;\n    if (dashboardDate) dashboardDate.textContent = now.toLocaleDateString([], { day: "numeric", month: "short" });
+    if (homeDate) homeDate.textContent = date.toUpperCase();
+    const dashboardClock = root.querySelector("#dashboard-clock");
+    const dashboardDate = root.querySelector("#dashboard-date");
+    if (dashboardClock) dashboardClock.textContent = time;
+    if (dashboardDate) dashboardDate.textContent = now.toLocaleDateString([], { day: "numeric", month: "short" });
   }
   updateClock();
   const clockTimer = window.setInterval(updateClock, 30000);
   function onKeyDown(event) {
-    if (event.key !== "Escape" && event.key !== "Backspace") return;\n    if (dashboardEditMode) { leaveDashboardEdit(false); event.preventDefault(); return; }
+    if (event.key !== "Escape" && event.key !== "Backspace") return;
+    if (dashboardEditMode) { leaveDashboardEdit(false); event.preventDefault(); return; }
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))) return;
     if (goBack()) { event.preventDefault(); nav.hide(); }
   }
