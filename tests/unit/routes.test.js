@@ -4,7 +4,7 @@ import { APP_METADATA, ROUTES, isRouteId } from "../../src/config/app.js";
 
 test("app metadata exposes the expected initial identity", () => {
   assert.equal(APP_METADATA.name, "SharpOS");
-  assert.equal(APP_METADATA.defaultTheme, "dark");
+  assert.equal(APP_METADATA.defaultTheme, "sakura");
 });
 
 test("known host routes are registered", () => {
