@@ -11,39 +11,45 @@ The current `createMockStorageAdapter()` is an in-memory demonstration. Its seed
 
 ## 2. Current demo behavior
 
-- Browse the root and nested sample folders using stable entry IDs.
-- Navigate back through breadcrumbs.
-- Search the current directory by filename.
-- Sort by name, modification date, or size.
+- Browse root and nested sample folders using stable entry IDs and breadcrumbs.
+- Search the current directory by filename; sort by name, modification date, or size.
 - Switch between grid and list presentation.
-- Inspect file metadata and a text preview for sample text files.
-- Create folders, rename entries, and delete sample files or empty sample folders.
+- Inspect file metadata and text previews for sample text entries.
+- Create folders, rename entries, copy files/folders recursively, and move entries between folders.
+- Move deleted entries to a Recycle Bin; restore them to their original parent (or root if that parent is unavailable), or permanently delete them.
+- Use in-app dialogs for create, rename, copy, move, and destructive confirmation.
 - Display explicit mock-data messaging; no device permission is requested.
 
-The demo intentionally does not claim support for actual file import, copy/move, archives, image/document rendering, trash recovery, external storage, or persistent history.
+All operations are in-memory mock behavior. They do not touch PC or Android storage and do not persist after the demo adapter is recreated.
 
 ## 3. Storage adapter contract
 
-The initial UI-facing contract is asynchronous and uses opaque stable IDs:
+The current UI-facing contract is asynchronous and uses opaque stable IDs:
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `listDirectory(parentId)` | Parent entry ID; `root` for the root | Entry summaries |
+| `listDirectory(parentId)` | Parent ID; `root` for root | Entry summaries |
 | `getEntry(id)` | Stable entry ID | Entry summary or null |
-| `createFolder(parentId, name)` | Parent ID and requested name | Created entry |
+| `createFolder(parentId, name)` | Parent ID and name | Created entry |
 | `rename(id, name)` | Entry ID and new name | Updated entry |
-| `delete(id)` | Entry ID | Operation result |
+| `copy(id, destinationId)` | Source ID and destination folder ID | New copied entry |
+| `move(id, destinationId)` | Source ID and destination folder ID | Updated entry |
+| `delete(id)` | Entry ID | Moves item/tree to SharpOS-managed trash |
+| `listTrash()` | — | Top-level trashed entries |
+| `restore(id)` | Trashed entry ID | Restored entry/tree |
+| `permanentlyDelete(id)` | Trashed entry ID | Permanent deletion result |
+| `emptyTrash()` | — | Count of removed trash entries |
 | `readPreview(id)` | File entry ID | Safe preview text or supported preview payload |
 
-Entry summaries currently use `id`, `parentId`, `name`, `kind`, `mimeType`, `size`, and `modifiedAt`. Optional fields may be absent when a document provider cannot supply them.
+Entry summaries currently use `id`, `parentId`, `name`, `kind`, `mimeType`, `size`, and `modifiedAt`. Trash entries additionally carry mock-only original-parent and trashed-time metadata.
 
-The interface is a Product UI integration seam, not a finalized Core Host API. Before native integration, Core and Product UI owners must agree on operation names, structured errors, cancellation, partial batch results, URI-grant lifecycle, capability checks, and preview limits. Do not silently map unsupported provider operations to success.
+This is a provisional Product UI integration seam, not a finalized Core Host API. Before native integration, Core and Product UI owners must agree on operation names, structured errors, cancellation, conflicts, quota limits, URI-grant lifecycle, capability checks, copy semantics, and partial batch results. Do not silently map unsupported provider operations to success.
 
 ## 4. Planned Core adapter
 
-A future trusted first-party adapter will connect this UI to the dedicated host-mediated File Manager storage service described in `STORAGE.md`. Android Storage Access Framework (SAF) document/folder picker access remains host-owned. The mini-app must receive scoped operation results, never unrestricted storage roots or raw native bridge access.
+A future trusted first-party adapter will connect this UI to the host-mediated File Manager storage service described in `STORAGE.md`. Android Storage Access Framework (SAF) document/folder picker access remains host-owned. The mini-app must receive scoped operation results, never unrestricted storage roots or raw native bridge access.
 
-The adapter must handle permission denial, revoked grants, unavailable providers, provider-specific unsupported operations, conflicts, quota limits, and partial batch failures. It must return actionable structured errors without exposing sensitive provider internals.
+The adapter must handle permission denial, revoked grants, unavailable providers, provider-specific unsupported operations, conflicts, quota limits, and partial batch failures. It must not promise recycle-bin recovery for external providers unless the host can guarantee that behavior.
 
 ## 5. Security and product constraints
 
@@ -51,9 +57,10 @@ The adapter must handle permission denial, revoked grants, unavailable providers
 - Never imply unrestricted access to device storage.
 - Do not execute or trust file contents; previews treat content as untrusted.
 - Destructive actions identify the target and require confirmation.
+- Copy/move must reject invalid destinations, name collisions, and moving a folder into itself or a descendant.
 - External-provider delete/undo behavior is not guaranteed; only SharpOS-managed trash can provide host-defined recovery.
-- Archive extraction, protected folders, biometric access, and cloud providers are outside this first UI demo.
+- Archive extraction, protected folders, biometric access, cloud providers, and bulk operations remain outside this demo.
 
 ## 6. Verification
 
-Run `npm run check`. In the browser, verify folder navigation, breadcrumbs, search, sort, grid/list, details, text preview, create/rename/delete, duplicate-name errors, and narrow viewport layout. Confirm the demo banner remains visible and no native file picker or real device files are accessed.
+Run `npm run check`. In the browser, verify browsing, breadcrumbs, search, sort, grid/list, details, preview, create/rename, recursive folder copy, file/folder move, collision and invalid-destination errors, trash, restore, permanent deletion, and narrow viewport layout. Confirm the mock-data banner remains visible and no native picker or real device files are accessed.
