@@ -7,6 +7,7 @@ import { readThemePreference, writeThemePreference } from "../services/preferenc
 import { coordinateStartup } from "../startup/startup-coordinator.js";
 import { createSakuraRenderer } from "../startup/sakura-renderer.js";
 import { createDashboardController, BUILT_IN_WIDGETS } from "../dashboard/dashboard-controller.js";
+import { mountFileManager } from "../apps/file-manager/index.js";
 
 const routes = ROUTES;
 const icons = {
@@ -38,7 +39,7 @@ function homeView(snapshot, editMode = false) {
     '<section class="dashboard-widgets" aria-label="Home widgets">' + (widgetCards || '<p class="dashboard-empty">Your page is clear. Add a widget to get started.</p>') + '</section>' +
     (editMode ? '<section class="dashboard-editor" aria-label="Dashboard editor"><div class="dashboard-editor__top"><div><span class="eyebrow">CUSTOMIZE HOME</span><strong>' + page.title + '</strong></div><div class="dashboard-editor__finish"><button type="button" class="dashboard-cancel" data-dashboard-cancel>Cancel</button><button type="button" class="dashboard-done" data-dashboard-done>Done</button></div></div><div class="dashboard-editor__actions"><button type="button" data-dashboard-add-widget ' + (available.length ? '' : 'disabled') + '>＋ Add widget</button><button type="button" data-dashboard-add-page>＋ New page</button><button type="button" data-dashboard-remove-page ' + (snapshot.pages.length > 1 ? '' : 'disabled') + '>Remove page</button></div><div class="dashboard-page-picker" aria-label="Dashboard pages">' + snapshot.pages.map(item => '<button type="button" data-dashboard-page="' + item.id + '" class="' + (item.id === page.id ? 'is-active' : '') + '" aria-pressed="' + (item.id === page.id) + '">' + item.title + '</button>').join("") + '</div>' +
       '<div class="dashboard-widget-picker" data-dashboard-widget-picker hidden><span class="eyebrow">AVAILABLE WIDGETS</span>' + available.map(type => '<button type="button" data-dashboard-add-type="' + type + '">＋ ' + widgetNames[type] + '</button>').join("") + (available.length ? '' : '<small>All built-in widgets are already on your dashboard.</small>') + '</div></section>' : '') +
-    '<section class="sakura-home__apps" aria-label="Apps"><button class="sakura-home-app" type="button" data-route="library"><span class="sakura-home-app__icon app-pink">' + icons.library + '</span><span>Apps</span></button><button class="sakura-home-app" type="button" data-route="recent"><span class="sakura-home-app__icon app-violet">' + icons.recent + '</span><span>Recent</span></button><button class="sakura-home-app" type="button" data-route="settings"><span class="sakura-home-app__icon app-amber">' + icons.settings + '</span><span>Settings</span></button><button class="sakura-home-app" type="button" disabled aria-label="Files, coming soon"><span class="sakura-home-app__icon app-blue">▱</span><span>Files</span></button><button class="sakura-home-app" type="button" disabled aria-label="Notes, coming soon"><span class="sakura-home-app__icon app-rose">▤</span><span>Notes</span></button><button class="sakura-home-app" type="button" disabled aria-label="Calendar, coming soon"><span class="sakura-home-app__icon app-gold">▦</span><span>Calendar</span></button><button class="sakura-home-app" type="button" disabled aria-label="Gallery, coming soon"><span class="sakura-home-app__icon app-lilac">▧</span><span>Gallery</span></button><button class="sakura-home-app" type="button" disabled aria-label="Wallet, coming soon"><span class="sakura-home-app__icon app-slate">▭</span><span>Wallet</span></button></section>' +
+    '<section class="sakura-home__apps" aria-label="Apps"><button class="sakura-home-app" type="button" data-route="library"><span class="sakura-home-app__icon app-pink">' + icons.library + '</span><span>Apps</span></button><button class="sakura-home-app" type="button" data-route="recent"><span class="sakura-home-app__icon app-violet">' + icons.recent + '</span><span>Recent</span></button><button class="sakura-home-app" type="button" data-route="settings"><span class="sakura-home-app__icon app-amber">' + icons.settings + '</span><span>Settings</span></button><button class="sakura-home-app" type="button" data-route="files" aria-label="Open File Manager"><span class="sakura-home-app__icon app-blue">▱</span><span>Files</span></button><button class="sakura-home-app" type="button" disabled aria-label="Notes, coming soon"><span class="sakura-home-app__icon app-rose">▤</span><span>Notes</span></button><button class="sakura-home-app" type="button" disabled aria-label="Calendar, coming soon"><span class="sakura-home-app__icon app-gold">▦</span><span>Calendar</span></button><button class="sakura-home-app" type="button" disabled aria-label="Gallery, coming soon"><span class="sakura-home-app__icon app-lilac">▧</span><span>Gallery</span></button><button class="sakura-home-app" type="button" disabled aria-label="Wallet, coming soon"><span class="sakura-home-app__icon app-slate">▭</span><span>Wallet</span></button></section>' +
     '<div class="sakura-home__page-dots" aria-label="Dashboard page">' + snapshot.pages.map(item => '<button type="button" data-dashboard-page="' + item.id + '" class="' + (item.id === page.id ? 'is-active' : '') + '" aria-label="Go to ' + item.title + ' page" aria-pressed="' + (item.id === page.id) + '"></button>').join("") + '</div>' +
     '<p class="dashboard-longpress-hint" aria-hidden="true">Press and hold to edit</p></section>';
 }
@@ -51,7 +52,8 @@ function libraryAppCard(app) {
   return '<article class="library-app library-app--planned" data-app-id="' + app.id + '">' +
     '<span class="library-app__icon library-app__icon--' + app.accent + '" aria-hidden="true">' + icon + '</span>' +
     '<span class="library-app__copy"><strong>' + app.name + '</strong><small>' + app.category + '</small></span>' +
-    '<span class="library-app__status">Planned</span>' +
+    '<span class="library-app__status">' + (app.status === "demo" ? "Demo" : "Planned") + '</span>' +
+    (app.status === "demo" ? '<button class="library-app__launch" type="button" data-route="files">Open demo</button>' : '') +
     '<button class="library-app__details" type="button" data-library-details="' + app.id + '" aria-label="View ' + app.name + ' details">Details <span aria-hidden="true">↗</span></button>' +
     '</article>';
 }
@@ -103,6 +105,7 @@ function settingsCategoryView(categoryId) {
 function destinationView(route, dashboardSnapshot, editMode = false) {
   if (route === "home") return homeView(dashboardSnapshot, editMode);
   if (route === "library") return libraryView();
+  if (route === "files") return '<div data-file-manager-root></div>';
   if (route === "settings") return settingsView();
   const entry = routes[route] || routes.home;
   return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
@@ -218,6 +221,7 @@ export function mountAppShell(root) {
     content.innerHTML = state.settingsCategory
       ? settingsCategoryView(state.settingsCategory)
       : state.route === "home" ? homeView(dashboard.getSnapshot(), dashboardEditMode) : destinationView(state.route);
+    if (state.route === "files" && !state.settingsCategory) mountFileManager(content.querySelector("[data-file-manager-root]"));
     content.classList.remove("screen-enter");
     void content.offsetWidth;
     content.classList.add("screen-enter");
