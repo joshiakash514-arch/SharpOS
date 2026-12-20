@@ -43,7 +43,7 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
   }
   function openDialog(action, item = null) {
     dialogAction = action; dialogItem = item;
-    const config = { create: ["New folder", "Folder name", "Create"], rename: ["Rename item", "New name", "Save"], copy: ["Copy item", "Copy name", "Copy"], move: ["Move item", "", "Move"] }[action];
+    const config = { create: ["New folder", "Folder name", "Create"], rename: ["Rename item", "New name", "Save"], copy: ["Copy item", "Copy name", "Copy"], move: ["Move item", "", "Move"], remove: ["Move to Recycle Bin", "", "Move to bin"], permanent: ["Delete permanently", "", "Delete forever"] }[action];
     $("[data-fm-dialog-title]").textContent = config[0];
     $("[data-fm-dialog-label]").firstChild.textContent = config[1] || " ";
     dialogInput.value = action === "rename" || action === "copy" ? item.name : "";
