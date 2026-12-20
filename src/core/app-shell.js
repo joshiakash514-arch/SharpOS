@@ -252,7 +252,11 @@ export function mountAppShell(root) {
     const themeButton = event.target.closest("[data-theme-choice]");
     if (themeButton) {
       const nextTheme = themeButton.dataset.themeChoice;
-      frame.dataset.theme = nextTheme;
+      if (frame.dataset.theme !== nextTheme) {
+        frame.classList.add("theme-transitioning");
+        frame.dataset.theme = nextTheme;
+        window.setTimeout(() => frame.classList.remove("theme-transitioning"), 480);
+      }
       writeThemePreference(nextTheme);
       root.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === nextTheme)));
       const themeColor = document.querySelector('meta[name="theme-color"]');
