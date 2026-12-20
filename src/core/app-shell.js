@@ -1,5 +1,6 @@
 import { createNavigation } from "../components/navigation.js";
 import { APP_CATALOG, filterAppCatalog } from "../apps/catalog.js";
+import { SETTINGS_CATEGORIES, filterSettingsCategories, getSettingsCategory } from "../settings/catalog.js";
 import { isRouteId, ROUTES } from "../config/app.js";
 import { readThemePreference, writeThemePreference } from "../services/preferences.js";
 import { coordinateStartup } from "../startup/startup-coordinator.js";
@@ -60,9 +61,39 @@ function libraryView() {
     '<p class="library-footnote">These are planned first-party apps, not launchable installations yet. The App Registry and Mini-App Manager will provide live installed-app data in a later integration.</p>' +
     '</section>';
 }
+
+function settingsView() {
+  const cards = SETTINGS_CATEGORIES.map(category =>
+    '<button class="settings-category settings-category--' + category.accent + '" type="button" data-settings-category="' + category.id + '">' +
+      '<span class="settings-category__icon" aria-hidden="true">' + category.icon + '</span>' +
+      '<span class="settings-category__copy"><strong>' + category.name + '</strong><small>' + category.description + '</small></span>' +
+      '<span class="settings-category__arrow" aria-hidden="true">›</span></button>'
+  ).join("");
+  return '<section class="settings-page" aria-labelledby="settings-title">' +
+    '<header class="settings-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="settings-title">Settings</h2><p>Shape your SharpOS experience, your way.</p></div><span class="settings-heading__mark" aria-hidden="true">花</span></header>' +
+    '<label class="settings-search"><span aria-hidden="true">⌕</span><input type="search" data-settings-search placeholder="Search settings" autocomplete="off" aria-label="Search settings"></label>' +
+    '<section class="settings-overview" aria-label="Settings overview"><div class="settings-overview__intro"><span class="eyebrow">YOUR EXPERIENCE</span><strong>Personalize SharpOS</strong><small>A few controls to make this space yours.</small></div>' +
+    '<div class="settings-quick"><div class="settings-quick__copy"><span class="settings-quick__icon">◐</span><span><strong>Appearance</strong><small>Choose your theme</small></span></div><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="dark" aria-pressed="' + (readThemePreference() === "dark") + '">Dark</button><button type="button" data-theme-choice="light" aria-pressed="' + (readThemePreference() === "light") + '">Light</button></div></div>' +
+    '<button class="settings-feature" type="button" data-settings-category="appearance"><span class="settings-feature__flower">✿</span><span><strong>Sakura identity</strong><small>Explore visual personalization</small></span><span aria-hidden="true">↗</span></button></section>' +
+    '<div class="settings-section-heading"><div><span class="eyebrow">PREFERENCES</span><h3>All settings</h3></div><span class="settings-section-count">08 CATEGORIES</span></div>' +
+    '<div class="settings-categories" data-settings-results>' + cards + '</div><p class="settings-empty" data-settings-empty hidden>No settings found. Try a different search.</p>' +
+    '<p class="settings-footnote">Some controls are previews or planned platform features. Native and app-specific settings will become available as their services are implemented.</p></section>';
+}
+function settingsCategoryView(categoryId) {
+  const category = getSettingsCategory(categoryId);
+  if (!category) return settingsView();
+  const groups = category.groups.map((group, index) =>
+    '<div class="settings-detail-row"><span><strong>' + group + '</strong><small>' + (category.id === "appearance" && index === 0 ? "Currently available" : "Available as the platform feature is implemented") + '</small></span><span class="settings-detail-status' + (category.id === "appearance" && index === 0 ? ' is-available' : '') + '">' + (category.id === "appearance" && index === 0 ? "Ready" : "Planned") + '</span></div>'
+  ).join("");
+  return '<section class="settings-page settings-page--detail"><button class="settings-back" type="button" data-settings-back>← All settings</button><header class="settings-detail-heading"><span class="settings-category__icon settings-category__icon--' + category.accent + '">' + category.icon + '</span><span class="eyebrow">SETTINGS CATEGORY</span><h2>' + category.name + '</h2><p>' + category.description + '</p></header>' +
+    (category.id === "appearance" ? '<section class="settings-detail-card"><span class="eyebrow">QUICK CONTROL</span><strong>App theme</strong><p>Choose a theme for the SharpOS interface. This preference is saved on this device.</p><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="dark" aria-pressed="' + (readThemePreference() === "dark") + '">Dark</button><button type="button" data-theme-choice="light" aria-pressed="' + (readThemePreference() === "light") + '">Light</button></div></section>' : '') +
+    '<div class="settings-detail-list">' + groups + '</div><p class="settings-footnote">Planned items are documented settings, not working controls yet. They will be connected to their host services in later milestones.</p></section>';
+}
+
 function destinationView(route) {
   if (route === "home") return homeView();
   if (route === "library") return libraryView();
+  if (route === "settings") return settingsView();
   const entry = routes[route] || routes.home;
   return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
@@ -153,6 +184,16 @@ export function mountAppShell(root) {
     closeDrawer();
   }
   root.addEventListener("input", event => {
+    if (event.target.matches("[data-settings-search]")) {
+      const settings = root.querySelector(".settings-page");
+      if (!settings) return;
+      const results = filterSettingsCategories(SETTINGS_CATEGORIES, event.target.value);
+      settings.querySelector("[data-settings-results]").innerHTML = results.map(category =>
+        '<button class="settings-category settings-category--' + category.accent + '" type="button" data-settings-category="' + category.id + '"><span class="settings-category__icon">' + category.icon + '</span><span class="settings-category__copy"><strong>' + category.name + '</strong><small>' + category.description + '</small></span><span class="settings-category__arrow">›</span></button>'
+      ).join("");
+      settings.querySelector("[data-settings-empty]").hidden = results.length !== 0;
+      return;
+    }
     if (!event.target.matches("[data-library-search]")) return;
     const library = root.querySelector(".app-library");
     if (!library) return;
@@ -174,6 +215,9 @@ export function mountAppShell(root) {
   root.addEventListener("click", event => {
     const routeButton = event.target.closest("[data-route]");
     if (routeButton) { event.preventDefault(); setRoute(routeButton.dataset.route); return; }
+    const settingsCategoryButton = event.target.closest("[data-settings-category]");
+    if (settingsCategoryButton) { content.innerHTML = settingsCategoryView(settingsCategoryButton.dataset.settingsCategory); return; }
+    if (event.target.closest("[data-settings-back]")) { content.innerHTML = settingsView(); return; }
     const categoryButton = event.target.closest("[data-library-category]");
     if (categoryButton) {
       const library = root.querySelector(".app-library");
