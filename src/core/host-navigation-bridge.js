@@ -29,10 +29,17 @@ export function createHostNavigationBridge({
     },
   });
 
-  function createFacade(context) {
+  function createFacade(context, { registerCleanup } = {}) {
     // Validate the host-issued context at construction. The underlying
     // navigation service re-checks active state and grants on every request.
     capabilityAuthority.getIdentity(context);
+    if (registerCleanup !== undefined && typeof registerCleanup !== 'function') {
+      throw new TypeError('registerCleanup must be a host runtime cleanup registrar.');
+    }
+
+    // Bind context revocation to the owning runtime when its lifecycle hook is
+    // supplied. This prevents a retained facade from surviving runtime teardown.
+    registerCleanup?.(() => capabilityAuthority.revokeContext(context));
     const open = registry.resolve('navigation.service', 'open', 1);
 
     return Object.freeze({
