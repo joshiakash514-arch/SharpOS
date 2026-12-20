@@ -44,3 +44,14 @@ test("navigation snapshots restore Back and Forward destinations safely", () => 
   assert.deepEqual(navigation.getCurrent(), { route: "library", settingsCategory: null });
   assert.equal(navigation.restore([{ route: "unknown", settingsCategory: null }]), false);
 });
+
+test("selecting Home from any destination resets the stack to the launcher root", () => {
+  const navigation = createNavigationController();
+  navigation.navigate("library");
+  navigation.navigate("settings");
+  navigation.openSettingsCategory("appearance");
+  assert.equal(navigation.navigate("home"), true);
+  assert.deepEqual(navigation.getSnapshot(), [{ route: "home", settingsCategory: null }]);
+  assert.equal(navigation.canGoBack(), false);
+  assert.equal(navigation.navigate("home"), false);
+});
