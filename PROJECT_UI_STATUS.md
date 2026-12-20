@@ -205,3 +205,17 @@ Following the user's visual reference, Home now uses a floral Sakura canopy acro
 ## Home visual refinement — 2026-12-20
 
 After reviewing the user's reference screenshot, refined the existing composition without changing its layout: replaced the single sweeping branch line with a layered organic branch silhouette, varied blossom rotations, tightened widget proportions and internal spacing, and unified all eight app glyphs as consistent outline icons. The active dock destination now has a restrained pink focus outline. Existing placeholder destinations remain disabled and clearly labeled; the Sakura theme widget still routes to Settings. No startup-scene behavior or feature scope changed. Local browser appearance and `npm run check` remain pending user verification.
+
+
+## App Library foundation — 2026-12-20
+
+Started the next Product UI milestone after Home visual acceptance. Read the App Library requirements in `docs/01-foundation/MODULES.md`, presentation guidance in `docs/03-platform-quality/DESIGN_SYSTEM.md`, and host navigation contract in `docs/02-mini-app-platform/NAVIGATION.md`.
+
+Implemented on `product-ui`:
+- A separate first-party preview catalog module for File Manager, Theme Studio, and Sakura Customizer.
+- Responsive App Library grid/list presentation.
+- Category filters and search across app name, description, category, and tags.
+- Clear Planned labels and explanatory copy so the preview catalog is not misrepresented as installed or launchable apps.
+- Unit tests for catalog identity and search/category filtering.
+
+Not implemented yet: live registry integration, app launch, recent-use/install metadata, sorting by runtime metadata, favourites/pinning persistence, context menus, enable/disable, permission shortcuts, app data clearing, or removal. These depend on the App Registry, Mini-App Manager, app lifecycle, and host service contracts. No native Android or Core Platform files were changed. Build/test and browser visual verification remain pending.
