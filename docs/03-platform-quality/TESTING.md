@@ -158,3 +158,8 @@ The host forwards stage changes to the startup message and still waits for the c
 ## Home dashboard visual refresh
 
 The Home browser preview now uses a compact brand header, a large live clock/date hero, an ornamental Sakura identity card, and a Quick access grid. The composition borrows broad design principles from Nothing OS (typographic restraint and disciplined monochrome), Pixel (glanceable information hierarchy), and iOS (spacing and layered materials), while retaining SharpOS's dark Sakura/pink identity. No live weather, calendar, battery or network data is fabricated; status indicators remain placeholders. Verify the new composition at 320px–560px widths, short viewport heights, light/dark themes, keyboard focus, touch target size, and reduced-motion settings. The app shortcuts still lead to foundation destinations; widget placement, editable pages and real app metadata are not implemented by this visual pass.
+
+
+### Home launcher redesign v2
+
+The prior Home composition (two stacked promotional cards, repeated branding and a labeled quick-access section) was removed after screenshot review. The replacement is a wallpaper-led launcher: a simple live clock/date, subtle Sakura-inspired background artwork and a compact app shortcut row. Existing bottom navigation remains the primary destination switcher. Files stays disabled because its feature is not implemented. This is still a browser preview; visual spacing must be checked at short and tall viewports before acceptance.
