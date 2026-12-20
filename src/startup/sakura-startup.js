@@ -1,7 +1,6 @@
 // SharpOS Sakura startup — Three.js. Needs: npm i three  (three >= 0.150 for the three/addons path).
 // The canvas must be sized with CSS (e.g. width:100%; height:100%); the renderer follows its client size.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -200,22 +199,18 @@ const onResize = () => {
 addEventListener('resize', onResize);
 
 // ------------------------------------------------------------- controls --
-const controls = new OrbitControls(cam, canvas);
-controls.enableDamping = true; controls.minDistance = 3; controls.maxDistance = 30; controls.target.set(0, 2.6, 0);
-let manual = false;                                  // the camera flies by itself until you drag
-controls.addEventListener('start', () => manual = true);
 
 // ------------------------------------------------------------- timeline --
 function setTime(t) {
   U.uTime.value = t;
   const grow_ = ss(.35, 5.0, t), wood = ss(4.6, 7.8, t), blo = ss(7.6, 11.6, t);
   U.uGrow.value = grow_ * 1.02; U.uWood.value = wood * 1.02; U.uBloom.value = blo * 1.12;
-  if (!manual) {   // slow orbit, rising, then pushing in under the canopy
+  {   // cinematic automatic camera: slow orbit, rising, then pushing in under the canopy
     const th = .5 + Math.min(t, 16) * .05, rad = (lerp(10.5, 12.5, ss(0, 8, t)) - 2.6 * ss(12.6, 16, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect);
     const hy = lerp(1.2, 3.6, ss(0, 9, t)) + .2 * ss(12.6, 16, t);
     const target = V(0, lerp(1.4, 3.0, ss(.5, 6, t)) + 1.3 * ss(12.6, 16, t), 0);
     cam.position.set(Math.cos(th) * rad, hy, Math.sin(th) * rad); cam.lookAt(target); controls.target.copy(target);
-  } else controls.update();
+  }
   hemi.intensity = lerp(.15, 1.1, wood); key.intensity = 2.2 * wood; rim.intensity = 1.6 * ss(7, 9, t);
   rockW.opacity = ss(0, .6, t) * (1 - wood) * .7; rockM.opacity = wood; ground.material.opacity = wood * .9;
   ring.material.opacity = ss(0, .8, t) * (1 - ss(4, 6, t)) * .6; ring.scale.setScalar(1 + t * .08);
@@ -228,7 +223,7 @@ function setTime(t) {
     const vis = pa * (y > .05 ? 1 : 0) * (t > 10.2 ? 1 : 0); dummy.scale.setScalar(vis); dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix); });
   petals.instanceMatrix.needsUpdate = true;
   groundPetals.material.uniforms.uT.value = ss(10.8, 16, t) * .9;
-  bloom.strength = lerp(.85, .55, wood) + .1 * blo - (manual ? 0 : .15 * ss(12.6, 16, t));
+  bloom.strength = lerp(.85, .55, wood) + .1 * blo - .15 * ss(12.6, 16, t);
   composer.render();
   const st = t < 4.6 ? 0 : t < 7.6 ? 1 : t < 10.6 ? 2 : 3;
   if (st !== lastStage) { lastStage = st; onStage?.(st); }
@@ -252,7 +247,7 @@ function frame(now) {
 let disposed = false;
 function start() {
   if (disposed) throw new Error('Sakura startup renderer has been disposed.');
-  cancelAnimationFrame(raf); raf = 0; done = false; manual = false; t = 0; last = performance.now();
+  cancelAnimationFrame(raf); raf = 0; done = false; t = 0; last = performance.now();
   if (reduced) { t = 16; setTime(t); done = true; onComplete?.(); return; }
   setTime(0);
   raf = requestAnimationFrame(frame);
@@ -264,7 +259,7 @@ function stop() {
 function dispose() {
   if (disposed) return;
   disposed = true;
-  stop(); removeEventListener('resize', onResize); controls.dispose();
+  stop(); removeEventListener('resize', onResize);
   scene.traverse(o => {
     o.geometry?.dispose();
     if (o.isInstancedMesh) o.dispose();
@@ -277,7 +272,7 @@ return {
   start,
   stop,
   replay: start,
-  seek(s) { t = clamp(Number(s) || 0, 0, LOOP); manual = false; setTime(t); },
+  seek(s) { t = clamp(Number(s) || 0, 0, LOOP); setTime(t); },
   dispose,
   duration: LOOP
 };
