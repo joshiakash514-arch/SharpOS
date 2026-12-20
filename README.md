@@ -139,3 +139,8 @@ Following the user's visual reference, Home now uses a floral Sakura canopy acro
 ### Home visual refinement
 
 The Sakura-inspired launcher composition has received a visual polish pass based on the user's reference screenshot: a more natural layered branch silhouette, less uniform blossom placement, more consistent widget spacing, a shared outline-icon treatment for the app grid, and a subtle active-dock outline. The layout proportions and breathing room remain intentionally close to the reference. Placeholder apps remain disabled; no new app functionality or native status data is implied.
+
+
+### App Library foundation
+
+The Product UI branch now includes the first App Library surface: responsive grid/list presentation, category filters, and search across the documented first-party preview catalog. Catalog entries are explicitly marked **Planned** and are not launchable; the App Registry, Mini-App Manager, lifecycle integration, app-management actions, and live usage/install metadata remain future integration work. No local package importer or third-party app installation is introduced.
