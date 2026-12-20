@@ -386,3 +386,8 @@ Integration boundary:
 - Copy/move, bulk operations, archive support, real image/document previews, trash/recovery, and Android SAF access remain future work.
 
 Verification: GitHub source and branch state are confirmed, but no local `npm run check` or browser interaction result has been reported for this milestone. User should pull `product-ui`, run `npm run check`, and inspect the File Manager demo at desktop and narrow mobile widths.
+
+
+### File Manager route test follow-up — 2026-12-20
+
+After the user ran `npm run check`, 42 tests passed and the route registration test failed because its expected route list predated the new `files` route. Updated `tests/unit/routes.test.js` to include and validate `files`. The user should pull and rerun `npm run check`; no post-fix local result is available yet.
