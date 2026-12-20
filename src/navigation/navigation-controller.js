@@ -36,12 +36,32 @@ export function createNavigationController(initialRoute = "home") {
     return true;
   }
 
+  function restore(snapshot) {
+    if (!Array.isArray(snapshot) || snapshot.length === 0) return false;
+    const valid = snapshot.every(entry =>
+      entry && isRouteId(entry.route) &&
+      (entry.settingsCategory === null || (entry.route === "settings" && Boolean(getSettingsCategory(entry.settingsCategory))))
+    );
+    if (!valid) return false;
+    stack.splice(0, stack.length, ...snapshot.map(entry => ({
+      route: entry.route,
+      settingsCategory: entry.settingsCategory ?? null
+    })));
+    return true;
+  }
+
+  function getSnapshot() {
+    return stack.map(entry => ({ ...entry }));
+  }
+
   return Object.freeze({
     getCurrent: current,
     navigate,
     openSettingsCategory,
     back,
     reset,
+    restore,
+    getSnapshot,
     canGoBack: () => stack.length > 1,
     getDepth: () => stack.length
   });
