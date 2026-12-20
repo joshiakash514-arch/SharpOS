@@ -38,6 +38,7 @@ test("move changes parent and prevents moving a folder into its descendant", asy
   const moved = await storage.move("file-readme", "folder-downloads");
   assert.equal(moved.parentId, "folder-downloads");
   await assert.rejects(storage.move("folder-documents", "folder-projects"), /itself/i);
+  await storage.createFolder("folder-downloads", "Project notes.md");
   await assert.rejects(storage.move("file-notes", "folder-downloads"), /already exists/i);
 });
 
