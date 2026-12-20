@@ -415,3 +415,15 @@ All operations remain in-memory mock behavior. They do not access real PC/Androi
 - The test now creates a fresh `Archive` destination, verifies the copied nested contents, then separately asserts that a second copy into the same destination is rejected.
 - Commit: `2caaaa1`.
 - Verification remains pending until the updated branch is pulled and `npm run check` is rerun locally.
+
+## Sakura startup renderer consolidation — 2026-12-20
+
+Consolidated the startup renderer path on `product-ui` after the user reported a visual change following ZIP replacement:
+
+- The renderer adapter now imports the authored `createSakuraStartup` scene directly as the sole primary WebGL implementation.
+- Removed the redundant `sakura-three-renderer.js` forwarding wrapper.
+- Removed OrbitControls and all manual camera override logic. Startup camera movement is fully cinematic and automatic, as previously specified.
+- Retained the Canvas 2D fallback and its tree model for environments where WebGL cannot initialize. This fallback is still a distinct lightweight renderer and is not claimed to be pixel-identical to the primary Three.js scene.
+- The WebGL context creation error is an environment/browser capability issue when it occurs; this refactor does not itself guarantee WebGL will become available. If WebGL remains disabled, the Canvas fallback will still be selected.
+
+Verification: source changes were reviewed, but tests/build and browser visual verification have not been run in this environment. Pull `product-ui`, run `npm run check`, then inspect the startup animation. If the Canvas fallback still appears, test WebGL availability in the same browser and report whether the browser's WebGL test succeeds.
