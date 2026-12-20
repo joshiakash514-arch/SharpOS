@@ -189,7 +189,7 @@ export function mountAppShell(root) {
   }
   function setRoute(route) {
     if (!routeController.navigate(route)) return;
-    window.history.pushState({ sharposShell: true }, "");
+    window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
     renderNavigationState();
   }
   function goBack() {
@@ -234,7 +234,7 @@ export function mountAppShell(root) {
     const settingsCategoryButton = event.target.closest("[data-settings-category]");
     if (settingsCategoryButton) {
       if (routeController.openSettingsCategory(settingsCategoryButton.dataset.settingsCategory)) {
-        window.history.pushState({ sharposShell: true }, "");
+        window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
         renderNavigationState();
       }
       return;
@@ -304,11 +304,13 @@ export function mountAppShell(root) {
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))) return;
     if (goBack()) { event.preventDefault(); nav.hide(); }
   }
-  function onPopState() {
-    if (routeController.back()) renderNavigationState();
+  function onPopState(event) {
+    if (event.state?.sharposShell && routeController.restore(event.state.navigation)) renderNavigationState();
     else closeDrawer();
   }
-  if (!window.history.state?.sharposShell) window.history.pushState({ sharposShell: true, root: true }, "");
+  if (!window.history.state?.sharposShell) {
+    window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
+  }
   document.addEventListener("keydown", onKeyDown);
   window.addEventListener("popstate", onPopState);
   return () => {
