@@ -263,7 +263,8 @@ export function mountAppShell(root) {
   for (const name of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(name, () => window.clearTimeout(longPressTimer));
   root.addEventListener("click", event => {
     if (event.target.closest("[data-dashboard-edit]")) { enterDashboardEdit(); return; }
-    if (event.target.closest("[data-dashboard-done]")) { leaveDashboardEdit(true); return; }\n    if (event.target.closest("[data-dashboard-cancel]")) { leaveDashboardEdit(false); return; }
+    if (event.target.closest("[data-dashboard-done]")) { leaveDashboardEdit(true); return; }
+    if (event.target.closest("[data-dashboard-cancel]")) { leaveDashboardEdit(false); return; }
     if (event.target.closest("[data-dashboard-add-widget]")) { const picker = root.querySelector("[data-dashboard-widget-picker]"); if (picker) picker.hidden = !picker.hidden; return; }
     const addType = event.target.closest("[data-dashboard-add-type]");
     if (addType) { dashboard.addWidget(addType.dataset.dashboardAddType); renderDashboard(); return; }
