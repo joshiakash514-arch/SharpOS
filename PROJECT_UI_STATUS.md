@@ -407,3 +407,11 @@ Expanded the first-party File Manager demo on `product-ui`:
 All operations remain in-memory mock behavior. They do not access real PC/Android storage and are not persistent. The Core storage API names and semantics remain provisional pending agreement with the Core owner.
 
 **Verification pending:** run `npm run check` and inspect copy/move dialogs, recursive folder operations, trash/restore/permanent delete, error states, and narrow viewport layout in the browser. No test/build result is claimed for this update.
+
+
+### File Manager v2 test follow-up
+
+- Fixed the recursive-copy test setup: the original test attempted to copy the seeded `Documents` folder into the root, where an item named `Documents` already exists. The adapter correctly rejected that collision.
+- The test now creates a fresh `Archive` destination, verifies the copied nested contents, then separately asserts that a second copy into the same destination is rejected.
+- Commit: `2caaaa1`.
+- Verification remains pending until the updated branch is pulled and `npm run check` is rerun locally.
