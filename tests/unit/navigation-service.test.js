@@ -115,3 +115,50 @@ test('rejects invalid route catalogues and exposes only route IDs', () => {
     dispatch() {},
   }), TypeError);
 });
+
+
+test('rejects accessor properties without executing their getters', async () => {
+  const { context, service, calls } = createFixture();
+  let getterCalls = 0;
+  const params = {};
+  Object.defineProperty(params, 'secret', {
+    enumerable: true,
+    get() {
+      getterCalls += 1;
+      return 'should-not-run';
+    },
+  });
+
+  await assert.rejects(
+    service.createFacade(context).open('settings.appearance', params),
+    { code: 'INVALID_ARGUMENT' },
+  );
+  assert.equal(getterCalls, 0);
+  assert.equal(calls.length, 0);
+});
+
+test('rejects symbol keys, sparse arrays, and arrays with custom properties', async () => {
+  const { context, service, calls } = createFixture();
+  const facade = service.createFacade(context);
+  const symbolParams = { [Symbol('hidden')]: 'value' };
+  const sparseParams = { values: new Array(2) };
+  const customArray = [1, 2];
+  customArray.extra = true;
+
+  await assert.rejects(facade.open('settings.appearance', symbolParams), { code: 'INVALID_ARGUMENT' });
+  await assert.rejects(facade.open('settings.appearance', sparseParams), { code: 'INVALID_ARGUMENT' });
+  await assert.rejects(facade.open('settings.appearance', { values: customArray }), { code: 'INVALID_ARGUMENT' });
+  assert.equal(calls.length, 0);
+});
+
+test('rejects non-enumerable properties rather than silently dropping them', async () => {
+  const { context, service, calls } = createFixture();
+  const params = {};
+  Object.defineProperty(params, 'hidden', { value: 'value', enumerable: false });
+
+  await assert.rejects(
+    service.createFacade(context).open('settings.appearance', params),
+    { code: 'INVALID_ARGUMENT' },
+  );
+  assert.equal(calls.length, 0);
+});

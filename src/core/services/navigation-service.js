@@ -33,13 +33,34 @@ function cloneAndValidate(value, depth = 0, seen = new WeakSet()) {
     throw navigationError('INVALID_ARGUMENT', 'Navigation parameters must be plain JSON data.');
   }
 
-  const prototype = Object.getPrototypeOf(value);
+  let prototype;
+  let ownKeys;
+  try {
+    prototype = Object.getPrototypeOf(value);
+    ownKeys = Reflect.ownKeys(value);
+  } catch {
+    throw navigationError('INVALID_ARGUMENT', 'Navigation parameters must be inspectable plain JSON data.');
+  }
+
   if (Array.isArray(value)) {
-    if (prototype !== Array.prototype) {
-      throw navigationError('INVALID_ARGUMENT', 'Navigation arrays must use the standard prototype.');
+    if (prototype !== Array.prototype || ownKeys.length !== value.length + 1) {
+      throw navigationError('INVALID_ARGUMENT', 'Navigation arrays must be dense standard arrays without extra properties.');
     }
+
     seen.add(value);
-    const result = value.map((item) => cloneAndValidate(item, depth + 1, seen));
+    const result = [];
+    for (let index = 0; index < value.length; index += 1) {
+      let descriptor;
+      try {
+        descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      } catch {
+        throw navigationError('INVALID_ARGUMENT', 'Navigation arrays must contain ordinary data properties.');
+      }
+      if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+        throw navigationError('INVALID_ARGUMENT', 'Navigation arrays must be dense arrays of ordinary data values.');
+      }
+      result.push(cloneAndValidate(descriptor.value, depth + 1, seen));
+    }
     seen.delete(value);
     return Object.freeze(result);
   }
@@ -50,20 +71,38 @@ function cloneAndValidate(value, depth = 0, seen = new WeakSet()) {
 
   seen.add(value);
   const result = Object.create(null);
-  for (const [key, item] of Object.entries(value)) {
+  for (const key of ownKeys) {
+    if (typeof key !== 'string') {
+      throw navigationError('INVALID_ARGUMENT', 'Navigation parameters cannot contain symbol keys.');
+    }
     if (key === '__proto__' || key === 'prototype' || key === 'constructor') {
       throw navigationError('INVALID_ARGUMENT', 'Navigation parameters contain a reserved key.');
     }
-    result[key] = cloneAndValidate(item, depth + 1, seen);
+
+    let descriptor;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(value, key);
+    } catch {
+      throw navigationError('INVALID_ARGUMENT', 'Navigation parameters must contain ordinary data properties.');
+    }
+    if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      throw navigationError('INVALID_ARGUMENT', 'Navigation parameters cannot contain accessors or hidden properties.');
+    }
+    result[key] = cloneAndValidate(descriptor.value, depth + 1, seen);
   }
   seen.delete(value);
   return Object.freeze(result);
 }
-
 function normalizeParams(params, maxBytes) {
   if (params === undefined) return Object.freeze(Object.create(null));
 
-  const safeParams = cloneAndValidate(params);
+  let safeParams;
+  try {
+    safeParams = cloneAndValidate(params);
+  } catch (error) {
+    if (error?.name === 'NavigationServiceError') throw error;
+    throw navigationError('INVALID_ARGUMENT', 'Navigation parameters must be plain JSON data.');
+  }
   if (safeParams === null || Array.isArray(safeParams) || typeof safeParams !== 'object') {
     throw navigationError('INVALID_ARGUMENT', 'Navigation parameters must be a plain object.');
   }
