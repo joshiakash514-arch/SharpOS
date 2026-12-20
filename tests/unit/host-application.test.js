@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createHostApplication } from '../../src/core/host-application.js';
+import { createUiHostAdapter } from '../../src/core/ui-host-adapter.js';
+
+function platformFixture(events) {
+  return {
+    uiHost: createUiHostAdapter({
+      navigation: { open: async (routeId) => { events.push(`navigate:${routeId}`); } },
+    }),
+    destroy: async () => { events.push('platform:destroy'); },
+  };
+}
+
+test('mounts the UI with the host adapter and tears down in reverse order', async () => {
+  const events = [];
+  const root = {};
+  let receivedRoot;
+  let receivedHost;
+
+  const application = createHostApplication({
+    root,
+    createPlatform: async () => platformFixture(events),
+    mountUi: (mountRoot, { host }) => {
+      receivedRoot = mountRoot;
+      receivedHost = host;
+      events.push('ui:mount');
+      return () => { events.push('ui:destroy'); };
+    },
+  });
+
+  assert.equal(application.state, 'starting');
+  await application.ready;
+  assert.equal(application.state, 'ready');
+  assert.equal(receivedRoot, root);
+  assert.equal(receivedHost.navigation instanceof Object, true);
+
+  await receivedHost.navigation.open('home.dashboard');
+  await application.destroy();
+  await application.destroy();
+
+  assert.deepEqual(events, [
+    'ui:mount',
+    'navigate:home.dashboard',
+    'ui:destroy',
+    'platform:destroy',
+  ]);
+  assert.equal(application.state, 'stopped');
+});
+
+test('cleans up the platform if UI mounting fails', async () => {
+  const events = [];
+  const application = createHostApplication({
+    root: {},
+    createPlatform: async () => platformFixture(events),
+    mountUi: () => {
+      events.push('ui:mount');
+      throw new Error('UI failed to mount');
+    },
+  });
+
+  await assert.rejects(application.ready, /UI failed to mount/);
+  assert.deepEqual(events, ['ui:mount', 'platform:destroy']);
+  assert.equal(application.state, 'failed');
+});
+
+test('rejects a UI mount function that does not return a disposer', async () => {
+  const events = [];
+  const application = createHostApplication({
+    root: {},
+    createPlatform: async () => platformFixture(events),
+    mountUi: () => {
+      events.push('ui:mount');
+      return undefined;
+    },
+  });
+
+  await assert.rejects(application.ready, /must return a cleanup function/);
+  assert.deepEqual(events, ['ui:mount', 'platform:destroy']);
+});
+
+test('validates required host composition dependencies', () => {
+  assert.throws(() => createHostApplication(), /root element is required/);
+  assert.throws(() => createHostApplication({ root: {} }), /platform factory is required/);
+  assert.throws(() => createHostApplication({
+    root: {},
+    createPlatform: () => platformFixture([]),
+  }), /UI mount function is required/);
+});
+
+test('cleans up the platform if UI returns an invalid disposer', async () => {
+  const events = [];
+  const application = createHostApplication({
+    root: {},
+    createPlatform: async () => platformFixture(events),
+    mountUi: () => {
+      events.push('ui:mount');
+      return {};
+    },
+  });
+
+  await assert.rejects(application.ready, /must return a cleanup function/);
+  assert.deepEqual(events, ['ui:mount', 'platform:destroy']);
+});
