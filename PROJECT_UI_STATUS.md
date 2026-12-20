@@ -287,3 +287,10 @@ Added a brief 420ms transition when switching between Sakura and Monochrome from
 - Expanded the drawer with direct Home, App Library, Recent Apps, Settings, and About shortcuts, plus the Sakura/Monochrome appearance switch and a clear UI-preview status note. About opens the documented Settings > About category; the page remains a preview where platform data is not yet available.
 - Added restrained screen-enter transitions, reduced-motion handling, drawer scrolling for short viewports, keyboard-visible focus, and basic drawer focus return/expanded-state semantics.
 - Local `npm run check` and browser/device verification are pending; no test/build result is claimed here. Native Android Back and runtime navigation remain integration work.
+
+
+## Home Dashboard model foundation — 2026-12-20
+
+Added `src/dashboard/dashboard-controller.js` and `tests/unit/dashboard-controller.test.js` on `product-ui`. The controller provides a versioned in-memory dashboard snapshot, default Clock and Date widget entries, a built-in Search widget type, one instance per widget type, widget remove/reorder operations, page create/select/remove operations, and validated snapshot restoration with defensive cloning.
+
+This is intentionally a model foundation, not a completed dashboard editor. The existing Home visual is unchanged. Still to implement: long-press/Edit Mode entry, widget picker and preview, grid/placement controls, page indicators and gestures, reset/confirmation UX, persistence through a host-owned transaction, and integration with the documented Widget API. Do not use localStorage as the canonical dashboard store or claim a change is saved until the host confirms it. Unit tests were added but have not been run in this session; user should run `npm run check` locally.
