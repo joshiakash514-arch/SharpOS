@@ -15,7 +15,7 @@ const icons = {
 
 function homeView() {
   return '<section class="os-home sakura-home">' +
-    '<div class="sakura-home__canopy" aria-hidden="true"><span class="sakura-home__branch"></span>' +
+    '<div class="sakura-home__canopy" aria-hidden="true"><svg class="sakura-home__branch-art" viewBox="0 0 560 150" preserveAspectRatio="none"><path d="M-18 42 C72 8 112 68 190 43 S322 2 390 37 S485 64 578 18"/><path d="M94 47 C120 14 143 4 180 -8 M184 43 C209 69 228 95 244 133 M300 25 C318 2 343 -4 366 -12 M390 37 C420 13 447 9 474 17 M462 51 C477 79 494 97 527 111"/><path d="M133 29 C153 25 165 16 177 2 M220 75 C242 58 258 54 280 58 M335 16 C348 35 365 43 389 43 M474 23 C495 11 516 8 540 14"/></svg>' +
       '<i class="bloom bloom--1">✿</i><i class="bloom bloom--2">✿</i><i class="bloom bloom--3">✿</i><i class="bloom bloom--4">✿</i><i class="bloom bloom--5">✿</i><i class="bloom bloom--6">✿</i><i class="bloom bloom--7">✿</i><i class="bloom bloom--8">✿</i><i class="bloom bloom--9">✿</i><i class="bloom bloom--10">✿</i><i class="bloom bloom--11">✿</i><i class="bloom bloom--12">✿</i><i class="bloom-leaf bloom-leaf--1"></i><i class="bloom-leaf bloom-leaf--2"></i></div>' +
     '<div class="sakura-home__date" id="home-date">SUNDAY, DECEMBER 20</div>' +
     '<section class="sakura-home__clock" aria-label="Current local time"><div id="home-clock">10:43</div></section>' +
@@ -27,11 +27,11 @@ function homeView() {
       '<button class="sakura-home-app" type="button" data-route="library"><span class="sakura-home-app__icon app-pink">' + icons.library + '</span><span>Apps</span></button>' +
       '<button class="sakura-home-app" type="button" data-route="recent"><span class="sakura-home-app__icon app-violet">' + icons.recent + '</span><span>Recent</span></button>' +
       '<button class="sakura-home-app" type="button" data-route="settings"><span class="sakura-home-app__icon app-amber">' + icons.settings + '</span><span>Settings</span></button>' +
-      '<button class="sakura-home-app" type="button" disabled aria-label="Files, coming soon"><span class="sakura-home-app__icon app-blue"><span>▤</span></span><span>Files</span></button>' +
-      '<button class="sakura-home-app" type="button" disabled aria-label="Notes, coming soon"><span class="sakura-home-app__icon app-rose"><span>▤</span></span><span>Notes</span></button>' +
-      '<button class="sakura-home-app" type="button" disabled aria-label="Calendar, coming soon"><span class="sakura-home-app__icon app-gold"><span>▦</span></span><span>Calendar</span></button>' +
-      '<button class="sakura-home-app" type="button" disabled aria-label="Gallery, coming soon"><span class="sakura-home-app__icon app-lilac"><span>▧</span></span><span>Gallery</span></button>' +
-      '<button class="sakura-home-app" type="button" disabled aria-label="Wallet, coming soon"><span class="sakura-home-app__icon app-slate"><span>▣</span></span><span>Wallet</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Files, coming soon"><span class="sakura-home-app__icon app-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M3.5 7.5V5h7l2 2.5"/></svg></span><span>Files</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Notes, coming soon"><span class="sakura-home-app__icon app-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3v14H6z"/><path d="M14.5 3.5v4h3.5M9 12h6M9 15.5h6"/></svg></span><span>Notes</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Calendar, coming soon"><span class="sakura-home-app__icon app-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></span><span>Calendar</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Gallery, coming soon"><span class="sakura-home-app__icon app-lilac"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 5"/></svg></span><span>Gallery</span></button>' +
+      '<button class="sakura-home-app" type="button" disabled aria-label="Wallet, coming soon"><span class="sakura-home-app__icon app-slate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="14" rx="2"/><path d="M3.5 9h17M15 14h2.5"/></svg></span><span>Wallet</span></button>' +
     '</section>' +
     '<div class="sakura-home__page-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
     '</section>';
