@@ -436,3 +436,4 @@
 - Check completion of Android CI jobs for the latest `e6b50e9` workflow runs.
 - Continue lifecycle/runtime hardening and update relevant tests/docs as needed.
 - Help user finish installing dependencies and launching Blaze's UI preview if they resume that task.
+- Post-wrap CI check: workflow run #190 (`50646259718`) subsequently completed successfully on `e6b50e9`; both browser tests/build and the temporary Capacitor Android debug-APK smoke test passed. This is a CI smoke test using the workflow's Android 17 prerelease SDK environment, not Android 10 device compatibility validation.
