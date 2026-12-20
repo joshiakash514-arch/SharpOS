@@ -188,3 +188,19 @@ The browser-first Settings surface uses a visual overview with balanced spacing,
 ## Dashboard layout controller — 2026-12-20
 
 The unit suite now includes `tests/unit/dashboard-controller.test.js`, covering the initial Clock/Date layout, built-in widget uniqueness, widget ordering/removal, page management, snapshot restoration, defensive cloning, and rejection of duplicate widget IDs/types. These tests exercise only the in-memory model; they do not validate a Home Edit Mode interface, persistence, atomic host transactions, grid geometry, provider execution, or Android behavior.
+
+
+## Quick Settings and notification centre preview — 2026-12-20
+
+The browser-first shell now exposes Quick Settings from the left navigation drawer and a separate Notifications panel from a bell control in the status area. The two overlays are mutually exclusive, dismiss through the shared scrim or Escape/Back, and use the existing reduced-motion and safe-area styling conventions.
+
+Manual browser checks:
+- Open the drawer and expand Quick Settings; confirm the preview tiles and brightness control are visibly unavailable/disabled.
+- Confirm Quick Settings does not claim to change Wi-Fi, Bluetooth, Do Not Disturb, airplane mode, or device brightness.
+- Open Notifications from the status-area bell; confirm it appears from the right and the drawer closes.
+- Confirm the empty state does not invent device notifications and clearly states that the native notification service is not connected.
+- Close each overlay with its close control, the scrim, and Escape/Back; verify focus returns to the invoking control.
+- Open one overlay while the other is open and confirm only one panel remains visible.
+- Check desktop, narrow mobile, short viewport, keyboard focus, Sakura/Monochrome themes, and reduced-motion behavior.
+
+These are presentation-only browser previews. There is no native Android Quick Settings control, brightness integration, notification listener, notification history, or Android shade gesture interception. Do not add top-edge pull-down gestures: the real Android system shade must retain those gestures. A future Core Platform/native contract is required before showing real device state or enabling these controls.
