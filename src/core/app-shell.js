@@ -42,7 +42,17 @@ export function mountAppShell(root) {
     canvas: startupScreen.querySelector(".sakura-startup__webgl"),
     fallbackCanvas: startupScreen.querySelector(".sakura-startup__canvas"),
     quality: "auto",
-    reducedMotion
+    reducedMotion,
+    onStage(stage) {
+      const messages = [
+        "Roots finding their way.",
+        "The tree is taking shape.",
+        "Blossoms opening.",
+        "Petals drifting through the air."
+      ];
+      const message = startupScreen.querySelector(".sakura-startup__message");
+      if (message) message.textContent = messages[stage] || "Your space, in bloom.";
+    }
   });
 
   function playStartupAnimation() {
