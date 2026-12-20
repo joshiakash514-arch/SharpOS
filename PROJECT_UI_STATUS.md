@@ -2,7 +2,7 @@
 
 > **Purpose:** Persistent handover note for the Product UI workstream. This file is intended for the UI developer and future ChatGPT conversations; it is not a status report for the entire SharpOS platform.
 >
-> **Last updated:** 2026-12-19
+> **Last updated:** 2026-12-20
 
 ## 1. Project identity
 
@@ -308,3 +308,29 @@ The Home screen is now connected to the in-memory dashboard controller on `produ
 - Responsive styling and reduced-motion handling.
 
 The current dashboard remains non-persistent. Search is a presentation placeholder and is not connected to installed-app search. There is no drag-and-drop grid, native host transaction, or Core Platform storage integration. The user must run `npm run check` and inspect long-press, editor controls and page behavior in the browser before this milestone is considered verified.
+
+
+## Latest Home Dashboard and drawer polish — 2026-12-20
+
+Following the dashboard Edit Mode prototype, the user requested two presentation changes:
+- Removed the normal Home-screen Customize control and moved the entry point into the navigation drawer as **Customize Home**. Selecting it from another destination returns to Home and opens Edit Mode.
+- Corrected the dashboard page indicators, which were previously receiving button-default styling because the CSS selector did not match the rendered button elements. The active page now uses a compact elongated pink indicator; inactive pages are small rounded dots. Edit Mode page selectors are compact pills.
+- Updated the relevant styling to avoid `color-mix()`, keeping this UI path compatible with the Android 10 / older WebView baseline.
+
+The changes were pushed to `product-ui`:
+- `cd60086` — move Home customization into the drawer.
+- `b3f772c` — refine page indicators and Edit Mode page selector styling (latest commit at the time of this update).
+
+The user pulled the changes and confirmed that they work. This is user-reported browser verification; no new `npm run check` result was reported for these final polish commits.
+
+### Vite development-server WebSocket note
+
+The user previously saw Vite HMR WebSocket handshake errors (`ERR_CONNECTION_RESET` / `ERR_CONNECTION_REFUSED`). These concern the development server's hot-module-reload connection, not necessarily the app's runtime. If the preview itself works, basic UI testing can continue temporarily, but hot reload may be unavailable. Restart `npm run dev` and check the configured port if the warnings persist; do not treat a recurring broken HMR connection as a healthy development setup.
+
+### Current dashboard interaction status
+
+- Long-press Home to enter Edit Mode; the drawer's **Customize Home** entry is the explicit alternative.
+- Widget add/remove/reorder and page add/select/remove controls are part of the in-memory prototype.
+- Done keeps changes for the current preview session; Cancel restores the snapshot from Edit Mode entry.
+- Dashboard state is still in-memory only and is not persisted across reloads. Host-owned storage/transaction integration remains future work.
+- Recent Apps remains intentionally deferred until actual apps are available.
