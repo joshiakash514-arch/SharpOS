@@ -294,3 +294,17 @@ Added a brief 420ms transition when switching between Sakura and Monochrome from
 Added `src/dashboard/dashboard-controller.js` and `tests/unit/dashboard-controller.test.js` on `product-ui`. The controller provides a versioned in-memory dashboard snapshot, default Clock and Date widget entries, a built-in Search widget type, one instance per widget type, widget remove/reorder operations, page create/select/remove operations, and validated snapshot restoration with defensive cloning.
 
 This is intentionally a model foundation, not a completed dashboard editor. The existing Home visual is unchanged. Still to implement: long-press/Edit Mode entry, widget picker and preview, grid/placement controls, page indicators and gestures, reset/confirmation UX, persistence through a host-owned transaction, and integration with the documented Widget API. Do not use localStorage as the canonical dashboard store or claim a change is saved until the host confirms it. Unit tests were added but have not been run in this session; user should run `npm run check` locally.
+
+
+## Home Dashboard Edit Mode prototype — 2026-12-20
+
+The Home screen is now connected to the in-memory dashboard controller on `product-ui`. The first Edit Mode UI includes:
+- Long-press entry from the Home surface plus an explicit Customize control.
+- Built-in Clock, Date and Search widget cards.
+- Add-widget picker with one-instance-per-type enforcement.
+- Widget move-up/move-down and remove controls.
+- Add, switch and remove dashboard pages, with protection against removing the last page.
+- Done to retain edits in the current in-memory preview session; Escape cancels and restores the snapshot from Edit Mode entry.
+- Responsive styling and reduced-motion handling.
+
+The current dashboard remains non-persistent. Search is a presentation placeholder and is not connected to installed-app search. There is no drag-and-drop grid, native host transaction, or Core Platform storage integration. The user must run `npm run check` and inspect long-press, editor controls and page behavior in the browser before this milestone is considered verified.
