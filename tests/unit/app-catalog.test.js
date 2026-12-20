@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { APP_CATALOG, filterAppCatalog } from "../../src/apps/catalog.js";
 
-test("first-party catalog contains unique planned app identities", () => {
+test("first-party catalog contains unique app identities and accurate availability", () => {
   const ids = APP_CATALOG.map(app => app.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(APP_CATALOG.every(app => app.status === "planned"));
+  assert.equal(APP_CATALOG.find(app => app.id === "file-manager").status, "demo");\n  assert.ok(APP_CATALOG.filter(app => app.id !== "file-manager").every(app => app.status === "planned"));
   assert.deepEqual(ids, ["file-manager", "theme-studio", "sakura-customizer"]);
 });
 
