@@ -26,11 +26,12 @@ test("copy duplicates a file with a new ID and preserves its content", async () 
 
 test("copy recursively duplicates folders and rejects duplicate destination names", async () => {
   const storage = createMockStorageAdapter();
-  const copy = await storage.copy("folder-documents", "root");
+  const destination = await storage.createFolder("root", "Archive");
+  const copy = await storage.copy("folder-documents", destination.id);
   const children = await storage.listDirectory(copy.id);
   assert.ok(children.some(item => item.name === "Read me.txt"));
   assert.ok(children.some(item => item.name === "Projects"));
-  await assert.rejects(storage.copy("folder-documents", "root"), /already exists/i);
+  await assert.rejects(storage.copy("folder-documents", destination.id), /already exists/i);
 });
 
 test("move changes parent and prevents moving a folder into its descendant", async () => {
