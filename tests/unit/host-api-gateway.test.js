@@ -38,7 +38,7 @@ test('routes calls through the registry and derives caller identity from host co
 test('rejects forged contexts and denied or revoked capabilities', async () => {
   const { authority, gateway, context } = setup();
   const facade = gateway.createFacade(context);
-  await assert.rejects(gateway.createFacade({ ...context }).call('theme.read', 'getCurrent', {}), { code: 'INVALID_RUNTIME_CONTEXT' });
+  assert.throws(() => gateway.createFacade({ ...context }), { code: 'INVALID_RUNTIME_CONTEXT' });
   authority.revokeCapability(context, 'theme.read');
   await assert.rejects(facade.call('theme.read', 'getCurrent', {}), { code: 'CAPABILITY_DENIED' });
   authority.revokeContext(context);
