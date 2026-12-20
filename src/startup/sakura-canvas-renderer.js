@@ -67,7 +67,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
   return {
     duration: tm.done, resize,
     start() { if (running) return; running = true; last = performance.now(); if (reducedMotion) { T = tm.done; draw(); done = true; onComplete?.(); } else raf = requestAnimationFrame(frame); },
-    stop() { running = false; cancelAnimationFrame(raf); },
+    stop() { running = false; if (raf && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(raf); raf = 0; },
     dispose() { this.stop(); ctx.clearRect(0, 0, W, H); },
   };
 }
