@@ -415,3 +415,24 @@
 - Added unit coverage for registration, duplicate/invalid definitions, immutable records, capability-policy enforcement, and compatibility with the runtime manager's `getAppDefinition` contract.
 - No built-in app bundles or entry modules currently exist under `src/apps`; production bootstrap and bundle loading remain pending. This registry does not execute app code or enable `.sapp` imports.
 - Updated `LIFECYCLE.md` and `MINI_APP_MANIFEST.md` to distinguish the implemented registry foundation from pending production integration.
+
+### Runtime lifecycle hardening and validation — 2026-12-20
+- Continued runtime-manager lifecycle work on `core-platform`: startup timeout cleanup, failed-resume recovery, and robust stop/stopAll cleanup behavior.
+- Added tests covering failed pause behavior, stop cleanup when lifecycle hooks throw, and stopAll continuing to clean remaining apps after one cleanup failure.
+- Corrected the stopAll test's expected cleanup order; the initial failure was an assertion mismatch because startup events were also recorded, not a runtime-manager defect.
+- Latest `core-platform` head: `e6b50e9e0bcf5375561d626d54176d1472378240` (`test(runtime): clarify stopAll cleanup order assertion`).
+- Browser CI passed on the corrected revision. Android smoke-build jobs for the latest duplicate workflow runs were still in progress at the time of wrap; do not claim full CI completion until those jobs finish.
+- Existing draft PR #2 remains open and unmerged. Continue keeping work on `core-platform`; do not modify `main` or Blaze's `product-ui` branch.
+
+### Blaze UI preview workflow
+- Explained how to preview Blaze's `product-ui` branch without switching the existing working copy: clone it into a separate `SharpOS-Blaze` directory with `git clone -b product-ui --single-branch`.
+- Clarified that cloning creates an independent local working directory, while `git switch` changes the branch in the same directory.
+- User successfully cloned the private repository's `product-ui` branch into `~/SharpOS-Blaze` using GitHub HTTPS authentication.
+- Preview did not start because dependencies had not yet been installed; terminal reported `sh: 1: vite: not found`.
+- Next preview steps: run `npm install` inside `~/SharpOS-Blaze`, then `npm run dev -- --host 0.0.0.0` and open `http://localhost:5173` on the same phone.
+- User deleted (or intended to delete) only the original local `~/SharpOS` folder using `rm -rf SharpOS`; this does not affect GitHub or the separate `SharpOS-Blaze` clone. Do not assume deletion was executed unless confirmed.
+
+### Next session
+- Check completion of Android CI jobs for the latest `e6b50e9` workflow runs.
+- Continue lifecycle/runtime hardening and update relevant tests/docs as needed.
+- Help user finish installing dependencies and launching Blaze's UI preview if they resume that task.
