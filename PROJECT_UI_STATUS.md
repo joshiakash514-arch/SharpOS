@@ -231,3 +231,25 @@ Following the user's choice of the visual overview layout and balanced density, 
 - Added a settings catalog module and unit tests for category order, search and lookup.
 
 Not implemented: native/device settings, app registry integration, permission management, storage/backup services, notifications, security controls, theme manager, wallpaper controls, and other planned sub-settings. No Recent Apps work was started. Local test/build and browser visual verification remain pending user review; no Android compatibility claim is made.
+
+## Settings overview foundation — 2026-12-20
+
+The user selected the documented **visual overview** layout with **balanced** density. The Settings surface is implemented on `product-ui` using the eight roadmap categories in their documented order: Appearance, Apps, Permissions, Storage, Notifications, Security & Privacy, System, and About.
+
+Implemented:
+- Visual-first Settings header and overview area with a Sakura identity entry and compact Appearance quick control.
+- Searchable category index covering category names, descriptions, and grouped setting names.
+- Dedicated category detail previews with a return-to-overview action.
+- Functional Light/Dark theme selection using the existing local preference adapter.
+- Responsive two-column category cards, balanced spacing, visible keyboard focus, light-theme styling, and clear Planned/Ready status labels.
+- Settings category catalog and unit tests for category order, search, and lookup.
+- README and testing guidance updated.
+
+Scope boundaries:
+- Only Light/Dark theme selection is currently functional.
+- Other category rows are informational previews marked Planned; they do not pretend to grant permissions, inspect storage, manage notifications, or alter native system settings.
+- Theme Studio and Sakura Customizer remain separate planned experiences; Settings provides their future entry points rather than duplicating their editors.
+- No native Android services, permission manager, app registry, storage service, notification service, or security dashboard were added.
+- Recent Apps and Sakura startup behavior were not changed.
+
+Verification still required: run `npm run check`, then inspect Settings in the browser at desktop and narrow mobile widths, including search, category detail/back navigation, Light/Dark persistence, keyboard focus, and short viewport heights. No local browser or Android visual verification is claimed.
