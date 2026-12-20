@@ -14,16 +14,17 @@ const icons = {
 };
 
 function homeView() {
-  return '<section class="os-home">' +
-    '<header class="home-topline"><div class="home-brand"><span class="home-brand__mark" aria-hidden="true">花</span><span class="home-brand__copy"><strong>SHARPOS</strong><small>PERSONAL SPACE</small></span></div><span class="home-edition">A LITTLE MORE YOU <i></i></span></header>' +
-    '<section class="home-hero" aria-label="Current local time"><div class="home-hero__meta"><span>YOUR DAY, UNFOLDED</span><span id="home-date">MONDAY, 19 DECEMBER</span></div><div class="home-clock__time" id="home-clock">09:41</div><div class="home-hero__foot"><span>MAKE ROOM FOR WHAT MATTERS</span><span class="home-hero__index">01 <i></i> 01</span></div><span class="home-hero__flower" aria-hidden="true">花</span><span class="home-hero__ring home-hero__ring--one" aria-hidden="true"></span><span class="home-hero__ring home-hero__ring--two" aria-hidden="true"></span></section>' +
-    '<section class="home-sakura-card" aria-label="SharpOS identity"><div class="home-sakura-card__copy"><span class="home-sakura-card__eyebrow">THE SHARPOS EXPERIENCE</span><h2>A calmer space<br>to do more.</h2><p>Your workspace is ready to bloom.</p></div><div class="home-sakura-card__art" aria-hidden="true"><span>花</span><i></i><i></i><i></i></div><span class="home-sakura-card__serial">SAKURA / 001</span></section>' +
-    '<section class="home-apps"><div class="home-section-head"><div><span>YOUR SPACE</span><h2>Quick access</h2></div><button type="button" data-action="open-library">ALL APPS <span>↗</span></button></div><div class="home-app-grid" aria-label="Home apps">' +
-    '<button class="home-app" type="button" data-route="library"><span class="home-app__icon app-icon--library">' + icons.library + '</span><span>App Library</span></button>' +
-    '<button class="home-app" type="button" data-route="recent"><span class="home-app__icon app-icon--recent">' + icons.recent + '</span><span>Recent</span></button>' +
-    '<button class="home-app" type="button" data-route="settings"><span class="home-app__icon app-icon--settings">' + icons.settings + '</span><span>Settings</span></button>' +
-    '<button class="home-app" type="button" disabled><span class="home-app__icon app-icon--files"><span>▤</span></span><span>Files</span><small>COMING SOON</small></button>' +
-    '</div></section><div class="home-bottom-note"><span>DESIGNED TO FEEL LIKE YOURS</span><span>SHARPOS <b>✳</b></span></div></section>';
+  return '<section class="os-home launcher-home">' +
+    '<div class="launcher-wallpaper" aria-hidden="true"><span class="wallpaper-orbit"></span><span class="wallpaper-bloom">花</span><span class="wallpaper-petal wallpaper-petal--one"></span><span class="wallpaper-petal wallpaper-petal--two"></span><span class="wallpaper-petal wallpaper-petal--three"></span></div>' +
+    '<div class="launcher-date" id="home-date">SUNDAY, DECEMBER 20</div>' +
+    '<section class="launcher-clock" aria-label="Current local time"><div class="launcher-clock__time" id="home-clock">10:43</div><div class="launcher-clock__caption"><span class="launcher-clock__dot"></span> GOOD DAY</div></section>' +
+    '<section class="launcher-shortcuts" aria-label="Apps">' +
+    '<button class="launcher-app" type="button" data-route="library"><span class="launcher-app__icon launcher-app__icon--apps">' + icons.library + '</span><span>Apps</span></button>' +
+    '<button class="launcher-app" type="button" data-route="recent"><span class="launcher-app__icon launcher-app__icon--recent">' + icons.recent + '</span><span>Recent</span></button>' +
+    '<button class="launcher-app" type="button" data-route="settings"><span class="launcher-app__icon launcher-app__icon--settings">' + icons.settings + '</span><span>Settings</span></button>' +
+    '<button class="launcher-app" type="button" disabled><span class="launcher-app__icon launcher-app__icon--files"><span>▤</span></span><span>Files</span></button>' +
+    '</section>' +
+    '</section>';
 }
 function destinationView(route) {
   if (route === "home") return homeView();
