@@ -76,8 +76,8 @@ test('enforces capability revocation after the UI adapter has been issued', asyn
     dispatch: async () => {},
   });
   const runtime = createHostRuntime({
-    initialize: () => createUiHostAdapter({
-      navigation: bridge.createFacade(context),
+    initialize: ({ registerCleanup }) => createUiHostAdapter({
+      navigation: bridge.createFacade(context, { registerCleanup }),
     }),
   });
 
