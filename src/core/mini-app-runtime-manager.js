@@ -1,5 +1,4 @@
-const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$/;
-const LIFECYCLE_HOOKS = ['onStart', 'onPause', 'onResume', 'onStop', 'onDestroy'];
+const APP_ID_PATTERN = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*)+$/;
 
 function managerError(code, message) {
   const error = new Error(message);
