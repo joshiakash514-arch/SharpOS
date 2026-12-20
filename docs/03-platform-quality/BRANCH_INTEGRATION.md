@@ -127,3 +127,8 @@ The next shared milestone is to agree the host composition interface and reconci
 The core branch now includes `createHostNavigationBridge({ capabilityAuthority, routes, dispatch })`. It creates the host-owned navigation service, registers its `open` operation as version 1 of `navigation.service`, and exposes only a context-bound `navigation.open(routeId, params)` facade. The runtime context is captured by the host closure and is not passed to the UI. The navigation service re-checks the grant on each request, so capability revocation remains effective after adapter creation.
 
 Unit integration tests exercise the complete internal path: host-issued runtime context → registry-resolved navigation method → route/capability/parameter validation → host dispatcher → branded UI adapter. This bridge is not yet called by the production bootstrap; the route catalogue and dispatcher remain host integration inputs, and navigation history, Android Back coordination, and real destination lifecycle management are still pending.
+
+
+### Navigation runtime teardown
+
+The bridge can register revocation of its bound runtime context with the host runtime's cleanup registrar. Production initialization must pass its `registerCleanup` hook when creating the UI facade. This makes a retained navigation facade fail with `RUNTIME_INACTIVE` after its owning runtime shuts down, rather than allowing stale runtime authority to remain usable.
