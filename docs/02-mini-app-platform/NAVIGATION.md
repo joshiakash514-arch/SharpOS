@@ -1,7 +1,7 @@
 # Host Navigation Contract
 
 **Status:** Proposed v1 platform contract  
-**Implementation status:** Documentation only; no navigation coordinator or gesture controller is implemented.
+**Implementation status:** A browser-preview navigation stack now handles allowlisted top-level routes, Settings category detail, browser history, and keyboard Back/Escape. Native Android Back, mini-app route dispatch, gesture arbitration, and runtime authorization remain unimplemented.
 
 This document defines navigation ownership, route validation, history, Android Back behavior, and the host-facing navigation service. Visual styling and gesture animation details remain shared with the product UI workstream.
 
