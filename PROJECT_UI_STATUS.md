@@ -262,3 +262,8 @@ The appearance quick control now offers two dark variants only:
 - **Monochrome** is a near-black, grayscale variant with neutral white/gray accents.
 
 The local theme preference now accepts `sakura` and `monochrome`. Existing stored `dark` values migrate to Sakura; old `light` or invalid values safely fall back to Sakura. The drawer and Settings Appearance page share the same two-way control. Light mode is deferred. Preference tests were updated for defaults, migration, persistence, invalid values and storage failures. Browser visual verification and `npm run check` are still pending.
+
+
+## Appearance transition — 2026-12-20
+
+Added a brief 420ms transition when switching between Sakura and Monochrome from either Appearance control. Background/surface colors, text, borders, shadows and grayscale treatment transition together; the temporary transition class is removed after the change. The transition is disabled under `prefers-reduced-motion: reduce`. Theme persistence and selected-state behavior are unchanged. Local browser visual verification and `npm run check` are still required.
