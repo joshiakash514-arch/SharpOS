@@ -1,7 +1,7 @@
 export const APP_METADATA = Object.freeze({
   name: "SharpOS",
   version: "0.1.0",
-  defaultTheme: "dark",
+  defaultTheme: "sakura",
   themeStorageKey: "sharpos-theme"
 });
 
