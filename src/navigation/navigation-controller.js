@@ -11,6 +11,10 @@ export function createNavigationController(initialRoute = "home") {
 
   function navigate(route) {
     if (!isRouteId(route)) return false;
+    if (route === "home") {
+      if (stack.length === 1 && stack[0].route === "home" && !stack[0].settingsCategory) return false;
+      return reset("home");
+    }
     if (stack[stack.length - 1].route === route && !stack[stack.length - 1].settingsCategory) return false;
     stack.push({ route, settingsCategory: null });
     return true;
