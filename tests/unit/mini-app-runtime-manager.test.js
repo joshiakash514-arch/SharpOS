@@ -187,3 +187,78 @@ test('stopAll releases paused and foreground runtimes', async () => {
   assert.equal(manager.list().length, 0);
   assert.equal(revoked.length, 2);
 });
+
+
+test('a failed pause hook leaves the current app running and foreground', async () => {
+  const { manager, events } = setup({
+    createRuntime: async ({ app }) => ({
+      onStart: async () => events.push(`${app.id}:start`),
+      onPause: async () => {
+        events.push(`${app.id}:pause`);
+        if (app.id === 'com.sharpos.notes') throw new Error('pause failed');
+      },
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+  });
+
+  await manager.start('com.sharpos.notes');
+  await assert.rejects(manager.start('com.sharpos.files'), /pause failed/);
+
+  assert.equal(manager.foregroundAppId, 'com.sharpos.notes');
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'running');
+  assert.equal(manager.getSnapshot('com.sharpos.files').state, 'stopped');
+  assert.deepEqual(events, ['com.sharpos.notes:start', 'com.sharpos.notes:pause']);
+});
+
+test('stop revokes and removes an app even when its stop hook fails', async () => {
+  const { manager, events, revoked } = setup({
+    createRuntime: async ({ app }) => ({
+      onStart: async () => events.push(`${app.id}:start`),
+      onStop: async () => {
+        events.push(`${app.id}:stop`);
+        throw new Error('stop failed');
+      },
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+  });
+
+  await manager.start('com.sharpos.notes');
+  await assert.rejects(manager.stop('com.sharpos.notes'), AggregateError);
+
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+  assert.equal(manager.foregroundAppId, null);
+  assert.equal(manager.list().length, 0);
+  assert.equal(revoked.length, 1);
+  assert.deepEqual(events, [
+    'com.sharpos.notes:start',
+    'com.sharpos.notes:stop',
+    'com.sharpos.notes:destroy',
+  ]);
+});
+
+test('stopAll continues cleaning other apps after one app cleanup fails', async () => {
+  const { manager, events, revoked } = setup({
+    createRuntime: async ({ app }) => ({
+      onStart: async () => events.push(`${app.id}:start`),
+      onStop: async () => {
+        events.push(`${app.id}:stop`);
+        if (app.id === 'com.sharpos.files') throw new Error('files stop failed');
+      },
+      onDestroy: async () => events.push(`${app.id}:destroy`),
+    }),
+  });
+
+  await manager.start('com.sharpos.notes');
+  await manager.start('com.sharpos.files');
+  await assert.rejects(manager.stopAll(), AggregateError);
+
+  assert.equal(manager.list().length, 0);
+  assert.equal(manager.foregroundAppId, null);
+  assert.equal(revoked.length, 2);
+  assert.deepEqual(events.slice(-6), [
+    'com.sharpos.files:stop',
+    'com.sharpos.files:destroy',
+    'com.sharpos.notes:stop',
+    'com.sharpos.notes:destroy',
+  ].slice(-6));
+});
