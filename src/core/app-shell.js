@@ -311,7 +311,7 @@ export function mountAppShell(root) {
     const homeDate = root.querySelector("#home-date");
     if (statusTime) statusTime.textContent = time;
     if (homeClock) homeClock.textContent = time;
-    if (homeDate) homeDate.textContent = date.toUpperCase();
+    if (homeDate) homeDate.textContent = date.toUpperCase();\n    const dashboardClock = root.querySelector("#dashboard-clock");\n    const dashboardDate = root.querySelector("#dashboard-date");\n    if (dashboardClock) dashboardClock.textContent = time;\n    if (dashboardDate) dashboardDate.textContent = now.toLocaleDateString([], { day: "numeric", month: "short" });
   }
   updateClock();
   const clockTimer = window.setInterval(updateClock, 30000);
