@@ -148,12 +148,48 @@ export function createMiniAppRuntimeManager({
       });
       const api = hostApiGateway.createFacade(context);
       const controller = new AbortController();
-      runtime = await withTimeout(
-        () => createRuntime(Object.freeze({ app: Object.freeze({ ...app }), context, api, signal: controller.signal })),
-        startupTimeoutMs,
-        'STARTUP_TIMEOUT',
-        'Mini-app runtime creation timed out.',
-      );
+      const runtimeCreation = Promise.resolve().then(() => createRuntime(Object.freeze({
+        app: Object.freeze({ ...app }),
+        context,
+        api,
+        signal: controller.signal,
+      })));
+      let runtimeCreationTimedOut = false;
+
+      // A timeout cannot cancel an arbitrary promise. If the trusted factory
+      // eventually returns after cancellation, destroy that late runtime so
+      // it cannot retain resources or outlive its revoked host context.
+      runtimeCreation
+        .then(async (lateRuntime) => {
+          if (!runtimeCreationTimedOut || !lateRuntime ||
+              typeof lateRuntime.onDestroy !== 'function') return;
+          try {
+            await withTimeout(
+              () => lateRuntime.onDestroy(),
+              lifecycleTimeoutMs,
+              'LIFECYCLE_TIMEOUT',
+              'Late runtime cleanup timed out.',
+            );
+          } catch {
+            // The original startup timeout remains the primary failure.
+          }
+        })
+        .catch(() => {});
+
+      try {
+        runtime = await withTimeout(
+          () => runtimeCreation,
+          startupTimeoutMs,
+          'STARTUP_TIMEOUT',
+          'Mini-app runtime creation timed out.',
+        );
+      } catch (error) {
+        if (error?.code === 'STARTUP_TIMEOUT') {
+          runtimeCreationTimedOut = true;
+          controller.abort();
+        }
+        throw error;
+      }
       if (!runtime || typeof runtime !== 'object') throw managerError('STARTUP_FAILED', 'The runtime factory returned an invalid runtime.');
       const instance = { app: Object.freeze({ ...app }), runtimeId, context, runtime, state: 'starting' };
       instances.set(appId, instance);
@@ -167,6 +203,9 @@ export function createMiniAppRuntimeManager({
       foregroundAppId = appId;
       return snapshot(instance);
     } catch (error) {
+      // Signal cooperative cancellation for factories/startup hooks that
+      // continue running after the host has abandoned this launch.
+      try { controller?.abort(); } catch {}
       if (context) {
         try { capabilityAuthority.revokeContext(context); } catch {}
       }
