@@ -21,7 +21,7 @@ Move to Android validation as the core experience becomes ready, then use both t
 The current proposed toolchain candidate is recorded in [ANDROID_PLATFORM.md](./ANDROID_PLATFORM.md). Once the project is scaffolded, CI and local development must verify the same pinned versions and clean-checkout build path.
 
 Required build checks:
-- Confirm Node.js and package-manager versions; install from the committed lockfile with a clean install.
+- Confirm Node.js and package-manager versions; use a clean lockfile install on branches that commit a lockfile. The current Product UI branch has no committed lockfile, while Core's branch does; combined integration must establish one reviewed lockfile before reproducibility claims.
 - Run Capacitor diagnostics and Android sync; review generated changes rather than blindly committing them.
 - Verify Gradle wrapper version and the JDK used by the Gradle daemon.
 - Build the debug APK from a clean checkout without relying on untracked local files.
