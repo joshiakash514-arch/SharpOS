@@ -485,3 +485,14 @@ A closer comparison with the latest Core source found that direct navigation inj
 - Core's preference facade is optional, read-only (`getSnapshot`, `subscribe`), and is not supplied by `createHostPlatform()`. Product UI theme changes require an approved write method and a defined snapshot schema.
 
 Therefore this milestone deliberately stops short of claiming host navigation or platform preference integration. The Product UI preview remains functional with its isolated local adapters. Coordinate the above contract with the Core owner before the next injection change; do not modify Core from this branch.
+
+
+## Browser-preview preference test fix — 2026-12-21
+
+Fixed the injectable-storage seam in `src/services/browser-preview-preferences.js`:
+- `readThemePreference(storage?)` now forwards an explicitly supplied Storage-compatible object to a fresh browser-preview adapter.
+- `writeThemePreference(theme, storage?)` does the same for writes.
+- Calls without an injected storage object continue to use the module's default browser-preview adapter, preserving the application call path.
+- The existing tests remain unchanged and continue to exercise Sakura/Monochrome values, invalid/legacy values, and storage exceptions.
+
+This addresses the mismatch where the test suite supplied mock storage to exported wrappers that previously ignored their arguments. The source fix and this handover update are committed on `product-ui`; local `npm run check` has not been run by the assistant. Re-run it after pulling and report the complete result before marking the regression verified. No Core files, `main`, or daily log were changed.
