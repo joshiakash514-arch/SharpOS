@@ -139,7 +139,7 @@ The mini-app must use a host-provided storage-access service backed by Android's
 
 ## 7. Current status
 
-No mini-app loader, module registry, or first-party mini-app has been implemented. The current repository establishes documentation and placeholder directories only.
+The separate `core-platform` branch contains an internal validated built-in mini-app registry and Mini-App Runtime Manager foundation. It does not yet include a trusted executable bundle loader or production registration/bootstrap path. `product-ui` contains a File Manager mock demo, not a registered production mini-app. No complete first-party mini-app bundle is integrated into the host yet.
 
 ## 10. Confirmed mini-app architecture requirements
 
