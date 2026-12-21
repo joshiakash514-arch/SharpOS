@@ -215,13 +215,19 @@ export function mountAppShell(root) {
     syncOverlayScrim();
     notificationPanel.querySelector("button")?.focus();
   }
+  let fileManagerCleanup = null;
   function renderNavigationState() {
+    fileManagerCleanup?.();
+    fileManagerCleanup = null;
     const state = routeController.getCurrent();
     activeRoute = state.route;
     content.innerHTML = state.settingsCategory
       ? settingsCategoryView(state.settingsCategory)
       : state.route === "home" ? homeView(dashboard.getSnapshot(), dashboardEditMode) : destinationView(state.route);
-    if (state.route === "files" && !state.settingsCategory) mountFileManager(content.querySelector("[data-file-manager-root]"));
+    if (state.route === "files" && !state.settingsCategory) {
+      const fileManagerRoot = content.querySelector("[data-file-manager-root]");
+      if (fileManagerRoot) fileManagerCleanup = mountFileManager(fileManagerRoot);
+    }
     content.classList.remove("screen-enter");
     void content.offsetWidth;
     content.classList.add("screen-enter");
@@ -424,7 +430,13 @@ export function mountAppShell(root) {
   }
   document.addEventListener("keydown", onKeyDown);
   window.addEventListener("popstate", onPopState);
+  let disposed = false;
   return () => {
+    if (disposed) return;
+    disposed = true;
+    window.clearTimeout(longPressTimer);
+    fileManagerCleanup?.();
+    fileManagerCleanup = null;
     sakuraRenderer.destroy();
     window.clearInterval(clockTimer);
     document.removeEventListener("keydown", onKeyDown);
