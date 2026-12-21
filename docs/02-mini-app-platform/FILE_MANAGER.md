@@ -20,7 +20,7 @@ The current `createMockStorageAdapter()` is an in-memory demonstration. Its seed
 - Use in-app dialogs for create, rename, copy, move, and destructive confirmation.
 - Display explicit mock-data messaging; no device permission is requested.
 
-All operations are in-memory mock behavior. They do not touch PC or Android storage and do not persist after the demo adapter is recreated.
+All operations are in-memory mock behavior. They do not touch PC or Android storage and do not persist after the demo adapter is recreated. The current shell also does not yet retain the File Manager mount disposer when navigating away; route-level teardown is a known Product UI integration issue to fix before host lifecycle integration.
 
 ## 3. Storage adapter contract
 
