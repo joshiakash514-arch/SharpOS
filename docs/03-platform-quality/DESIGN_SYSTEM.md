@@ -302,7 +302,7 @@ The first browser-first shell establishes the following provisional implementati
 - Reduced-motion CSS handling, safe-area-aware positioning, and browser navigation interactions.
 - These remain browser-preview surfaces. Product UI has not adopted Core's injected navigation/preferences adapter or production host lifecycle composition.
 
-The implementation is a visual/interaction scaffold only. Theme selection is currently persisted through the Product UI browser localStorage adapter; it is not yet connected to a host-owned Personalization Service. Sakura startup rendering exists in Product UI, but its initialization barrier still uses a browser-preview placeholder rather than real Core host readiness. No native Android behavior or completed accessibility/device validation is claimed.
+The implementation is a visual/interaction scaffold only. Theme selection is currently persisted through the Product UI browser localStorage adapter; it is not yet connected to a host-owned Personalization Service. Sakura startup rendering exists in Product UI. The shell now accepts an injected host-readiness promise; the browser entry point supplies an explicitly isolated browser-preview readiness adapter. Production Core host readiness is not yet wired. No native Android behavior or completed accessibility/device validation is claimed.
 
 
 #### Product UI implementation note — App Library
