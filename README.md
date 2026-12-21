@@ -8,9 +8,11 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 ## Project status
 
-🚧 **Foundation stage — architecture and project structure are being established.**
+🚧 **Platform-foundation stage — core runtime and security primitives are under active development; production integration and the user-facing product remain incomplete.**
 
-This repository contains the planning specifications and the initial Vite browser scaffold. It does not yet contain an implemented mini-app runtime/manager or user-facing app registry. It includes early host-internal service-registry and capability-authority foundations, but no public Host API gateway or committed native Android project. CI has successfully built a temporary debug APK using the Android 17 Beta SDK; it has not yet been tested on a physical device. Goals in the documentation are not claims of implemented functionality.
+The repository contains the Vite/Vanilla JavaScript scaffold, Node built-in unit tests, and CI workflows. Internal foundations now include a mini-app runtime manager, built-in mini-app registry, host lifecycle coordinator, route catalogue/navigation coordinator, service registry, capability authority, branded UI adapter, and a request/response Host API gateway. The gateway validates host-issued caller identity, capability grants, request/result data, payload sizes, and per-app/per-service request windows. These components are internal foundations: the gateway and lifecycle/navigation services are not yet fully wired into production bootstrap or exposed as a complete public mini-app API.
+
+CI currently passes browser tests/build and a temporary Capacitor Android debug-APK smoke build using an Android 17 prerelease SDK environment. The generated Android project is temporary; a committed native project, Android 10 compatibility validation, emulator/physical-device installation, and release packaging remain pending. A green CI smoke build is not proof of device compatibility or a hardened mini-app sandbox. See the [roadmap](docs/01-foundation/ROADMAP.md) and [testing strategy](docs/03-platform-quality/TESTING.md) for exact status.
 
 ## What SharpOS is — and is not
 

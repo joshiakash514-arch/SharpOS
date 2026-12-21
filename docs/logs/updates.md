@@ -437,3 +437,16 @@
 - Continue lifecycle/runtime hardening and update relevant tests/docs as needed.
 - Help user finish installing dependencies and launching Blaze's UI preview if they resume that task.
 - Post-wrap CI check: workflow run #190 (`50646259718`) subsequently completed successfully on `e6b50e9`; both browser tests/build and the temporary Capacitor Android debug-APK smoke test passed. This is a CI smoke test using the workflow's Android 17 prerelease SDK environment, not Android 10 device compatibility validation.
+
+
+---
+
+## 2026-12-21 — Host API gateway validation and documentation reconciliation
+
+- Verified the latest `core-platform` head: `ff55b83a1320ede0206f29b3bbdb5d6802309c5d` (`test(security): correct response validation fixtures`).
+- Confirmed both GitHub Actions workflows for that commit completed successfully: browser tests/build and temporary Capacitor Android debug-APK smoke test. The Android job uses an Android 17 prerelease SDK and generated temporary project; it is not Android 10 or physical-device validation.
+- Reconciled the roadmap, README, Host API implementation status, testing strategy, and security implementation notes with the actual internal foundations and remaining integration work.
+- Documented the gateway's host-derived identity, capability checks, request/result validators, safe bounded JSON cloning, request/response limits, and per-app/per-service request windows.
+- Explicitly recorded that the runtime manager, registry, gateway, navigation coordinator, and UI adapter are internal foundations and are not yet composed into a production host bootstrap/public mini-app API.
+- Recorded outstanding work: concrete production services, persistent storage/grants, async operation handles, event subscriptions, full service-level enforcement, built-in app UI, committed Android project, Android 10/device testing, and UI/core integration.
+- No code behavior changed in this documentation-only update. Changes remain scoped to `core-platform`; `main`, `product-ui`, and draft PR #2 merge status are unchanged.

@@ -141,3 +141,16 @@ The Runtime & Host API questionnaire is complete: **18 decisions across three ro
 ### 9.1 Isolation is not authorization
 
 Separate execution contexts alone do not establish a complete security boundary. They do not replace host-enforced caller validation, permission checks, schema validation, resource quotas, or continuous revocation enforcement. The project must document and test the actual WebView/process isolation model and must not claim a hardened sandbox unless that property is demonstrated by the implementation and security review.
+
+## 10. Implemented security foundations — 2026-12-21
+
+The current `core-platform` branch includes unit-tested internal foundations for:
+- Host-issued runtime contexts with identity derived from private host state.
+- Capability grant checks, revocation, and inactive-context rejection.
+- Gateway dispatch through a host-owned service registry with capability checks before handler execution.
+- Request and service-response validation using host-provided validators.
+- Bounded JSON cloning that rejects accessors without invoking getters, symbol keys, sparse arrays, custom array properties, cycles, unsupported prototypes, and non-finite numbers.
+- Request/response payload limits and per-app/per-service request-window limits.
+- Runtime lifecycle cleanup and stale-context invalidation tests.
+
+These are defense-in-depth building blocks, not a completed security architecture. The gateway is not yet part of the production bootstrap or public mini-app API; concrete services, persistent grant handling, async/event lifecycle controls, comprehensive service-boundary enforcement, adversarial integration tests, and review of the actual WebView/process isolation model remain outstanding. CI passing does not establish a hardened sandbox or a security audit.

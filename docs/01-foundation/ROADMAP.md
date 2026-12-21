@@ -86,8 +86,8 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 - [x] Initialize Vite and JavaScript ES modules with exact Vite 8.4.4 and Capacitor 9.2.0 package pins; commit `package-lock.json` and validate clean `npm ci` in Node 24 CI.
 - [x] Add the initial HTML, CSS, JavaScript entry points, minimal host bootstrap, and Node built-in unit tests; product UI and runtime services remain unimplemented.
-- [ ] Configure and validate the Capacitor Android project; the CI smoke test is still resolving Android SDK package availability and must pass before the project is committed.
-- [ ] Pin and document compatible build-tool versions.
+- [ ] Commit and validate the Capacitor Android project; CI currently generates a temporary project and successfully builds a debug APK with the Android 17 prerelease SDK, but that temporary build is not the committed native project.
+- [x] Pin the current browser/Android CI toolchain inputs and validate a clean lockfile install in CI; final stable Android toolchain selection and Android 10 compatibility validation remain pending.
 - [ ] Build and install a minimal host APK on the initial Android test device.
 - [ ] Add the startup/loading-screen integration point and synchronized transition to Home.
 - [ ] Integrate and optimize the Sakura primary animation after compatibility and performance review.
@@ -101,13 +101,39 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement manifest parsing and validation.
 - [ ] Define and test the `.sapp` ZIP archive format and validator for future Marketplace distribution; do not expose a local-file installer in v1.
 - [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
-- [ ] Implement the v1 app registry and discovery rules for built-in apps.
-- [ ] Implement the mini-app manager and lifecycle transitions.
-- [x] Add host-internal service-registry, capability-authority, and request/response gateway foundations with unit tests; the gateway is not yet wired into production bootstrap or exposed as the public mini-app API.
-- [ ] Wire the internal mini-app lifecycle manager and Host API gateway into production bootstrap, manifest validation, and the built-in app registry; internal manager/gateway foundations exist but are not production-integrated.
+- [ ] Complete production integration of the built-in app registry and discovery rules; an internal validated registry foundation exists, but no bundled app definitions/entry modules are integrated into the production host.
+- [ ] Complete production integration and acceptance of the mini-app manager/lifecycle transitions; an internal runtime manager exists with serialized lifecycle operations, timeout handling, failed-resume recovery, and cleanup tests.
+- [x] Add host-internal service-registry, capability-authority, and request/response gateway foundations with unit tests, including host-derived identity, capability checks, safe JSON request/response validation, payload bounds, and per-app/per-service request windows; the gateway is not yet wired into production bootstrap or exposed as the public mini-app API.
+- [ ] Wire the internal mini-app lifecycle manager, Host API gateway, route/navigation coordinator, and built-in registry into production bootstrap and manifest validation; these foundations exist but are not yet production-integrated.
 - [ ] Enforce capabilities at every service boundary and implement app-scoped storage.
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
-- [ ] Add gateway, service-contract, integration, revocation, and lifecycle tests.
+- [ ] Complete gateway/service integration, revocation, lifecycle, async-operation, event-subscription, and end-to-end contract tests; current unit coverage exercises the internal foundations but does not establish full production integration.
+
+
+## Current implementation snapshot (2026-12-21)
+
+This snapshot separates implemented internal foundations from unfinished product integration. It is based on the current `core-platform` source and the successful CI workflows for commit `ff55b83a1320ede0206f29b3bbdb5d6802309c5d`.
+
+### Implemented internal foundations with passing CI coverage
+- Vite/Vanilla JavaScript scaffold and Node built-in unit-test setup.
+- Host service registry and capability authority with host-issued runtime contexts, grant checks, revocation, and identity derivation.
+- Request/response Host API gateway with versioned service/method resolution, capability enforcement, host-provided argument and result validators, safe bounded JSON cloning, request/response payload limits, and configurable per-app/per-service request windows.
+- Mini-app runtime manager with serialized lifecycle transitions, startup/lifecycle timeout handling, late-start cleanup, failed-resume recovery, and defensive stop/stopAll cleanup.
+- Validated built-in mini-app registry foundation.
+- Host runtime readiness/cleanup coordinator and branded UI adapter boundary.
+- Internal navigation service bridge, fixed route catalogue, serialized navigation coordinator, in-memory history, and bounded Back-handler arbitration hooks.
+- Browser test/build and temporary Android debug-APK smoke-build jobs pass on the recorded commit.
+
+### Not yet complete
+- Production bootstrap composition of the runtime manager, registry, gateway, navigation coordinator, and UI.
+- Public mini-app-facing Host API facade and concrete production service implementations (including storage, notifications, theme, and logging).
+- Async operation handles, progress reporting, cancellation, operation timeouts, and lifecycle-bound event subscriptions.
+- Persistent app-scoped storage, consent/grant persistence, and full service-level defense-in-depth.
+- Built-in mini-app bundles and their user-facing screens.
+- Committed Android project, Android 10/device compatibility checks, emulator/physical-device testing, and release signing.
+- Full UI/core branch integration; `product-ui` remains a separate workstream.
+
+A passing CI workflow confirms only the checks it runs. It does not prove production integration, Android 10 compatibility, physical-device behavior, or a hardened JavaScript sandbox.
 
 ## Phase 3 — First-party mini-apps
 

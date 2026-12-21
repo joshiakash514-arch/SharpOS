@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** No test framework or automated test suite has been configured yet.
+**Implementation status (2026-12-21):** Node's built-in test runner is configured and unit tests are present under `tests/unit/`. CI runs the browser/unit-test job and production browser build; a separate job generates a temporary Capacitor Android project and performs a debug-APK smoke build. The complete integration, UI, Android-device, security, load, and recovery test strategy below remains planned unless explicitly identified as implemented.
 
 ## 1. Goals
 
@@ -103,7 +103,7 @@ Proposed organization:
 - `tests/ui/`
 - `tests/android/`
 
-The exact framework and scripts will be selected when the Vite/JavaScript project is initialized.
+The current unit-test runner is Node's built-in `node:test`; the repository scripts and CI workflow are the source of truth for the exact commands. Contract, integration, UI, and device-test layers remain to be implemented.
 
 ## 7. Definition of done
 
@@ -118,7 +118,7 @@ A feature is not complete until:
 
 ---
 
-**Testing note:** This strategy is a plan, not evidence that tests currently exist or pass.
+**Testing note:** This document contains both current automated coverage and future test requirements. Passing CI evidence is recorded against a specific commit in the development log; it does not imply that every proposed test layer exists or passes.
 ## 8. Runtime & Host API contract test coverage
 
 The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). Automated coverage must be added as the runtime and services are implemented. At minimum, include:
@@ -201,4 +201,4 @@ Automated coverage must be added before these platform contracts are considered 
 - Verify Back dismisses overlays/submodes before leaving a screen and that mini-app Back handling is bounded.
 - Test drawer/page-swipe/widget/system-Back gesture arbitration and accessible navigation reveal behavior on API 29 and newer supported Android versions.
 
-These are planned test cases; no widget, dashboard backup, or navigation implementation/test suite currently exists.
+These are planned test cases. Internal navigation catalogue/coordinator foundations and unit tests now exist on `core-platform`; production UI/Android navigation integration remains pending. No dashboard/widget implementation or corresponding test suite is claimed.
