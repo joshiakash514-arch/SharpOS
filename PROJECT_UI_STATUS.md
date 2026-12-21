@@ -438,11 +438,11 @@ Verification: source changes were reviewed, but tests/build and browser visual v
 - Core CI runs #222 and #221 were inspected: browser test/build and temporary Android debug-APK smoke jobs both completed successfully. This is Core-branch CI evidence, not combined Product UI validation.
 
 ### Confirmed Product UI integration gaps
-1. `src/main.js` calls `mountAppShell(root)` but discards its returned cleanup function. The entry point must retain and invoke the disposer during teardown.
+1. `src/main.js` now retains the `mountAppShell` disposer and invokes it on browser `pagehide`. `mountAppShell` teardown is idempotent.
 2. `src/core/app-shell.js` constructs `createNavigationController()` and uses browser History as its active navigation authority. This is acceptable only as a browser-preview implementation; production composition must consume Core's injected `host.navigation.open` rather than run a competing production history/route system.
 3. `src/services/preferences.js` reads/writes `localStorage` directly. Production platform preferences must use the injected preferences facade; localStorage belongs behind a clearly separated browser-preview adapter.
-4. `initializeBrowserPreview()` is a placeholder that resolves immediately. The Sakura startup coordinator correctly waits for its initialization promise and animation promise, but production startup must receive and await actual Core host readiness.
-5. `mountFileManager()` returns a disposer, but `renderNavigationState()` does not retain it or call it when leaving the File Manager route. Route teardown should dispose the mini-app UI before its container is replaced.
+4. The immediate browser readiness value is now isolated in `src/services/browser-preview-host.js`; `mountAppShell(root, { hostReady })` accepts an injected readiness promise and the coordinator still waits for it alongside Sakura completion. Production Core host readiness is not yet wired.
+5. `renderNavigationState()` now retains the File Manager disposer and calls it before route content replacement and during shell teardown.
 6. Product UI's mount API currently accepts only `root`; Core's current composition contract expects `mountUi(root, { host, registerCleanup })` and requires the returned cleanup function. The Core adapter currently provides required `navigation.open` and optional preferences; Core's current `createHostPlatform()` only wires navigation, so the preferences provider still needs Core-side implementation.
 
 ### Integration constraints and non-findings
@@ -459,3 +459,19 @@ The UI is a useful browser preview but is not ready for cross-branch integration
 
 ### Documentation alignment follow-up — 2026-12-21
 After the audit, corrected stale cross-branch status in README.md, ROADMAP.md, ARCHITECTURE.md, MODULES.md, HOST_API.md, RUNTIME.md, LIFECYCLE.md, PERMISSIONS.md, NAVIGATION.md, DASHBOARD_WIDGETS.md, FILE_MANAGER.md, DESIGN_SYSTEM.md, TESTING.md, and ANDROID_PLATFORM.md. The updates distinguish Product UI browser previews from Core's internal foundations and temporary CI APK build, and explicitly retain integration/device validation as pending. No daily-log entry was added; the WRAP rule remains in effect.
+
+
+## 13. Product UI lifecycle preparation — 2026-12-21
+
+Completed on `product-ui`:
+- `src/main.js` retains the shell disposer and invokes it on browser `pagehide`; shell teardown is idempotent and clears the long-press timer, File Manager mount, clock interval, document/window listeners, navigation UI and Sakura renderer.
+- File Manager route rendering retains the disposer returned by `mountFileManager()` and invokes it before route replacement or shell teardown.
+- Browser-only theme persistence moved to `src/services/browser-preview-preferences.js`; the ambiguous generic `src/services/preferences.js` module was removed. This does not implement or claim Core platform preferences.
+- Browser-only readiness moved to `src/services/browser-preview-host.js`. `mountAppShell(root, { hostReady })` now accepts an injected readiness promise; the startup coordinator waits for that promise and Sakura completion before revealing Home.
+- Added `tests/unit/browser-preview-host.test.js` for the preview readiness adapter.
+
+Still pending:
+- Product UI does not yet consume Core's `host.navigation.open` facade. Its local route controller and browser History remain preview navigation only.
+- Core's current UI adapter has read/subscribe preferences only when provided, and Core's host platform currently supplies no preferences facade or write operation. Theme writes cannot be integrated until both owners agree a writable preference contract.
+- No local tests/build or DOM integration tests were run by the assistant. Run `npm run check` and browser smoke tests before treating this milestone as verified.
+- Do not modify Core or merge PR #2. Coordinate the missing navigation/back and preference write semantics with the Core owner before the next injection milestone.
