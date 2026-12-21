@@ -2,7 +2,7 @@
 
 **Status:** Planning decisions finalized; technical validation pending  
 **Version:** 1.0  
-**Implementation status:** No Android project or APK has been built yet.
+**Implementation status:** The Core Platform branch has a CI smoke-build path that generates a temporary Capacitor Android project and successfully builds a debug APK with an Android 17 Beta/API 37 SDK. The generated native project is not committed, and Android 10/device compatibility is not yet validated.
 
 ## 1. Target
 
@@ -197,3 +197,10 @@ Signing keys, passwords, and API credentials must never be committed to the repo
 ---
 
 **Decision note:** Android 10 is the initial test-device baseline only. The formal minimum supported Android version remains open until the native toolchain and device tests are known.
+
+
+## 3.5. Core Platform CI smoke-build evidence (2026-12-21)
+
+The separate `core-platform` branch currently pins Capacitor 9.2.0 and runs Node 24 CI. Its latest inspected run completed both the browser test/build job and the Android smoke job successfully. The Android job installs the Android 17 Beta/API 37 packages, generates a temporary project with `npx cap add android`, applies scripted compatibility/security defaults (including `minSdkVersion` 29), and builds a debug APK. The project is archived as a short-lived CI artifact rather than committed to the repository.
+
+This is evidence that the scripted build path works in that CI environment. It is not evidence that Product UI is integrated, that a committed native project exists, that the chosen toolchain is stable/release-ready, or that Android 10 and the Redmi 8 work. Keep the Android compatibility status pending until the complete app is integrated and tested on the agreed device matrix.
