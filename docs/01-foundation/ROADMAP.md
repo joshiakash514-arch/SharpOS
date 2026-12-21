@@ -1,6 +1,8 @@
 # SharpOS Roadmap
 
-This roadmap describes intended work, not completed product functionality. SharpOS is an Android-first host platform for mini-applications, not a launcher or replacement operating system.
+This roadmap describes intended work and records implementation across separate development branches; it is not a claim that the branches are integrated. SharpOS is an Android-first host platform for mini-applications, not a launcher or replacement operating system.
+
+**Branch status reviewed 2026-12-21:** `product-ui` contains a browser shell, Sakura startup renderer, Home dashboard Edit Mode prototype, App Library/Settings previews, Quick Settings/Notifications previews, and a mock File Manager. `core-platform` contains internal host/runtime/security foundations and successful browser plus temporary Android debug-APK CI smoke jobs. The branches are divergent and remain separate; host/UI adapter integration, dependency reconciliation, committed Android project, and Android device validation are pending.
 
 ## Phase 0 — Product and architecture foundation
 
