@@ -8,9 +8,9 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 ## Project status
 
-🚧 **Foundation stage — the browser-first host shell now has an initial mobile OS-style Home experience; Android packaging and the platform runtime are not implemented.**
+🚧 **Product UI preview stage — browser UI and a mock File Manager demo exist; production host composition and Android integration are still pending.**
 
-The repository contains planning documents, a Vite browser preview, an initial mobile OS-style Home shell, and an integrated procedural Sakura startup renderer with a shared tree model, Three.js primary rendering, Canvas 2D fallback and reduced-motion support. It does not yet contain an installable Android app, runtime, mini-app manager, app registry, or Android build pipeline. The current Home, App Library, Recent Apps, and Settings surfaces are still UI foundations; goals in the documentation are not claims of implemented functionality. Settings now has a balanced visual overview, searchable eight-category directory, and two locally persisted appearance variants: Sakura pink (default) and Monochrome dark. The browser shell also has an in-memory navigation stack for top-level routes and Settings category details, with browser Back/Forward and Escape/Backspace handling. Native Android Back and runtime-authorized mini-app navigation remain future integration work. Other Settings category entries remain planned until their host services exist.
+The `product-ui` branch contains a Vite browser preview, a mobile OS-style shell, a procedural Sakura startup renderer (Three.js primary with Canvas 2D fallback), Home dashboard editing, App Library previews, Settings previews, drawer-based Quick Settings preview, a separate Notifications preview, and a File Manager demo backed only by in-memory sample data. These are Product UI foundations, not a production Android host or complete mini-app runtime. The `core-platform` branch separately contains host/runtime/security foundations and CI that has built a temporary Capacitor debug APK; it has not yet been composed with this UI. Current Product UI navigation and theme preferences are browser-owned implementations, and `src/main.js` does not yet retain the shell cleanup function. Host-injected navigation/preferences and production readiness integration remain pending. Do not treat preview behavior or Core's temporary APK smoke build as proof of end-to-end Android compatibility.
 
 ## What SharpOS is — and is not
 
@@ -45,7 +45,7 @@ SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sa
 | Android packaging | Capacitor + Android native project | Installable Android application |
 | Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and API 37 for `compileSdk`/`targetSdk`; the corresponding candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). These values are not yet configured in a project or verified by an APK build. Do not claim tested compatibility until the toolchain is pinned and the device acceptance matrix passes.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. Android 10 (API 29) remains the intended compatibility baseline, subject to full validation. The `core-platform` branch currently uses a provisional Capacitor 9 / Android 17 Beta API 37 CI smoke-build path and has successfully generated a temporary debug APK; no committed native Android project or Android 10 device validation is established by that result. See [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md).
 
 ## Documentation
 
