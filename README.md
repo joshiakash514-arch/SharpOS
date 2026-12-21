@@ -47,7 +47,7 @@ SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sa
 | Android packaging | Capacitor + Android native project | Installable Android application |
 | Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and Beta API 37 for `compileSdk`/`targetSdk`; the corresponding Beta-only candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). These values are not yet configured in a project or verified by an APK build. Do not claim tested compatibility until the toolchain is pinned and the device acceptance matrix passes.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and Beta API 37 for `compileSdk`/`targetSdk`; the corresponding Beta-only candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). CI has now generated a temporary Capacitor Android project, applied the reviewed SDK/security defaults, and successfully built a debug APK with the Android 17 Beta/API 37 toolchain. This verifies the scripted smoke-build path only: the native project is not committed, the toolchain is still a provisional candidate, and Android 10 compatibility and physical-device behavior remain unverified.
 
 ## Documentation
 
@@ -109,7 +109,7 @@ npm test
 npm run build
 ```
 
-The exact direct dependency versions are pinned in `package.json`, and `package-lock.json` records the resolved dependency tree. Use `npm ci` for reproducible clean installs. The [Core platform CI workflow](.github/workflows/ci.yml) uses Node 24, performs a lockfile-based install, runs the unit tests, and builds the browser application on pushes to `core-platform` and pull requests targeting `main`. Its Android scaffold smoke test also generates a temporary Capacitor project and attempts a debug APK build using the Android 17 Beta/API 37 SDK channel. The Capacitor configuration is present, but the native Android project still needs to be generated and validated; no APK is available yet.
+The exact direct dependency versions are pinned in `package.json`, and `package-lock.json` records the resolved dependency tree. Use `npm ci` for reproducible clean installs. The [Core platform CI workflow](.github/workflows/ci.yml) uses Node 24, performs a lockfile-based install, runs the unit tests, and builds the browser application on pushes to `core-platform` and pull requests targeting `main`. Its Android scaffold smoke test generates a temporary Capacitor project, applies the reviewed Android defaults, and builds a debug APK using the Android 17 Beta/API 37 SDK channel. The latest run on commit `fa5e0c4` passed both CI jobs and uploaded the temporary Android project source and debug APK as workflow artifacts. The generated native project is not committed; emulator/physical-device installation, Android 10 validation, and release packaging remain pending.
 
 ## License
 
