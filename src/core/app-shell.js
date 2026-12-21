@@ -111,7 +111,7 @@ function destinationView(route, dashboardSnapshot, editMode = false) {
   return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
 
-export function mountAppShell(root) {
+export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
   const theme = readThemePreference();
   let activeRoute = "home";
   const routeController = createNavigationController(activeRoute);
@@ -145,12 +145,7 @@ export function mountAppShell(root) {
   function playStartupAnimation() {
     return sakuraRenderer.start({ duration: reducedMotion ? 0 : 14500 });
   }
-  async function initializeBrowserPreview() {
-    // The real host bootstrap will replace this browser-preview placeholder.
-    return { status: "ready", environment: "browser-preview" };
-  }
-
-  coordinateStartup({ initialize: initializeBrowserPreview, playAnimation: playStartupAnimation }).then(() => {
+  coordinateStartup({ initialize: () => hostReady, playAnimation: playStartupAnimation }).then(() => {
     startupScreen.classList.add("is-leaving");
     startupScreen.addEventListener("transitionend", event => {
       if (event.target !== startupScreen) return;
