@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** No runtime code exists yet.
+**Implementation status:** The separate `core-platform` branch contains an internal Mini-App Runtime Manager and host-issued runtime contexts with lifecycle operations and unit tests. A production bundle loader, hardened sandbox, actual bundled app definitions, and end-to-end UI/bootstrap integration are not complete. The Product UI branch does not own or implement this runtime.
 
 ## 1. Purpose
 
