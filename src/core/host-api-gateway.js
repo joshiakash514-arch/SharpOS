@@ -1,4 +1,4 @@
-const SERVICE_NAME_PATTERN = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$/;
+const SERVICE_NAME_PATTERN = /^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)+$/;
 const METHOD_NAME_PATTERN = /^[a-z][A-Za-z0-9]*$/;
 
 function gatewayError(code, message) {
@@ -14,7 +14,7 @@ function isPlainObject(value) {
   return prototype === Object.prototype || prototype === null;
 }
 
-function cloneJson(value, depth = 0, seen = new WeakSet()) {
+function cloneJson(value, depth = 0, seen = new WeakSet(), maxContainerEntries = 16 * 1024) {
   if (depth > 16) throw gatewayError('INVALID_ARGUMENT', 'Request data is too deeply nested.');
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number') {
@@ -24,22 +24,51 @@ function cloneJson(value, depth = 0, seen = new WeakSet()) {
   if (typeof value !== 'object' || seen.has(value)) {
     throw gatewayError('INVALID_ARGUMENT', 'Request data must be plain JSON data.');
   }
+
   const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value)) {
-    if (prototype !== Array.prototype) throw gatewayError('INVALID_ARGUMENT', 'Request arrays must use the standard prototype.');
+    if (prototype !== Array.prototype || value.length > maxContainerEntries) {
+      throw gatewayError('INVALID_ARGUMENT', 'Request arrays must be bounded and use the standard prototype.');
+    }
+
+    const keys = Reflect.ownKeys(value);
+    if (keys.length !== value.length + 1 || keys[keys.length - 1] !== 'length') {
+      throw gatewayError('INVALID_ARGUMENT', 'Request arrays must be dense and cannot have custom properties.');
+    }
+
     seen.add(value);
-    const result = value.map((item) => cloneJson(item, depth + 1, seen));
+    const result = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+        throw gatewayError('INVALID_ARGUMENT', 'Request arrays must contain only dense data properties.');
+      }
+      result.push(cloneJson(descriptor.value, depth + 1, seen, maxContainerEntries));
+    }
     seen.delete(value);
     return Object.freeze(result);
   }
-  if (!isPlainObject(value)) throw gatewayError('INVALID_ARGUMENT', 'Request objects must be plain objects.');
+
+  if (!isPlainObject(value)) {
+    throw gatewayError('INVALID_ARGUMENT', 'Request objects must be plain objects.');
+  }
+
+  const keys = Reflect.ownKeys(value);
+  if (keys.length > maxContainerEntries || keys.some((key) => typeof key !== 'string')) {
+    throw gatewayError('INVALID_ARGUMENT', 'Request objects must have bounded string keys only.');
+  }
+
   seen.add(value);
   const result = Object.create(null);
-  for (const [key, item] of Object.entries(value)) {
+  for (const key of keys) {
     if (key === '__proto__' || key === 'prototype' || key === 'constructor') {
       throw gatewayError('INVALID_ARGUMENT', 'Request data contains a reserved key.');
     }
-    result[key] = cloneJson(item, depth + 1, seen);
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw gatewayError('INVALID_ARGUMENT', 'Request objects must contain only enumerable data properties.');
+    }
+    result[key] = cloneJson(descriptor.value, depth + 1, seen, maxContainerEntries);
   }
   seen.delete(value);
   return Object.freeze(result);
@@ -127,7 +156,7 @@ export function createHostApiGateway({
     const handler = registry.resolve(serviceName, methodName, expectedVersion);
     capabilityAuthority.assertGranted(context, policy.capability);
 
-    const safeArgs = args === undefined ? Object.freeze(Object.create(null)) : cloneJson(args);
+    const safeArgs = args === undefined ? Object.freeze(Object.create(null)) : cloneJson(args, 0, new WeakSet(), maxRequestBytes);
     if (!isPlainObject(safeArgs)) throw gatewayError('INVALID_ARGUMENT', 'Service arguments must be a plain object.');
     let serialized;
     try { serialized = JSON.stringify(safeArgs); }

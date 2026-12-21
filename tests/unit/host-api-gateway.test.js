@@ -76,3 +76,55 @@ test('rejects incomplete host service policy definitions', () => {
     methods: { run: { handler: () => true } },
   }), TypeError);
 });
+
+test('rejects accessors without executing getter code', async () => {
+  const { gateway, context } = setup();
+  let getterCalls = 0;
+  const args = {};
+  Object.defineProperty(args, 'extra', {
+    enumerable: true,
+    get() {
+      getterCalls += 1;
+      return true;
+    },
+  });
+
+  await assert.rejects(gateway.createFacade(context).call('theme.read', 'getCurrent', args), {
+    code: 'INVALID_ARGUMENT',
+  });
+  assert.equal(getterCalls, 0);
+});
+
+test('rejects symbol keys and non-enumerable object properties', async () => {
+  const { gateway, context } = setup();
+  const symbolKeyed = { [Symbol('hidden')]: true };
+  const nonEnumerable = {};
+  Object.defineProperty(nonEnumerable, 'hidden', { value: true });
+
+  const facade = gateway.createFacade(context);
+  await assert.rejects(facade.call('theme.read', 'getCurrent', symbolKeyed), { code: 'INVALID_ARGUMENT' });
+  await assert.rejects(facade.call('theme.read', 'getCurrent', nonEnumerable), { code: 'INVALID_ARGUMENT' });
+});
+
+test('rejects sparse arrays and arrays with custom or accessor properties', async () => {
+  const { gateway, context } = setup();
+  const facade = gateway.createFacade(context);
+  const sparse = new Array(1);
+  const custom = [];
+  custom.extra = true;
+  let getterCalls = 0;
+  const accessor = [];
+  Object.defineProperty(accessor, '0', {
+    enumerable: true,
+    get() {
+      getterCalls += 1;
+      return true;
+    },
+  });
+  accessor.length = 1;
+
+  for (const value of [sparse, custom, accessor]) {
+    await assert.rejects(facade.call('theme.read', 'getCurrent', { value }), { code: 'INVALID_ARGUMENT' });
+  }
+  assert.equal(getterCalls, 0);
+});
