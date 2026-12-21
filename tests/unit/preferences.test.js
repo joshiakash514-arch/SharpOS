@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readThemePreference, writeThemePreference } from "../../src/services/preferences.js";
+import { readThemePreference, writeThemePreference } from "../../src/services/browser-preview-preferences.js";
 function createStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
   return { getItem(key) { return values.has(key) ? values.get(key) : null; }, setItem(key, value) { values.set(key, String(value)); } };
