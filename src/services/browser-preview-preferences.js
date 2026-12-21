@@ -34,10 +34,12 @@ export function createBrowserPreviewPreferences(storage) {
 
 const browserPreferences = createBrowserPreviewPreferences();
 
-export function readThemePreference() {
-  return browserPreferences.getTheme();
+export function readThemePreference(storage) {
+  if (storage === undefined) return browserPreferences.getTheme();
+  return createBrowserPreviewPreferences(storage).getTheme();
 }
 
-export function writeThemePreference(theme) {
-  return browserPreferences.setTheme(theme);
+export function writeThemePreference(theme, storage) {
+  if (storage === undefined) return browserPreferences.setTheme(theme);
+  return createBrowserPreviewPreferences(storage).setTheme(theme);
 }
