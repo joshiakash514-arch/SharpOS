@@ -41,20 +41,12 @@ test('prepares Android 10 minimum, explicit target SDK and restrictive backup/fi
     const appGradle = await readFile(join(root, 'app/build.gradle'), 'utf8');
     const manifest = await readFile(join(root, 'app/src/main/AndroidManifest.xml'), 'utf8');
     const filePaths = await readFile(join(root, 'app/src/main/res/xml/file_paths.xml'), 'utf8');
-
-    assert.deepEqual(result, {
-      minSdkVersion: 29,
-      targetSdkVersion: 37,
-      allowBackup: false,
-      fileProviderPaths: ['cache-path'],
-    });
-    assert.match(appGradle, /targetSdkVersion rootProject\.ext\.targetSdkVersion/);
+    assert.deepEqual(result, { minSdkVersion: 29, targetSdkVersion: 37, allowBackup: false, fileProviderPaths: ['cache-path'] });
+    assert.match(appGradle, /targetSdkVersion rootProject.ext.targetSdkVersion/);
     assert.match(manifest, /android:allowBackup="false"/);
     assert.doesNotMatch(filePaths, /external-path/);
     assert.match(filePaths, /cache-path/);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 
 test('is idempotent when the project has already been prepared', async () => {
@@ -64,19 +56,35 @@ test('is idempotent when the project has already been prepared', async () => {
     const result = await prepareAndroidProject(root);
     assert.equal(result.minSdkVersion, 29);
     assert.equal(result.allowBackup, false);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
 
 test('rejects unexpected native permissions instead of silently accepting them', async () => {
   const root = await makeProject();
   try {
-    const manifestPath = join(root, 'app/src/main/AndroidManifest.xml');
-    const manifest = await readFile(manifestPath, 'utf8');
-    await writeFile(manifestPath, manifest.replace('</manifest>', '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n</manifest>'));
+    const path = join(root, 'app/src/main/AndroidManifest.xml');
+    const manifest = await readFile(path, 'utf8');
+    await writeFile(path, manifest.replace('</manifest>', '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n</manifest>'));
     await assert.rejects(() => prepareAndroidProject(root), /Unexpected Android permissions/);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('rejects conflicting duplicate minimum SDK settings', async () => {
+  const root = await makeProject();
+  try {
+    const path = join(root, 'variables.gradle');
+    const source = await readFile(path, 'utf8');
+    await writeFile(path, source.replace('compileSdkVersion = 37', 'minSdkVersion = 29\n    compileSdkVersion = 37'));
+    await assert.rejects(() => prepareAndroidProject(root), /unambiguous minimum SDK API 29/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('rejects conflicting backup policy declarations', async () => {
+  const root = await makeProject();
+  try {
+    const path = join(root, 'app/src/main/AndroidManifest.xml');
+    const source = await readFile(path, 'utf8');
+    await writeFile(path, source.replace('</manifest>', '    <application android:allowBackup="false"></application>\n</manifest>'));
+    await assert.rejects(() => prepareAndroidProject(root), /unambiguous Android automatic backup policy/);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
