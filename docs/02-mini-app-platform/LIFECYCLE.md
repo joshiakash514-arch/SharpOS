@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only; no lifecycle runtime is implemented yet.
+**Implementation status:** The separate `core-platform` branch contains an internal Mini-App Runtime Manager with serialized lifecycle operations, timeout handling, failure cleanup/recovery, and unit tests. It is not yet wired into production `src/main.js` or integrated with Product UI navigation; device/process lifecycle validation remains pending.
 
 This document defines how SharpOS discovers, validates, starts, pauses, resumes, stops, and cleans up mini-applications. The Mini-App Manager is the authority for lifecycle transitions.
 
