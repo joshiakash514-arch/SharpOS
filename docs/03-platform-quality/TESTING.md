@@ -36,7 +36,7 @@ A successful build proves packaging only. It does not establish runtime compatib
 
 ### Unit tests
 
-Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The Product UI suite covers route metadata, the browser-preview navigation stack, safe local theme-preference behavior, startup coordination, app/settings catalogs, dashboard state, mock File Manager operations, and Sakura renderer fallback behavior. It does not test host-injected navigation/preferences, production host readiness, shell disposer ownership, or full DOM integration. The navigation tests do not exercise DOM focus, browser gestures, native Android Back, or runtime authorization.
+Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The Product UI suite covers route metadata, the browser-preview navigation stack, safe local theme-preference behavior, startup coordination, app/settings catalogs, dashboard state, mock File Manager operations, and Sakura renderer fallback behavior. It does not test host-injected navigation/preferences, production host composition, or full DOM integration. The browser preview readiness adapter has a unit test; shell and File Manager disposer behavior is currently covered by code review only and needs DOM/integration tests. The navigation tests do not exercise DOM focus, browser gestures, native Android Back, or runtime authorization.
 
 ### Contract tests
 
