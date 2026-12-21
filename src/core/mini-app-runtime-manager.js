@@ -142,11 +142,14 @@ export function createMiniAppRuntimeManager({
     }
 
     const previousAppId = await pauseForeground(appId);
-    const runtimeId = createRuntimeId();
+    let runtimeId;
     let context;
     let runtime;
     let controller;
     try {
+      // Runtime ID generation is part of startup. Keep it inside the recovery
+      // boundary so a generator failure restores the previously foreground app.
+      runtimeId = createRuntimeId();
       context = capabilityAuthority.createContext({
         appId: app.id,
         appVersion: app.version,
