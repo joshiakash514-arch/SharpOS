@@ -55,7 +55,7 @@ Use a supported, mutually compatible toolchain rather than independently choosin
 
 ## 3.4. Provisional toolchain candidate (reviewed 2026-12-19)
 
-The repository has no `package.json`, Capacitor config, Android project, Gradle wrapper, or dependency lockfile yet. Therefore the following is a **provisional, evidence-based candidate**, not a pinned or built toolchain:
+The `product-ui` branch has a Vite/Three.js `package.json` but no Capacitor configuration, native Android project, Gradle wrapper, or committed dependency lockfile. The separate `core-platform` branch has a pinned Capacitor 9.2.0 manifest and lockfile, and its temporary Android 17 Beta CI smoke build is recorded in Section 3.5. The following remains a **provisional toolchain candidate**, not a committed native project or validated release toolchain:
 
 | Component | Candidate | Rationale / status |
 | --- | --- | --- |
