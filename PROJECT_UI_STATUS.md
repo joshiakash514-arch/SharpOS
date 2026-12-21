@@ -475,3 +475,13 @@ Still pending:
 - Core's current UI adapter has read/subscribe preferences only when provided, and Core's host platform currently supplies no preferences facade or write operation. Theme writes cannot be integrated until both owners agree a writable preference contract.
 - No local tests/build or DOM integration tests were run by the assistant. Run `npm run check` and browser smoke tests before treating this milestone as verified.
 - Do not modify Core or merge PR #2. Coordinate the missing navigation/back and preference write semantics with the Core owner before the next injection milestone.
+
+
+### Core navigation/preferences contract review — 2026-12-21
+A closer comparison with the latest Core source found that direct navigation injection is not yet safe to implement against the current adapter:
+- Core route IDs are `home.dashboard`, `app-library.root`, `recent-apps.root`, `settings.root`, and `mini-app.launch`; Product UI currently uses `home`, `library`, `recent`, `settings`, and `files`. A host-owned mapping/catalogue agreement is required.
+- Core's UI adapter exposes only `navigation.open(routeId, params)`. It does not expose the host-owned `back()` operation or a route-change subscription/snapshot. Without those, Product UI cannot render host Back/Forward changes or keep drawer/category state synchronized without creating a competing navigation authority.
+- Core's current route catalogue does not define a File Manager route or Settings-category route parameters. These need to be agreed before route wiring.
+- Core's preference facade is optional, read-only (`getSnapshot`, `subscribe`), and is not supplied by `createHostPlatform()`. Product UI theme changes require an approved write method and a defined snapshot schema.
+
+Therefore this milestone deliberately stops short of claiming host navigation or platform preference integration. The Product UI preview remains functional with its isolated local adapters. Coordinate the above contract with the Core owner before the next injection change; do not modify Core from this branch.
