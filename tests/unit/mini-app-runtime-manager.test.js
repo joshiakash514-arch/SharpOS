@@ -103,6 +103,32 @@ test('destroys an app whose resume hook fails and restores the prior foreground 
   ]);
 });
 
+test('restores the previous foreground app when runtime ID generation fails', async () => {
+  let sequence = 0;
+  const { manager, events } = setup({
+    createRuntimeId: () => {
+      sequence += 1;
+      if (sequence === 2) throw new Error('runtime ID generation failed');
+      return 'runtime_0001';
+    },
+  });
+
+  await manager.start('com.sharpos.notes');
+  await assert.rejects(
+    manager.start('com.sharpos.files'),
+    /runtime ID generation failed/,
+  );
+
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'running');
+  assert.equal(manager.getSnapshot('com.sharpos.files').state, 'stopped');
+  assert.equal(manager.foregroundAppId, 'com.sharpos.notes');
+  assert.deepEqual(events, [
+    'com.sharpos.notes:start',
+    'com.sharpos.notes:pause',
+    'com.sharpos.notes:resume',
+  ]);
+});
+
 test('rejects invalid transitions and unknown apps', async () => {
   const { manager } = setup();
   await assert.rejects(manager.resume('com.sharpos.notes'), { code: 'APP_NOT_RUNNING' });
