@@ -362,7 +362,7 @@ This is a proposed logical structure; exact files will be chosen when implementa
 
 ## 11. Current status
 
-Documentation and directory planning only. The runtime, manager, registry, future Marketplace package installer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
+The repository now has separate development workstreams. `product-ui` contains a browser-first host UI, Sakura startup renderer, dashboard and App Library/Settings previews, and a mock File Manager. `core-platform` contains internal service registry, capability authority, request/response gateway, mini-app registry/runtime manager, host lifecycle composition, and navigation foundations with unit tests. These branches are not yet integrated: production bootstrap, injected UI adapter adoption, concrete platform services, a committed Android project, hardened isolation, and real mini-app bundles remain pending.
 
 ## 12. Confirmed mini-app architecture decisions
 
