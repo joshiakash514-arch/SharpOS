@@ -427,3 +427,31 @@ Consolidated the startup renderer path on `product-ui` after the user reported a
 - The WebGL context creation error is an environment/browser capability issue when it occurs; this refactor does not itself guarantee WebGL will become available. If WebGL remains disabled, the Canvas fallback will still be selected.
 
 Verification: source changes were reviewed, but tests/build and browser visual verification have not been run in this environment. Pull `product-ui`, run `npm run check`, then inspect the startup animation. If the Canvas fallback still appears, test WebGL availability in the same browser and report whether the browser's WebGL test succeeds.
+
+
+## 12. Cross-branch audit — 2026-12-21
+
+### Repository snapshot
+- `product-ui` head reviewed: `abd7d6f901deac3e78de2b3a8ef6d1e459dafb60` (`Document Sakura renderer consolidation`).
+- `core-platform` head reviewed: `52dcc54f2b89463c5174361560926256586e5bc0`.
+- Core PR #2 remains open and draft, targeting `main`. No merge was performed.
+- Core CI runs #222 and #221 were inspected: browser test/build and temporary Android debug-APK smoke jobs both completed successfully. This is Core-branch CI evidence, not combined Product UI validation.
+
+### Confirmed Product UI integration gaps
+1. `src/main.js` calls `mountAppShell(root)` but discards its returned cleanup function. The entry point must retain and invoke the disposer during teardown.
+2. `src/core/app-shell.js` constructs `createNavigationController()` and uses browser History as its active navigation authority. This is acceptable only as a browser-preview implementation; production composition must consume Core's injected `host.navigation.open` rather than run a competing production history/route system.
+3. `src/services/preferences.js` reads/writes `localStorage` directly. Production platform preferences must use the injected preferences facade; localStorage belongs behind a clearly separated browser-preview adapter.
+4. `initializeBrowserPreview()` is a placeholder that resolves immediately. The Sakura startup coordinator correctly waits for its initialization promise and animation promise, but production startup must receive and await actual Core host readiness.
+5. `mountFileManager()` returns a disposer, but `renderNavigationState()` does not retain it or call it when leaving the File Manager route. Route teardown should dispose the mini-app UI before its container is replaced.
+6. Product UI's mount API currently accepts only `root`; Core's current composition contract expects `mountUi(root, { host, registerCleanup })` and requires the returned cleanup function. The Core adapter currently provides required `navigation.open` and optional preferences; Core's current `createHostPlatform()` only wires navigation, so the preferences provider still needs Core-side implementation.
+
+### Integration constraints and non-findings
+- Do not copy Core files or modify `core-platform` as part of Product UI work. Core owns host runtime, navigation authorization/history, service registry, capability authority, Android/Capacitor integration, and host composition.
+- Do not merge PR #2 yet. Its CI is green, but the PR itself remains draft and the Core composition module documents that production `src/main.js` wiring and Product UI adapter adoption are still pending.
+- Do not combine dependency manifests/lockfiles by hand: Product UI currently uses Node `>=22.12.0`, Vite 7 and Three.js; Core uses Node 24, Vite 8 and Capacitor 9.2.0. Reconcile under one agreed toolchain and clean install.
+- File Manager remains mock-only. Its current storage interface is provisional and is not a finalized Core storage contract.
+- The Sakura renderer consolidation is structural; no visual redesign was intended. Chrome is the user's current browser test environment; Opera WebGL remains a deferred environment issue.
+- The Product UI branch was inspected remotely. No local `npm run check`, production build, DOM test, or Android device test was run during this audit. Do not mark those checks as passed based on Core CI.
+
+### Audit disposition
+The UI is a useful browser preview but is not ready for cross-branch integration. The next engineering task should be a small Product UI lifecycle/injection refactor against the documented Core adapter shape, after the Core owner confirms the final mount signature and preferences facade availability. Fix disposer ownership and File Manager route teardown as part of that task; add tests and update this handover after each milestone. Do not start File Manager v3 until these integration seams are addressed.
