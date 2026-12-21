@@ -2,10 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 function replaceSetting(source, current, desired, label) {
-  if (source.includes(desired)) return source;
-  const occurrences = source.split(current).length - 1;
-  if (occurrences !== 1) {
-    throw new Error(`Expected exactly one ${label} setting; found ${occurrences}.`);
+  const currentCount = source.split(current).length - 1;
+  const desiredCount = source.split(desired).length - 1;
+
+  if (desiredCount === 1 && currentCount === 0) return source;
+  if (desiredCount !== 0 || currentCount !== 1) {
+    throw new Error(`Expected exactly one unambiguous ${label} setting; found ${currentCount} old and ${desiredCount} desired settings.`);
   }
   return source.replace(current, desired);
 }
@@ -18,43 +20,33 @@ export async function prepareAndroidProject(androidDirectory) {
   const filePathsPath = resolve(androidRoot, 'app/src/main/res/xml/file_paths.xml');
 
   let variables = await readFile(variablesPath, 'utf8');
-  variables = replaceSetting(
-    variables,
-    'minSdkVersion = 26',
-    'minSdkVersion = 29',
-    'minimum SDK API 29',
-  );
-  if (!/minSdkVersion\s*=\s*29\b/.test(variables)) {
+  variables = replaceSetting(variables, 'minSdkVersion = 26', 'minSdkVersion = 29', 'minimum SDK API 29');
+  if (!/^\s*minSdkVersion\s*=\s*29\s*$/m.test(variables)) {
     throw new Error('Android minimum SDK must be API 29.');
   }
-  if (!/targetSdkVersion\s*=\s*37\b/.test(variables)) {
+  if (!/^\s*targetSdkVersion\s*=\s*37\s*$/m.test(variables)) {
     throw new Error('Expected the reviewed Android 17 prerelease target SDK API 37.');
   }
   await writeFile(variablesPath, variables);
 
   let appGradle = await readFile(appGradlePath, 'utf8');
   const targetSdkLine = '        targetSdkVersion rootProject.ext.targetSdkVersion';
-  if (!appGradle.includes(targetSdkLine)) {
-    const minSdkLine = '        minSdkVersion rootProject.ext.minSdkVersion';
-    if (appGradle.split(minSdkLine).length !== 2) {
-      throw new Error('Could not safely locate the app minimum SDK setting.');
-    }
+  const minSdkLine = '        minSdkVersion rootProject.ext.minSdkVersion';
+  const targetCount = appGradle.split(targetSdkLine).length - 1;
+  const minCount = appGradle.split(minSdkLine).length - 1;
+  if (targetCount === 0 && minCount === 1) {
     appGradle = appGradle.replace(minSdkLine, `${minSdkLine}\n${targetSdkLine}`);
     await writeFile(appGradlePath, appGradle);
+  } else if (targetCount !== 1 || minCount !== 1) {
+    throw new Error('Expected exactly one app minimum SDK and target SDK setting.');
   }
 
   let manifest = await readFile(manifestPath, 'utf8');
-  manifest = replaceSetting(
-    manifest,
-    'android:allowBackup="true"',
-    'android:allowBackup="false"',
-    'Android automatic backup policy',
-  );
-  if (/android:usesCleartextTraffic="true"/.test(manifest)) {
+  manifest = replaceSetting(manifest, 'android:allowBackup="true"', 'android:allowBackup="false"', 'Android automatic backup policy');
+  if (/android:usesCleartextTraffic\s*=\s*"true"/.test(manifest)) {
     throw new Error('Cleartext traffic must remain disabled.');
   }
-  const permissions = [...manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"/g)]
-    .map((match) => match[1]);
+  const permissions = [...manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"/g)].map((match) => match[1]);
   if (permissions.some((permission) => permission !== 'android.permission.INTERNET')) {
     throw new Error(`Unexpected Android permissions: ${permissions.join(', ')}`);
   }
@@ -67,12 +59,7 @@ export async function prepareAndroidProject(androidDirectory) {
 `;
   await writeFile(filePathsPath, filePaths);
 
-  return {
-    minSdkVersion: 29,
-    targetSdkVersion: 37,
-    allowBackup: false,
-    fileProviderPaths: ['cache-path'],
-  };
+  return { minSdkVersion: 29, targetSdkVersion: 37, allowBackup: false, fileProviderPaths: ['cache-path'] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
