@@ -81,7 +81,7 @@ The File Manager uses a dedicated host-controlled storage-access service for use
 - The service exposes only scoped, documented file-operation results. It does not expose unrestricted filesystem paths, storage roots, or a direct native bridge.
 - SAF grants are not shared with other mini-apps. Third-party mini-app file access remains deferred and requires a separate capability, permission, and security design.
 
-### 4.4 Notifications — `notifications.show`
+### 4.3 Notifications — `notifications.show`
 
 Proposed method:
 
