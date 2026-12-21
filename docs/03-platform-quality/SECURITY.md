@@ -1,7 +1,7 @@
 # SharpOS Security Model
 
 **Status:** Initial security model  
-**Implementation status:** Planning only; a full threat model and implementation review are still required.
+**Implementation status:** Partial internal security foundations are implemented and unit-tested on `core-platform`, including host-issued runtime identity, capability checks/revocation, gateway validation, bounded JSON cloning, payload limits, and per-app/per-service request windows. A full threat model and implementation review are still required; production integration, persistent grants, concrete service enforcement, adversarial integration testing, and review of the actual WebView/process boundary remain pending.
 
 ## Imported theme files
 
