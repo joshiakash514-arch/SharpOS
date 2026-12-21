@@ -179,7 +179,7 @@ export function createHostApiGateway({
     const rawResult = await handler(safeArgs, Object.freeze({ ...caller, serviceName, serviceVersion: expectedVersion ?? registry.describe().find((item) => item.name === serviceName).version }));
     let safeResult;
     try {
-      safeResult = cloneJson(rawResult, 0, new WeakSet(), policy.maxResponseBytes);
+      safeResult = cloneJson(rawResult);
     } catch {
       throw gatewayError('INVALID_SERVICE_RESPONSE', 'The service returned data that is not valid JSON.');
     }
