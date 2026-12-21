@@ -3,7 +3,7 @@
 **Status:** Foundation specification — proposed version 1.0  
 **Scope:** Communication between bundled mini-apps and the SharpOS host.
 
-This document defines the intended public contract between a mini-app and the SharpOS host. It is a design specification only. No host API, runtime bridge, or service implementation exists yet.
+This document defines the intended public contract between a mini-app and the SharpOS host. The separate `core-platform` branch now contains internal service-registry, capability-authority, and request/response gateway foundations with unit tests. These are not yet wired into production bootstrap or exposed as a complete public mini-app API; concrete platform services and full async/event contracts remain pending.
 
 ## 1. Purpose
 
@@ -185,7 +185,7 @@ Each requires a separate design and security review.
 
 ## 11. Current implementation status
 
-Specification only. The host API context, storage service, notification service, theme service, navigation service, logger, and capability enforcement are not implemented yet.
+The public mini-app-facing API and concrete platform services are not complete. Core has internal service registry, capability authority, gateway, and navigation-service foundations. The gateway validates host-issued caller context, capability grants, bounded JSON request/result data, and per-app/per-service request windows. These foundations are not yet wired into production bootstrap or exposed as the complete public API. Storage, notification, theme, logging, persistent preference services, and full async/event delivery remain pending.
 
 ## 12. Confirmed API evolution and diagnostics requirements
 
