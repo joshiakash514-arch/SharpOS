@@ -32,4 +32,14 @@ Android-specific planning, security, design, testing, and release guidance.
 
 ## Project status
 
-These documents describe the proposed architecture and future behavior. They do not imply that the host application, runtime, mini-app manager, permission system, or APK build has been implemented.
+SharpOS is in the platform-foundation stage. The repository contains working internal runtime, registry, navigation, capability, and Host API gateway foundations with unit tests, plus a browser scaffold and CI. These are not yet composed into the complete production host or user-facing mini-app experience. CI builds a temporary Android debug APK; a committed native project, Android 10/device validation, release signing, and distributable release remain pending.
+
+## Development history
+
+- [Daily update log](logs/updates.md) — chronological implementation progress, fixes, verification evidence, and pending work.
+
+## Additional platform contracts
+
+- [Dashboard Widgets](02-mini-app-platform/DASHBOARD_WIDGETS.md)
+- [Navigation](02-mini-app-platform/NAVIGATION.md)
+- [Host Composition](03-platform-quality/HOST_COMPOSITION.md)

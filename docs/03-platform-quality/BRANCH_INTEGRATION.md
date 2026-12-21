@@ -82,8 +82,8 @@ The current branch candidates differ:
 | --- | --- | --- | --- |
 | Node | 24+ | 22.12+ | Standardize on Node 24 for the Capacitor 9 toolchain |
 | Vite | 8.4.4 | 7.x | Validate the UI plugins/chunk config against Vite 8 before adoption |
-| Capacitor | 9.2.0 | Not yet configured | Keep Capacitor host integration on core-platform |
-| Three.js | Not yet configured | `^0.180.0` | Retain as an explicit UI dependency if the Sakura renderer is adopted |
+| Capacitor | 9.2.0 | Not configured | Keep Capacitor host integration on core-platform |
+| Three.js | Not configured | `^0.180.0` | Retain as an explicit UI dependency if the Sakura renderer is adopted |
 | CSS entry points | Core shell CSS | UI tokens + global CSS | UI entry point owns the UI styles; avoid duplicate global resets |
 
 Do not manually edit the lockfile to combine dependency graphs. Reconcile `package.json`, run a clean Node 24 `npm install`, review the lockfile diff, and require CI tests/build after the combined graph is established.
@@ -119,7 +119,7 @@ A green APK smoke build is necessary build evidence, not sufficient acceptance f
 
 The development branches are intentionally kept separate while they evolve. `product-ui` currently contains an initial mobile launcher-style shell, preferences adapter, navigation placeholders, and a Three.js Sakura startup renderer. `core-platform` currently contains the runtime/security foundations and a separate browser bootstrap scaffold plus temporary Capacitor Android CI generation.
 
-The next shared milestone is to agree the host composition interface and reconcile the dependency graph. Do not merge either development branch into the other or into `main` solely because the branches are individually green.
+The core branch now defines and tests an injectable host composition boundary, but the product UI has not yet adopted the required injected host adapter, lifecycle disposer, readiness promise, and preferences boundary. Dependency reconciliation and end-to-end UI/core integration remain pending. Do not merge either development branch into the other or into `main` solely because the branches are individually green.
 
 
 ## 3.3 Host navigation registry bridge

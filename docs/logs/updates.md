@@ -476,3 +476,17 @@ This snapshot separates implemented internal foundations from unfinished product
 - Full UI/core branch integration; `product-ui` remains a separate workstream.
 
 A passing CI workflow confirms only the checks it runs. It does not prove production integration, Android 10 compatibility, physical-device behavior, or a hardened JavaScript sandbox.
+
+---
+
+## 2026-12-21 — Repository-wide documentation consistency audit
+
+- Audited documentation in `core-platform` for stale implementation claims, dependency-status mismatches, outdated CI verification notes, and unclear checklist semantics.
+- Corrected Architecture and Modules status sections: internal runtime-manager and validated registry foundations exist, but production bundle loading, bootstrap integration, and first-party mini-apps remain incomplete.
+- Corrected Runtime and Permissions status notes to distinguish implemented manager/capability/gateway foundations from the unfinished public runtime, consent UI, persistent grants, and concrete service integration.
+- Corrected Branch Integration dependency table and posture: Capacitor 9.2.0 is configured on `core-platform`; Three.js remains a `product-ui` dependency; the host composition boundary exists but UI adoption and dependency reconciliation remain pending.
+- Corrected Host Composition verification notes: internal composition tests are covered by CI, but this does not prove production UI/core integration.
+- Corrected Release and documentation-index status: CI builds a temporary debug APK, but no committed native project or signed/device-validated release APK exists.
+- Updated the Android compatibility checklist to mark SDK-level rationale as documented; device compatibility remains unchecked pending emulator and physical-device evidence.
+- Reviewed roadmap checkbox semantics: Phase 0 checks represent finalized decisions/specifications; implementation phases and acceptance checklists remain unchecked until code and required validation exist. No incomplete product features were marked complete.
+- No source code changed in this audit. Changes remain on `core-platform`; `main` and `product-ui` remain untouched.

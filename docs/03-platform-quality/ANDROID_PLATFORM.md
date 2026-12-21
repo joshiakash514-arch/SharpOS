@@ -203,7 +203,7 @@ Signing keys, passwords, and API credentials must never be committed to the repo
 
 - [x] Candidate toolchain versions are pinned and documented; native project files still need to be committed and reviewed.
 - [ ] Android 10 compatibility is validated on the Redmi 8 and Android 10 emulator; CI has only verified a generated APK with proposed `minSdk` 29.
-- [ ] compileSdk, targetSdk, and minSdk are recorded with rationale.
+- [x] Record compileSdk, targetSdk, and minSdk with rationale in this document and the generated-project hardening script; physical-device compatibility validation remains a separate pending item.
 - [ ] Android 10 test-device compatibility is checked, with the Redmi 8 and Android 10 emulator included in the initial matrix.
 - [ ] A newer Android emulator is included in the initial test matrix.
 - [ ] Unsupported-device messaging and safe installation-blocking criteria are tested.

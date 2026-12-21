@@ -62,7 +62,7 @@ Unit tests cover:
 - Host runtime readiness, cleanup ordering, startup failure, and cancellation.
 - Host application composition, UI adapter injection, reverse-order teardown, cleanup after UI mount failure, and rollback after partial UI mounting.
 
-The partial-mount rollback test and updated host-application tests require the next CI run for verification.
+The host composition, partial-mount rollback, and host-application tests are included in the browser test suite. The latest code-bearing revision recorded in the update log passed the configured browser tests/build and temporary Android debug-APK smoke test in CI. Later documentation-only changes do not alter that code result.
 
 ## 6. Still pending
 
@@ -71,4 +71,4 @@ The partial-mount rollback test and updated host-application tests require the n
 - Register real host services and complete their capability, schema, quota, consent, and storage enforcement.
 - Connect the application lifecycle composition to production `src/main.js` after the product UI adopts the host adapter interface.
 - Add real host lifecycle, Android Back, native permission, process-death, and device integration.
-- Run the new integration tests and production build in CI before treating this composition as validated.
+- Re-run the composition tests after any changes to the host lifecycle, adapter, or production bootstrap; current CI coverage validates internal composition tests but does not prove UI/core production integration.

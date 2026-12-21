@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Partial host-internal capability authority scaffold; consent UI, persistent grant store, and service-boundary gateway enforcement remain unimplemented.
+**Implementation status (2026-12-21):** A host-internal capability authority and request/response gateway exist with unit-tested host-derived identity, capability checks/revocation, request/result validation, bounded JSON cloning, payload limits, and per-app/per-service request windows. The gateway is not yet wired into production bootstrap or concrete service implementations. Consent UI, persistent grant storage, Settings controls, Android permission adapters, and end-to-end service-boundary enforcement remain unimplemented.
 
 ## 1. Purpose
 

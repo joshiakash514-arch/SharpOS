@@ -362,7 +362,9 @@ This is a proposed logical structure; exact files will be chosen when implementa
 
 ## 11. Current status
 
-Documentation and directory planning only. The runtime, manager, registry, future Marketplace package installer, update/backup flow, Sakura renderers/customization UI, navigation UI, and mini-apps are not implemented yet.
+The repository has progressed beyond documentation and directory planning. Internal, unit-tested foundations now exist for the service registry, capability authority, request/response Host API gateway, mini-app runtime manager, validated built-in registry, host lifecycle coordinator, navigation route catalogue/coordinator, and branded UI adapter. These foundations are not yet a complete product: production bootstrap and UI integration remain incomplete, the public mini-app Host API and concrete platform services are not finished, and no first-party mini-app screens or Sakura renderer/customizer have been delivered.
+
+The Vite browser scaffold and CI are present. CI has built a temporary Capacitor debug APK using the Android 17 prerelease SDK, but the generated Android project is not committed and Android 10/device compatibility is not validated. See the [roadmap](ROADMAP.md), [Host API status](../02-mini-app-platform/HOST_API.md), and [testing strategy](../03-platform-quality/TESTING.md) for implementation boundaries and remaining work.
 
 ## 12. Confirmed mini-app architecture decisions
 
