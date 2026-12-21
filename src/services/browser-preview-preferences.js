@@ -6,10 +6,11 @@ const VALID_THEMES = new Set(["sakura", "monochrome"]);
  * Browser-only preference adapter for the Product UI preview.
  * Production platform preferences must be supplied by the injected host.
  */
-export function createBrowserPreviewPreferences(storage = globalThis.localStorage) {
+export function createBrowserPreviewPreferences(storage) {
   function getTheme() {
     try {
-      const storedTheme = storage?.getItem(APP_METADATA.themeStorageKey);
+      const target = storage ?? globalThis.localStorage;
+      const storedTheme = target?.getItem(APP_METADATA.themeStorageKey);
       if (storedTheme === "dark") return "sakura";
       return VALID_THEMES.has(storedTheme) ? storedTheme : APP_METADATA.defaultTheme;
     } catch {
@@ -20,8 +21,9 @@ export function createBrowserPreviewPreferences(storage = globalThis.localStorag
   function setTheme(theme) {
     if (!VALID_THEMES.has(theme)) return false;
     try {
-      storage?.setItem(APP_METADATA.themeStorageKey, theme);
-      return Boolean(storage);
+      const target = storage ?? globalThis.localStorage;
+      target?.setItem(APP_METADATA.themeStorageKey, theme);
+      return Boolean(target);
     } catch {
       return false;
     }
