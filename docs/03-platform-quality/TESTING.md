@@ -32,7 +32,7 @@ Required build checks:
 
 A successful build proves packaging only. It does not establish runtime compatibility, permission correctness, or security.
 
-## 2. Test layers
+## 3. Test layers
 
 ### Unit tests
 Test small deterministic functions such as manifest validation, ID/path validation, state transitions, capability matching, and serialization.
@@ -49,7 +49,7 @@ Verify navigation, focus, touch targets, orientation behavior, loading/error/emp
 ### Android device tests
 Verify install, launch, background/resume, process death, storage, permissions, and native plugin behavior on real Android devices.
 
-## 3. Critical test scenarios
+## 4. Critical test scenarios
 
 - Invalid bundled manifest JSON, missing fields, duplicate IDs, unsupported manifest versions, and invalid entry/icon paths.
 - Verify v1 registration is limited to bundled built-in mini-apps; local `.sapp` import and installation remain unavailable.
@@ -64,7 +64,7 @@ Verify install, launch, background/resume, process death, storage, permissions, 
 - Low storage, unavailable service, and malformed stored data.
 - Mini-app UI errors that must not crash the host shell.
 
-## 4. Security testing
+## 5. Security testing
 
 Test that:
 - Mini-app identity is derived from the host runtime context.
@@ -82,7 +82,7 @@ Test that:
 
 Security testing should be performed only against SharpOS and test mini-apps in environments the project owner controls.
 
-## 5. Performance testing
+## 6. Performance testing
 
 Record baseline measurements for:
 - Cold and warm host startup.
@@ -94,7 +94,7 @@ Record baseline measurements for:
 
 Set numeric budgets only after measuring a working prototype on the target device class.
 
-## 6. Test organization
+## 7. Test organization
 
 Proposed organization:
 - `tests/unit/`
@@ -105,7 +105,7 @@ Proposed organization:
 
 The current unit-test runner is Node's built-in `node:test`; the repository scripts and CI workflow are the source of truth for the exact commands. Contract, integration, UI, and device-test layers remain to be implemented.
 
-## 7. Definition of done
+## 8. Definition of done
 
 A feature is not complete until:
 1. Its expected behavior and failure cases are documented.
@@ -119,7 +119,7 @@ A feature is not complete until:
 ---
 
 **Testing note:** This document contains both current automated coverage and future test requirements. Passing CI evidence is recorded against a specific commit in the development log; it does not imply that every proposed test layer exists or passes.
-## 8. Runtime & Host API contract test coverage
+## 9. Runtime & Host API contract test coverage
 
 The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). Automated coverage must be added as the runtime and services are implemented. At minimum, include:
 
@@ -153,7 +153,7 @@ The Runtime & Host API questionnaire is complete: **18 decisions across three ro
 
 Passing tests must be demonstrated by an implemented automated suite; this specification does not claim that these tests or runtime controls currently exist.
 
-## 9. Mini-app update and migration tests
+## 10. Mini-app update and migration tests
 
 Before update/migration behavior is considered implemented, automate coverage for:
 
@@ -173,7 +173,7 @@ Before update/migration behavior is considered implemented, automate coverage fo
 
 A passing specification checklist is not evidence that migration code or automated tests already exist.
 
-## 10. Dashboard, widget, and navigation contract tests
+## 11. Dashboard, widget, and navigation contract tests
 
 Automated coverage must be added before these platform contracts are considered implemented.
 
