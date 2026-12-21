@@ -455,3 +455,7 @@ Verification: source changes were reviewed, but tests/build and browser visual v
 
 ### Audit disposition
 The UI is a useful browser preview but is not ready for cross-branch integration. The next engineering task should be a small Product UI lifecycle/injection refactor against the documented Core adapter shape, after the Core owner confirms the final mount signature and preferences facade availability. Fix disposer ownership and File Manager route teardown as part of that task; add tests and update this handover after each milestone. Do not start File Manager v3 until these integration seams are addressed.
+
+
+### Documentation alignment follow-up — 2026-12-21
+After the audit, corrected stale cross-branch status in README.md, ROADMAP.md, ARCHITECTURE.md, MODULES.md, HOST_API.md, RUNTIME.md, LIFECYCLE.md, PERMISSIONS.md, NAVIGATION.md, DASHBOARD_WIDGETS.md, FILE_MANAGER.md, DESIGN_SYSTEM.md, TESTING.md, and ANDROID_PLATFORM.md. The updates distinguish Product UI browser previews from Core's internal foundations and temporary CI APK build, and explicitly retain integration/device validation as pending. No daily-log entry was added; the WRAP rule remains in effect.
