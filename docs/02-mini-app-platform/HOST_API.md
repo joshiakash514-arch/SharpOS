@@ -3,7 +3,7 @@
 **Status:** Foundation specification — proposed version 1.0  
 **Scope:** Communication between bundled mini-apps and the SharpOS host.
 
-This document defines the intended public contract between a mini-app and the SharpOS host. It is a design specification only. No host API, runtime bridge, or service implementation exists yet.
+This document defines the intended public contract between a mini-app and the SharpOS host. The public mini-app-facing API and production service implementations are not complete. Internal foundations now exist for the host gateway, service registry, capability authority, and runtime-issued caller contexts; these components have unit tests but are not wired into production bootstrap or exposed as a complete public API.
 
 ## 1. Purpose
 
