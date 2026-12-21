@@ -2,7 +2,7 @@
 
 > **Purpose:** Persistent handover note for the Product UI workstream. This file is intended for the UI developer and future ChatGPT conversations; it is not a status report for the entire SharpOS platform.
 >
-> **Last updated:** 2026-12-20
+> **Last updated:** 2026-12-21
 
 ## 1. Project identity
 
@@ -121,7 +121,7 @@ The browser initialization is deliberately a placeholder. Real host bootstrap, m
 - The user ran `npm run check` on the latest Sakura startup coordinator version: **12 tests passed, 0 failed**, and Vite production build succeeded.
 - User reported `npm run check` after the Three.js update: 16 tests passed and Vite build succeeded. The build emitted a >500 kB chunk warning before the vendor chunk split was added. User also reported the initial camera framing showed mainly the trunk; the camera framing fix and chunk split have since been pushed but are not yet locally re-verified.
 - Node.js 22.12+ is required by the project. A fresh extracted folder needs `npm install`; overwriting source files in an existing folder normally does not require reinstalling unless dependencies changed.
-- A local `package-lock.json` may exist from the user's install, but it was not included in the earlier GitHub foundation commits. Check repository state before changing lockfile/dependency setup.
+- The current `product-ui` branch does not contain `package-lock.json`; Core's branch has its own lockfile. Reconcile dependencies and generate one agreed lockfile only as part of an approved integration task.
 
 ### Testing approach
 - Browser on PC first for routine UI work and responsive checks.
