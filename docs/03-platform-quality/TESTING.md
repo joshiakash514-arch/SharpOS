@@ -218,3 +218,10 @@ Manual UI checks: change sort order, combine sorting with search and category fi
 The `product-ui` and `core-platform` branches currently have independent entry points and different dependency baselines. Product UI uses Node `>=22.12.0`, Vite 7, and Three.js; Core uses Node 24, Vite 8, and Capacitor 9.2.0. Do not combine lockfiles manually. The Core branch's latest inspected CI run on 2026-12-21 completed both browser tests/build and the temporary Android debug-APK smoke job successfully. This is branch-local evidence only.
 
 Before combined validation, Product UI must accept the Core-issued UI adapter (`navigation.open`, plus preferences when Core supplies them), retain and invoke its mount disposer, separate browser-preview adapters from production host services, and wait for actual host readiness alongside Sakura completion. File Manager mount cleanup must also be retained when leaving the route. Add contract and integration tests for these boundaries before claiming integration complete.
+
+
+## Browser-preview preference adapter regression — 2026-12-21
+
+The exported `readThemePreference(storage?)` and `writeThemePreference(theme, storage?)` helpers support an optional injected Storage-compatible object for deterministic unit tests. When no storage argument is supplied, the browser preview uses its default browser storage adapter. This injection is a test seam only; it does not change the production host-preference integration boundary or imply that Core preferences are connected.
+
+When changing this adapter, keep coverage for Sakura and Monochrome reads/writes, legacy-value fallback, invalid themes, and storage exceptions. Run `npm run check`; a passing unit suite and build still do not establish Core preference integration or Android persistence.
