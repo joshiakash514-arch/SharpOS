@@ -3,7 +3,7 @@ import { createNavigationController } from "../navigation/navigation-controller.
 import { APP_CATALOG, filterAppCatalog, sortAppCatalog } from "../apps/catalog.js";
 import { SETTINGS_CATEGORIES, filterSettingsCategories, getSettingsCategory } from "../settings/catalog.js";
 import { isRouteId, ROUTES } from "../config/app.js";
-import { readThemePreference, writeThemePreference } from "../services/preferences.js";
+import { readThemePreference, writeThemePreference } from "../services/browser-preview-preferences.js";
 import { coordinateStartup } from "../startup/startup-coordinator.js";
 import { createSakuraRenderer } from "../startup/sakura-renderer.js";
 import { createDashboardController, BUILT_IN_WIDGETS } from "../dashboard/dashboard-controller.js";
