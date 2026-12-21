@@ -33,7 +33,7 @@ function setup(options = {}) {
 test('routes calls through the registry and derives caller identity from host context', async () => {
   const { gateway, context } = setup();
   const result = await gateway.createFacade(context).call('theme.read', 'getCurrent', {}, 1);
-  assert.deepEqual(result, { theme: 'sakura', appId: 'com.sharpos.notes' });
+  assert.deepEqual({ ...result }, { theme: 'sakura', appId: 'com.sharpos.notes' });
 });
 
 test('rejects forged contexts and denied or revoked capabilities', async () => {
@@ -137,13 +137,13 @@ test('rejects a service response that fails its declared result schema', async (
   const gateway = createHostApiGateway({ registry, capabilityAuthority: authority });
   const context = authority.createContext({
     appId: 'com.sharpos.notes', appVersion: '1.0.0', runtimeId: 'runtime_0002',
-    grantedCapabilities: ['sample.read'],
+    grantedCapabilities: ['theme.read'],
   });
   gateway.registerService({
-    name: 'sample.read', version: 1,
+    name: 'theme.read', version: 1,
     methods: {
       get: {
-        capability: 'sample.read',
+        capability: 'theme.read',
         validateArgs: () => true,
         validateResult: (result) => typeof result.value === 'string',
         handler: () => ({ value: 42 }),
@@ -151,7 +151,7 @@ test('rejects a service response that fails its declared result schema', async (
     },
   });
 
-  await assert.rejects(gateway.createFacade(context).call('sample.read', 'get', {}), {
+  await assert.rejects(gateway.createFacade(context).call('theme.read', 'get', {}), {
     code: 'INVALID_SERVICE_RESPONSE',
   });
 });
@@ -162,14 +162,14 @@ test('returns a frozen safe clone and rejects service response accessors without
   const gateway = createHostApiGateway({ registry, capabilityAuthority: authority });
   const context = authority.createContext({
     appId: 'com.sharpos.notes', appVersion: '1.0.0', runtimeId: 'runtime_0003',
-    grantedCapabilities: ['sample.read'],
+    grantedCapabilities: ['theme.read'],
   });
   let getterCalls = 0;
   gateway.registerService({
-    name: 'sample.read', version: 1,
+    name: 'theme.read', version: 1,
     methods: {
       get: {
-        capability: 'sample.read',
+        capability: 'theme.read',
         validateArgs: () => true,
         validateResult: (result) => result && typeof result.value === 'string',
         handler: () => {
@@ -184,7 +184,7 @@ test('returns a frozen safe clone and rejects service response accessors without
     },
   });
 
-  await assert.rejects(gateway.createFacade(context).call('sample.read', 'get', {}), {
+  await assert.rejects(gateway.createFacade(context).call('theme.read', 'get', {}), {
     code: 'INVALID_SERVICE_RESPONSE',
   });
   assert.equal(getterCalls, 0);
@@ -196,13 +196,13 @@ test('enforces per-method response size limits', async () => {
   const gateway = createHostApiGateway({ registry, capabilityAuthority: authority, maxRequestBytes: 64 });
   const context = authority.createContext({
     appId: 'com.sharpos.notes', appVersion: '1.0.0', runtimeId: 'runtime_0004',
-    grantedCapabilities: ['sample.read'],
+    grantedCapabilities: ['theme.read'],
   });
   gateway.registerService({
-    name: 'sample.read', version: 1,
+    name: 'theme.read', version: 1,
     methods: {
       get: {
-        capability: 'sample.read',
+        capability: 'theme.read',
         maxBytes: 64,
         maxResponseBytes: 8,
         validateArgs: () => true,
@@ -212,7 +212,7 @@ test('enforces per-method response size limits', async () => {
     },
   });
 
-  await assert.rejects(gateway.createFacade(context).call('sample.read', 'get', {}), {
+  await assert.rejects(gateway.createFacade(context).call('theme.read', 'get', {}), {
     code: 'RESPONSE_TOO_LARGE',
   });
 });
