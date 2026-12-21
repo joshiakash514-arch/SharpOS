@@ -111,15 +111,19 @@ export function createHostApiGateway({
       if (!METHOD_NAME_PATTERN.test(methodName) || !isPlainObject(definition)) {
         throw new TypeError('Each method must have a valid name and policy definition.');
       }
-      const { capability, validateArgs, handler, maxBytes = maxRequestBytes } = definition;
+      const { capability, validateArgs, validateResult, handler, maxBytes = maxRequestBytes, maxResponseBytes = maxBytes } = definition;
       if (typeof capability !== 'string' || capability.length === 0) throw new TypeError('Each method requires a capability.');
       if (typeof validateArgs !== 'function') throw new TypeError('Each method requires a host argument validator.');
+      if (typeof validateResult !== 'function') throw new TypeError('Each method requires a host result validator.');
       if (typeof handler !== 'function') throw new TypeError('Each method requires a host handler.');
       if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > maxRequestBytes) {
         throw new TypeError('Method request limits must be positive and no greater than the gateway limit.');
       }
+      if (!Number.isSafeInteger(maxResponseBytes) || maxResponseBytes < 1 || maxResponseBytes > maxRequestBytes) {
+        throw new TypeError('Method response limits must be positive and no greater than the gateway limit.');
+      }
       registryMethods[methodName] = handler;
-      methodPolicies.set(methodName, Object.freeze({ capability, validateArgs, maxBytes }));
+      methodPolicies.set(methodName, Object.freeze({ capability, validateArgs, validateResult, maxBytes, maxResponseBytes }));
     }
 
     const contract = registry.register({ name, version, methods: registryMethods });
@@ -172,7 +176,27 @@ export function createHostApiGateway({
     consumeQuota(identity.appId, serviceName, Date.now());
     // Re-check immediately before dispatch so revocation during validation wins.
     const caller = capabilityAuthority.assertGranted(context, policy.capability);
-    return await handler(safeArgs, Object.freeze({ ...caller, serviceName, serviceVersion: expectedVersion ?? registry.describe().find((item) => item.name === serviceName).version }));
+    const rawResult = await handler(safeArgs, Object.freeze({ ...caller, serviceName, serviceVersion: expectedVersion ?? registry.describe().find((item) => item.name === serviceName).version }));
+    let safeResult;
+    try {
+      safeResult = cloneJson(rawResult, 0, new WeakSet(), policy.maxResponseBytes);
+    } catch {
+      throw gatewayError('INVALID_SERVICE_RESPONSE', 'The service returned data that is not valid JSON.');
+    }
+    let responseSerialized;
+    try { responseSerialized = JSON.stringify(safeResult); }
+    catch { throw gatewayError('INVALID_SERVICE_RESPONSE', 'The service returned data that is not valid JSON.'); }
+    const responseBytes = new TextEncoder().encode(responseSerialized).byteLength;
+    if (responseBytes > policy.maxResponseBytes) {
+      throw gatewayError('RESPONSE_TOO_LARGE', 'The service response exceeds the allowed size.');
+    }
+    let resultValid;
+    try { resultValid = policy.validateResult(safeResult); }
+    catch { throw gatewayError('INVALID_SERVICE_RESPONSE', 'The service response failed validation.'); }
+    if (resultValid !== true) {
+      throw gatewayError('INVALID_SERVICE_RESPONSE', 'The service response failed validation.');
+    }
+    return safeResult;
   }
 
   function createFacade(context) {
