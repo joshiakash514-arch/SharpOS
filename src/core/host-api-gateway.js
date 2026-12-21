@@ -1,4 +1,4 @@
-const SERVICE_NAME_PATTERN = /^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)+$/;
+const SERVICE_NAME_PATTERN = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$/;
 const METHOD_NAME_PATTERN = /^[a-z][A-Za-z0-9]*$/;
 
 function gatewayError(code, message) {
