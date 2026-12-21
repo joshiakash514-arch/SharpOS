@@ -47,7 +47,7 @@ The File Manager is distinct from mini-app private storage and receives a **dedi
 The File Manager's Recycle Bin and protected folder require separate data-lifecycle and security designs. Never claim deleted external files can always be restored: restoration depends on whether the file was moved into SharpOS-managed trash or the external provider supports the operation.
 
 
-## 3. App-scoped storage
+## 4. App-scoped storage
 
 Every storage request is associated with the authenticated runtime context created by the Mini-App Manager.
 
@@ -67,7 +67,7 @@ Rules:
 - The host validates keys and values before persistence.
 - Internal platform records are never exposed through the mini-app storage API.
 
-## 4. Initial storage API
+## 5. Initial storage API
 
 The initial API remains intentionally small:
 
@@ -82,7 +82,7 @@ These methods are conceptual contracts from the Host API specification. Exact se
 
 The API should not expose arbitrary paths, raw database handles, or unrestricted filesystem operations.
 
-## 5. Data model and validation
+## 6. Data model and validation
 
 The first implementation should support structured values that can be safely serialized and restored. The exact supported value types must be documented before implementation.
 
@@ -96,7 +96,7 @@ The host should:
 
 Mini-apps should not store executable code or secrets in ordinary local storage and assume that this makes them protected.
 
-## 6. Persistence and lifecycle
+## 7. Persistence and lifecycle
 
 Persistent data is independent of the mini-app's runtime instance.
 
@@ -108,7 +108,7 @@ Persistent data is independent of the mini-app's runtime instance.
 
 SharpOS should not promise that every write survives sudden power loss until the chosen storage engine and its durability guarantees are tested.
 
-## 7. Mini-app update and data preservation
+## 8. Mini-app update and data preservation
 
 A mini-app update must not silently erase or reset the app's existing user data.
 
@@ -126,7 +126,7 @@ Package replacement and user-data migration are separate operations. The first r
 
 The selected mini-app update snapshot retention is the latest three backups per mini-app, with user protection and manual deletion. Remaining implementation details—including storage overhead limits, atomicity, and rollback guarantees—must be specified and tested. Do not claim guaranteed rollback until implementation proves it. This policy is separate from the five-version user-managed File Manager backup policy.
 
-## 8. Quotas and resource limits
+## 9. Quotas and resource limits
 
 The host should enforce per-app limits so that one mini-app cannot consume unbounded storage.
 
@@ -143,7 +143,7 @@ A quota failure should return a clear error such as `QUOTA_EXCEEDED`. It must no
 
 Initial numeric limits are deliberately deferred until the storage engine and Android target constraints are selected.
 
-## 9. App removal, disablement, and data deletion
+## 10. App removal, disablement, and data deletion
 
 Disabling a mini-app should prevent launch but should not automatically erase its persistent data.
 
@@ -156,7 +156,7 @@ Removing a mini-app and deleting its data are separate operations:
 
 The product must define whether removing an app preserves its data for a future reinstall or offers the user a choice. No silent data-retention or deletion behavior should be assumed.
 
-## 10. Mini-app app-scoped storage backup, export, and import
+## 11. Mini-app app-scoped storage backup, export, and import
 
 User-facing backup/export/import of **mini-app app-scoped storage** is a future capability, not part of the initial storage implementation, except for the internal recoverable snapshot required by the mini-app update flow.
 
@@ -173,7 +173,7 @@ If user-facing export/import is introduced, it must:
 
 Cloud synchronization is explicitly out of initial scope and would require a separate privacy, identity, security, and conflict-resolution design.
 
-## 11. Security and privacy requirements
+## 12. Security and privacy requirements
 
 - Enforce app scoping inside the host service, not merely in UI code.
 - Derive app identity from the trusted runtime context.
@@ -186,7 +186,7 @@ Cloud synchronization is explicitly out of initial scope and would require a sep
 
 App-scoped storage reduces accidental cross-app access through the SharpOS API. It is not, by itself, a hardened security sandbox.
 
-## 12. Testing checklist
+## 13. Testing checklist
 
 Before storage is considered implemented, verify that:
 
@@ -209,11 +209,11 @@ Before storage is considered implemented, verify that:
 
 **Specification note:** This document describes the intended storage contract. It does not mean persistent storage, encryption, backup, synchronization, quotas, or app-data management have already been implemented.
 
-## 13. Confirmed app-scoped quota policy
+## 14. Confirmed app-scoped quota policy
 
 All persistent mini-app data is managed through host-controlled, app-scoped storage APIs. Each mini-app has a separate namespace and a host-enforced quota. Quotas and resource budgets may vary by app type and device capability; exact numeric limits require measurement and later approval. The host validates every operation against the calling app identity and active runtime context. No mini-app can select another app's namespace or directly access platform-private data.
 
-## 14. Mini-app data schema migration contract
+## 15. Mini-app data schema migration contract
 
 Mini-app semantic version, manifest version, and persistent data schema version are separate values. The host owns the recorded data schema version for each app namespace; a mini-app cannot change that metadata by writing an ordinary storage key.
 
@@ -275,7 +275,7 @@ These snapshots are separate from File Manager's five-version user-managed backu
 
 ---
 
-## 15. Dashboard layout and widget data ownership
+## 16. Dashboard layout and widget data ownership
 
 The Home Dashboard's pages, widget instances, positions, sizes, widget configuration, default page, and dashboard-specific preferences are host-owned platform data. They are not stored in a mini-app's `storage.local` namespace.
 
