@@ -3,7 +3,7 @@
 **Status:** Foundation specification — proposed version 1.0  
 **Scope:** Bundled first-party mini-apps for SharpOS v1; future package-import compatibility is documented separately.
 
-This document defines the metadata SharpOS uses to identify and register a mini-app. In v1, manifests describe bundled first-party mini-apps only. Local package importing/installation and Marketplace distribution are out of scope. The manifest parser, registry, and runtime have not yet been implemented.
+This document defines the metadata SharpOS uses to identify and register a mini-app. In v1, manifests describe bundled first-party mini-apps only. Local package importing/installation and Marketplace distribution are out of scope. The manifest validator and host-owned built-in registry have internal foundations with unit tests on `core-platform`; the lifecycle manager also has an internal foundation. They are not yet wired into production bootstrap, and no production bundle loader or end-to-end mini-app runtime integration exists.
 
 ## 1. What a manifest represents
 
