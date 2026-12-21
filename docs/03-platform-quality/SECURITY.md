@@ -91,7 +91,7 @@ Treat files, archives, metadata, document-provider responses, and transfer paylo
 - Local-network transfer must be opt-in, authenticated or paired, encrypted in transit, limited to the selected transfer session, and shut down after completion/timeout. Do not expose a permanent unauthenticated file server.
 
 
-## 7. Security response
+## 8. Security response
 
 Before release, define a process to:
 - Record and triage security reports.
@@ -103,7 +103,7 @@ Before release, define a process to:
 
 A public security contact and disclosure policy have not yet been selected.
 
-## 8. Required reviews
+## 9. Required reviews
 
 - [ ] Threat model reviewed before sensitive native capabilities.
 - [ ] Manifest and path validation tested.
@@ -118,12 +118,12 @@ A public security contact and disclosure policy have not yet been selected.
 
 **Security note:** These are design requirements, not a claim that SharpOS is currently secure, audited, encrypted, or sandboxed.
 
-## Mini-app execution, diagnostics, and update safeguards
+## 10. Mini-app execution, diagnostics, and update safeguards
 
 Separate mini-app execution contexts and app-scoped storage reduce accidental cross-app access but do not automatically create a hardened sandbox. The actual WebView/process boundary must be threat-modeled and tested. Host API calls must be permission-checked and validated at the service boundary, and stopped/revoked contexts must lose access.
 
 Host-enforced resource budgets should limit resource exhaustion and isolate failures where possible. App-scoped logs and crash reports must apply privacy controls, bounded retention, and sensitive-data filtering; never collect credentials, tokens, private file contents, or unnecessary personal payloads. Updates must validate the incoming package, show the version change, obtain confirmation, and back up app data before replacement. Declared dependencies must be versioned and validated; arbitrary remote code/dependency execution is prohibited.
-## 9. Confirmed Runtime & Host API security controls
+## 11. Confirmed Runtime & Host API security controls
 
 The Runtime & Host API questionnaire is complete: **18 decisions across three rounds**, all selected as recommended (C). The host must enforce the following controls independently of mini-app cooperation:
 
@@ -138,11 +138,11 @@ The Runtime & Host API questionnaire is complete: **18 decisions across three ro
 9. **Privacy-aware auditing:** Record security-sensitive operations, permission decisions, and failures with data minimization, bounded retention, and sensitive-field redaction.
 10. **Compatibility governance:** Version contracts and document deprecations, supported transitions, and migration guidance.
 
-### 9.1 Isolation is not authorization
+### 11.1 Isolation is not authorization
 
 Separate execution contexts alone do not establish a complete security boundary. They do not replace host-enforced caller validation, permission checks, schema validation, resource quotas, or continuous revocation enforcement. The project must document and test the actual WebView/process isolation model and must not claim a hardened sandbox unless that property is demonstrated by the implementation and security review.
 
-## 10. Implemented security foundations — 2026-12-21
+## 12. Implemented security foundations — 2026-12-21
 
 The current `core-platform` branch includes unit-tested internal foundations for:
 - Host-issued runtime contexts with identity derived from private host state.
