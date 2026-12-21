@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only.
+**Implementation status:** The separate `core-platform` branch contains an internal capability authority with host-issued runtime contexts, scoped grants, checks, revocation, and unit tests. A complete user-facing first-use consent flow, persistent permission settings, Android OS permission integration, and production service-boundary integration remain pending.
 
 ## 1. Purpose
 
