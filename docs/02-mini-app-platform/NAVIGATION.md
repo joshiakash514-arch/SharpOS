@@ -95,3 +95,7 @@ The service is versioned and bound to the caller's active runtime. It re-checks 
 ---
 
 **Contract note:** This is a proposed host contract, not evidence of a working navigation implementation.
+
+
+## 8. Current Core adapter compatibility gap (2026-12-21)
+The current Core UI adapter exposes `navigation.open(routeId, params)` only. Core route IDs (`home.dashboard`, `app-library.root`, `recent-apps.root`, `settings.root`, `mini-app.launch`) do not yet match Product UI's preview route IDs (`home`, `library`, `recent`, `settings`, `files`). Core does not currently expose `back()` or a route-change subscription/snapshot through the UI adapter, and its route catalogue has no File Manager or Settings-category parameter contract. Product UI must not paper over these gaps by treating its browser history as production authority. Agree the route mapping, File Manager/settings route semantics, and host Back/change notification surface with Core before enabling production navigation injection.
