@@ -109,32 +109,6 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
 - [ ] Complete gateway/service integration, revocation, lifecycle, async-operation, event-subscription, and end-to-end contract tests; current unit coverage exercises the internal foundations but does not establish full production integration.
 
-
-## Current implementation snapshot (2026-12-21)
-
-This snapshot separates implemented internal foundations from unfinished product integration. It is based on the current `core-platform` source and the successful CI workflows for commit `ff55b83a1320ede0206f29b3bbdb5d6802309c5d`.
-
-### Implemented internal foundations with passing CI coverage
-- Vite/Vanilla JavaScript scaffold and Node built-in unit-test setup.
-- Host service registry and capability authority with host-issued runtime contexts, grant checks, revocation, and identity derivation.
-- Request/response Host API gateway with versioned service/method resolution, capability enforcement, host-provided argument and result validators, safe bounded JSON cloning, request/response payload limits, and configurable per-app/per-service request windows.
-- Mini-app runtime manager with serialized lifecycle transitions, startup/lifecycle timeout handling, late-start cleanup, failed-resume recovery, and defensive stop/stopAll cleanup.
-- Validated built-in mini-app registry foundation.
-- Host runtime readiness/cleanup coordinator and branded UI adapter boundary.
-- Internal navigation service bridge, fixed route catalogue, serialized navigation coordinator, in-memory history, and bounded Back-handler arbitration hooks.
-- Browser test/build and temporary Android debug-APK smoke-build jobs pass on the recorded commit.
-
-### Not yet complete
-- Production bootstrap composition of the runtime manager, registry, gateway, navigation coordinator, and UI.
-- Public mini-app-facing Host API facade and concrete production service implementations (including storage, notifications, theme, and logging).
-- Async operation handles, progress reporting, cancellation, operation timeouts, and lifecycle-bound event subscriptions.
-- Persistent app-scoped storage, consent/grant persistence, and full service-level defense-in-depth.
-- Built-in mini-app bundles and their user-facing screens.
-- Committed Android project, Android 10/device compatibility checks, emulator/physical-device testing, and release signing.
-- Full UI/core branch integration; `product-ui` remains a separate workstream.
-
-A passing CI workflow confirms only the checks it runs. It does not prove production integration, Android 10 compatibility, physical-device behavior, or a hardened JavaScript sandbox.
-
 ## Phase 3 — First-party mini-apps
 
 - [ ] Implement File Manager, Settings, App Library, Theme Studio, and Sakura Customizer.
