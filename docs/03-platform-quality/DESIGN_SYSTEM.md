@@ -295,14 +295,14 @@ Before tokens are treated as final:
 
 The first browser-first shell establishes the following provisional implementation baseline:
 
-- Semantic dark/light theme variables for background, surfaces, text, borders, accent, and supporting accent.
-- Sakura-inspired dark default with pink accent, plus a manually selected light theme.
+- Semantic theme variables for background, surfaces, text, borders, primary accent, and supporting accents.
+- Sakura pink (default) and Monochrome near-black themes; Light mode is deferred.
 - Shared spacing-independent radius and motion tokens; exact values remain provisional.
-- Responsive host header, Home landing surface, quick-access panels, floating navigation pill, and Settings drawer.
-- Reduced-motion CSS handling and safe-area-aware positioning for the fixed navigation control.
-- Navigation destinations currently render foundation placeholders. They are not connected to a runtime, app registry, settings service, or mini-app manager.
+- Responsive mobile host shell, Home dashboard prototype, App Library preview, Settings overview/category previews, drawer-based Quick Settings preview, separate Notifications preview, and File Manager mock demo.
+- Reduced-motion CSS handling, safe-area-aware positioning, and browser navigation interactions.
+- These remain browser-preview surfaces. Product UI has not adopted Core's injected navigation/preferences adapter or production host lifecycle composition.
 
-The implementation is a visual/interaction scaffold only. It does not claim native Android behavior, persistent platform settings, Sakura startup coordination, or completed accessibility/device validation. Replace local browser persistence with the host-owned Personalization Service when that contract is implemented.
+The implementation is a visual/interaction scaffold only. Theme selection is currently persisted through the Product UI browser localStorage adapter; it is not yet connected to a host-owned Personalization Service. Sakura startup rendering exists in Product UI, but its initialization barrier still uses a browser-preview placeholder rather than real Core host readiness. No native Android behavior or completed accessibility/device validation is claimed.
 
 
 #### Product UI implementation note — App Library
