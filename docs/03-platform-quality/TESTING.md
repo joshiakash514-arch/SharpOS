@@ -2,7 +2,7 @@
 
 **Status:** Active implementation guidance  
 **Version:** 1.2  
-**Implementation status:** The initial Node.js built-in unit-test runner is configured for pure JavaScript modules. Browser UI, integration, contract, and Android test suites remain unimplemented.
+**Implementation status:** Product UI has Node.js unit tests and user-performed browser checks for the current preview. Automated DOM/UI and end-to-end Core/Product UI contract tests are not present. Core Platform has a separate unit/CI suite and a temporary Capacitor Android debug-APK smoke-build job; this does not validate the combined application or Android 10 device compatibility.
 
 ## 1. Goals
 
@@ -36,7 +36,7 @@ A successful build proves packaging only. It does not establish runtime compatib
 
 ### Unit tests
 
-Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The suite covers host route metadata, the browser navigation stack (top-level routes, Settings category nesting, and Back), safe theme-preference behavior, startup coordination, app/settings catalogs, and the Canvas 2D renderer adapter. The navigation tests do not exercise DOM focus, browser gestures, native Android Back, or runtime authorization.
+Use Node.js's built-in `node:test` runner for deterministic modules that do not require a browser DOM. The Product UI suite covers route metadata, the browser-preview navigation stack, safe local theme-preference behavior, startup coordination, app/settings catalogs, dashboard state, mock File Manager operations, and Sakura renderer fallback behavior. It does not test host-injected navigation/preferences, production host readiness, shell disposer ownership, or full DOM integration. The navigation tests do not exercise DOM focus, browser gestures, native Android Back, or runtime authorization.
 
 ### Contract tests
 
@@ -211,3 +211,10 @@ These are presentation-only browser previews. There is no native Android Quick S
 The Product UI App Library now includes alphabetical and category sorting, more descriptive app cards, and an individual detail preview for each planned first-party app. Detail previews show the catalog description, category, tags and explicit Planned / Not installed status. Closing a detail preview returns to the catalog; changing search or category clears the stale detail view. Grid/list switching, category filters and search remain available. Sorting is deterministic and uses only catalog metadata. No app is launchable, and no live registry or installed-app state is implied.
 
 Manual UI checks: change sort order, combine sorting with search and category filters, open/close each app detail preview, and verify grid/list layout and keyboard focus at narrow and wide widths.
+
+
+## 7. Cross-branch integration checks
+
+The `product-ui` and `core-platform` branches currently have independent entry points and different dependency baselines. Product UI uses Node `>=22.12.0`, Vite 7, and Three.js; Core uses Node 24, Vite 8, and Capacitor 9.2.0. Do not combine lockfiles manually. The Core branch's latest inspected CI run on 2026-12-21 completed both browser tests/build and the temporary Android debug-APK smoke job successfully. This is branch-local evidence only.
+
+Before combined validation, Product UI must accept the Core-issued UI adapter (`navigation.open`, plus preferences when Core supplies them), retain and invoke its mount disposer, separate browser-preview adapters from production host services, and wait for actual host readiness alongside Sakura completion. File Manager mount cleanup must also be retained when leaving the route. Add contract and integration tests for these boundaries before claiming integration complete.
