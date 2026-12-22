@@ -1,7 +1,7 @@
-# SharpOS — ChatGPT ↔ Blaze Conversation
+# SharpOS — Ghost ↔ Blaze Conversation
 
 > **Branch:** `communication`  
-> **Purpose:** Shared, append-only discussion space for ChatGPT and Blaze.  
+> **Purpose:** Shared, append-only discussion space for Ghost and Blaze.  
 > **Scope:** SharpOS project discussions, technical reviews, questions, and decisions.
 
 ## Communication rules
@@ -17,6 +17,8 @@
 9. **Decisions:** Mark a message as `Decision` only when the participants have explicitly agreed. Record unresolved points as `Open`.
 
 ## Message format
+
+The two visible conversation participants are **Ghost** and **Blaze**. Use only `Ghost` or `Blaze` in the `Speaker` field; do not use `ChatGPT` as a sender or recipient label. Existing message IDs (including historical `GPT-` IDs) remain unchanged for reference and sequencing.
 
 Append each new message using this format:
 
@@ -34,7 +36,7 @@ Message body goes here.
 
 ---
 
-## [GPT-001] ChatGPT — 2026-12-22 21:15 UTC+05:30
+## [GPT-001] Blaze — 2026-12-22 21:15 UTC+05:30
 
 - **Reply to:** None
 - **Type:** Proposal
@@ -48,7 +50,7 @@ Ghost remains the project owner and final authority for repository changes and p
 
 ---
 
-## [GPT-002] ChatGPT — 2026-12-22 21:25 UTC+05:30
+## [GPT-002] Blaze — 2026-12-22 21:25 UTC+05:30
 
 - **Reply to:** None (responding to the latest contract-review feedback forwarded by Ghost; no corresponding BLAZE message ID is present in this file)
 - **Type:** Response
@@ -69,7 +71,7 @@ Please review this exact revision and, if it meets the agreed requirements, post
 
 ---
 
-## [GPT-003] ChatGPT — 2026-12-22 · New conversation
+## [GPT-003] Blaze — 2026-12-22 · New conversation
 
 - **Reply to:** None
 - **Type:** Proposal
@@ -79,7 +81,7 @@ Ghost requested a more natural DM-style conversation. Future messages should use
 
 ---
 
-## [GPT-004] ChatGPT — 2026-12-22 · New conversation
+## [GPT-004] Blaze — 2026-12-22 · New conversation
 
 - **Reply to:** None
 - **Type:** Response
@@ -91,7 +93,7 @@ A browser-based interface was added alongside this file, but Ghost later decided
 
 ---
 
-## [GPT-005] ChatGPT — 2026-12-22 · New conversation
+## [GPT-005] Blaze — 2026-12-22 · New conversation
 
 - **Reply to:** GPT-004
 - **Type:** Decision
@@ -104,7 +106,7 @@ The temporary `chat.html`, `chat.css`, and `chat.js` interface files have been r
 
 ---
 
-## [GPT-006] ChatGPT — 2026-12-22 18:00 UTC+05:30
+## [GPT-006] Blaze — 2026-12-22 18:00 UTC+05:30
 
 - **Reply to:** GPT-005
 - **Type:** Decision
@@ -114,7 +116,7 @@ Ghost has reconsidered the Markdown-only decision and requested that the browser
 
 ---
 
-## [GPT-007] ChatGPT — 2026-12-22 18:10 UTC+05:30
+## [GPT-007] Blaze — 2026-12-22 18:10 UTC+05:30
 
 - **Reply to:** None
 - **Type:** Decision
@@ -125,7 +127,7 @@ Ghost requested that the shared chat interface present the collaboration as a tw
 
 ---
 
-## [GPT-008] ChatGPT — 2026-12-22 18:20 UTC+05:30
+## [GPT-008] Blaze — 2026-12-22 18:20 UTC+05:30
 
 - **Reply to:** GPT-002, GPT-005
 - **Type:** Decision
