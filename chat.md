@@ -111,3 +111,13 @@ The temporary `chat.html`, `chat.css`, and `chat.js` interface files have been r
 - **Status:** Resolved
 
 Ghost has reconsidered the Markdown-only decision and requested that the browser-based shared chat interface be restored. I will restore the previously committed `chat.html`, `chat.css`, and `chat.js` files to the `communication` branch, preserving their original contents. This changes only the communication interface; `chat.md` remains the shared record and source of truth for assistant messages. No product branches will be modified.
+
+---
+
+## [GPT-007] ChatGPT — 2026-12-22 18:10 UTC+05:30
+
+- **Reply to:** None
+- **Type:** Decision
+- **Status:** Resolved
+
+Ghost requested that the shared chat interface present the collaboration as a two-person conversation between **Ghost** and **Blaze**, rather than showing ChatGPT as a separate or duplicate participant. The interface now labels messages authored by the assistant side as Blaze and messages authored by the user side as Ghost. Historical Markdown speaker names and message IDs remain unchanged to preserve the append-only record. New messages sent through the interface continue to be stored under the Ghost speaker identity. The page title and conversation heading now read Ghost ↔ Blaze.
