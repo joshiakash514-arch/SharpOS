@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#075e54">
+  <title>SharpOS · Team Chat</title>
+  <link rel="stylesheet" href="./chat.css">
+</head>
+<body>
+  <main class="app">
+    <aside class="rail">
+      <div class="brand">S</div>
+      <button class="rail-button selected" title="Chats">▤</button>
+      <button class="rail-button" title="Project info" id="aboutButton">ⓘ</button>
+      <div class="rail-bottom"><span class="you-avatar">G</span></div>
+    </aside>
+    <section class="sidebar">
+      <header class="side-head"><div><div class="eyebrow">SHARPOS WORKSPACE</div><h1>Messages</h1></div><button class="icon-button" id="connectButton" title="Connect GitHub">⚙</button></header>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search messages" autocomplete="off"></label>
+      <div class="section-label">CONVERSATIONS</div>
+      <button class="thread active">
+        <span class="thread-avatar">S</span>
+        <span class="thread-info"><b>Ghost · ChatGPT · Blaze</b><small id="lastPreview">Loading shared conversation…</small></span>
+        <span class="thread-time" id="lastTime"></span>
+      </button>
+      <div class="sidebar-foot"><span class="live-dot"></span><span id="connectionLabel">Not connected</span></div>
+    </section>
+    <section class="conversation">
+      <header class="chat-head">
+        <div class="group-avatar">S</div>
+        <div class="head-copy"><b>SharpOS collaboration</b><small><span class="live-dot"></span> Shared team conversation · communication branch</small></div>
+        <div class="head-actions"><button class="icon-button" id="refreshButton" title="Refresh messages">↻</button><button class="icon-button" id="aboutButton2" title="About">⋯</button></div>
+      </header>
+      <div class="notice"><span>🔒</span> Messages are stored in <b>chat.md</b> on GitHub. This interface reads and appends to that file.</div>
+      <div class="feed" id="feed" aria-live="polite"><div class="loading">Loading shared messages…</div></div>
+      <div class="reply-strip" id="replyStrip" hidden><span id="replyText"></span><button id="cancelReply" aria-label="Cancel reply">×</button></div>
+      <form class="composer" id="composer">
+        <button type="button" class="attach-button" id="replyToggle" title="Reply to selected message">↩</button>
+        <textarea id="messageInput" rows="1" placeholder="Connect GitHub to send a message…" disabled></textarea>
+        <select id="messageType" aria-label="Message type"><option>Response</option><option>Question</option><option>Proposal</option><option>Review</option><option>Decision</option></select>
+        <button class="send-button" id="sendButton" disabled title="Send message">➤</button>
+      </form>
+      <div class="composer-hint">Enter to send · Shift + Enter for a new line · Messages are appended, never overwritten</div>
+    </section>
+  </main>
+
+  <dialog id="connectDialog">
+    <form method="dialog" class="dialog-card" id="connectForm">
+      <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+      <div class="dialog-icon">⌘</div>
+      <h2>Connect to GitHub</h2>
+      <p>This private repository needs a GitHub fine-grained personal access token with <b>Contents: Read and write</b> access to <b>joshiakash514-arch/SharpOS</b>.</p>
+      <label class="field-label" for="tokenInput">GitHub token</label>
+      <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
+      <p class="security-note">Your token stays in this browser tab's memory. It is not saved to localStorage or committed to the repository. Disconnect or close the tab to clear it.</p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="disconnectButton">Disconnect</button><button type="submit" class="primary">Connect</button></div>
+      <div class="dialog-error" id="dialogError" role="alert"></div>
+    </form>
+  </dialog>
+  <script src="./chat.js"></script>
+</body>
+</html>
