@@ -127,13 +127,13 @@ The host may attach the calling mini-app ID and may filter or limit logs. Sensit
 ## 5. Lifecycle contract
 
 The host controls mini-app lifecycle. The runtime may notify a mini-app through documented callbacks such as:
-- `onStart(context)`
+- `onStart({ api, signal })` — the host supplies an `AbortSignal` and aborts it if startup times out.
 - `onPause()`
 - `onResume()`
 - `onStop()`
 - `onDestroy()`
 
-These names are provisional until the lifecycle specification is finalized. Mini-apps must release listeners, timers, subscriptions, and other resources when stopped or destroyed.
+These names are provisional until the lifecycle specification is finalized. Startup hooks must observe the supplied cancellation signal and stop pending work when aborted. The host cannot forcibly terminate arbitrary JavaScript that ignores cancellation; such hooks must not perform late side effects after timeout. Mini-apps must release listeners, timers, subscriptions, and other resources when stopped or destroyed.
 
 ## 6. Errors
 
