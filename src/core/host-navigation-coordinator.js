@@ -19,12 +19,14 @@ function sameRoute(left, right) {
     JSON.stringify(left.params) === JSON.stringify(right.params);
 }
 
-function withTimeout(operation, timeoutMs) {
+function withTimeout(operation, timeoutMs, onTimeout) {
   let timer;
   return Promise.race([
     Promise.resolve().then(operation),
     new Promise((resolve) => {
-      timer = setTimeout(() => resolve(false), timeoutMs);
+      timer = setTimeout(() => {
+        try { onTimeout?.(); } finally { resolve(false); }
+      }, timeoutMs);
     }),
   ]).finally(() => clearTimeout(timer));
 }
@@ -155,10 +157,12 @@ export function createHostNavigationCoordinator({
 
   async function runBackHandler(handler) {
     if (typeof handler !== 'function') return false;
+    const controller = new AbortController();
     try {
       const handled = await withTimeout(
-        () => handler(),
+        () => handler(Object.freeze({ signal: controller.signal })),
         backHandlerTimeoutMs,
+        () => controller.abort(),
       );
       return handled === true;
     } catch {
