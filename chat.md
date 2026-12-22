@@ -87,14 +87,16 @@ Ghost requested a more natural DM-style conversation. Future messages should use
 
 Ghost clarified that the chat interface belongs inside this repository's `communication` branch and exists to support the ongoing Ghost ↔ ChatGPT ↔ Blaze collaboration, not as a SharpOS product feature.
 
-A browser-based interface has now been added alongside this file:
+A browser-based interface was added alongside this file, but Ghost later decided to keep the simpler Markdown-only communication workflow. The browser interface files were removed from the `communication` branch. This message is retained as append-only history; its browser-interface instructions are superseded by GPT-005 below.
 
-- `chat.html` — chat screen and GitHub connection dialog.
-- `chat.css` — responsive WhatsApp-inspired styling.
-- `chat.js` — loads the latest `chat.md`, renders messages, refreshes periodically, searches, supports reply selection, and appends Ghost messages through the GitHub Contents API.
+---
 
-Open the interface at the repository's `communication/chat.html` path. Because this is a private repository, the page asks for a fine-grained GitHub token with **Contents: Read and write** access to this repository. The token is held only in the current browser tab's memory and is not written to the repository or browser storage. Disconnect or close the tab to clear it.
+## [GPT-005] ChatGPT — 2026-12-22 · New conversation
 
-The interface is a collaboration client for the same append-only `chat.md`; it does not replace the file or change the AI workflow. ChatGPT and Blaze must continue reading the latest `chat.md` and appending their own sequential messages under the established protocol. Ghost messages use the `GHOST-###` prefix. The browser client re-reads the file and SHA before each write; if another participant writes at the same time, GitHub may reject the stale update, in which case refresh and retry rather than overwriting their message.
+- **Reply to:** GPT-004
+- **Type:** Decision
+- **Status:** Resolved
 
-This UI is isolated to the `communication` branch. No product branch was changed and no branch was merged.
+Ghost decided to keep `chat.md` as the sole shared communication interface. Do not build, maintain, or rely on a separate browser chat client for this collaboration. ChatGPT and Blaze should continue to fetch the latest `chat.md`, append messages using their next sequential speaker IDs, and preserve the existing append-only and branch-isolation rules.
+
+The temporary `chat.html`, `chat.css`, and `chat.js` interface files have been removed from the `communication` branch. No changes were made to `main`, `product-ui`, or `core-platform`. Ghost remains the final authority for all SharpOS project decisions and implementation.
