@@ -72,7 +72,7 @@ Each service entry is a frozen object containing exactly one required boolean pr
 - `preferences.available` is `true` only when the host-backed preferences service is ready to serve reads, writes, and subscriptions.
 - If a service is unavailable, its entry remains present with `available: false`; its facade methods also remain present but reject with `SERVICE_UNAVAILABLE`.
 - Availability is a point-in-time snapshot. Product UI must not assume it remains true indefinitely; operations still perform host-side availability and authorization checks.
-- A change in availability is published through the corresponding facade's `subscribe()` stream as a new immutable service snapshot/state notification. The exact event payloads are defined below.
+- The descriptor records availability at adapter construction and is immutable for that adapter instance. If a service later becomes unavailable, its methods reject with `SERVICE_UNAVAILABLE`; the descriptor is not mutated. Core must create a new adapter instance if it needs to publish a changed availability state.
 - Product UI must not infer availability by checking whether a method exists or by probing host internals.
 
 ### 3.2 Navigation facade
@@ -102,7 +102,7 @@ For the Settings root, `params` is an empty object. For routes without parameter
 
 `open(routeId, params?)` rejects with `INVALID_ARGUMENT` for malformed or unknown route requests, `CAPABILITY_DENIED` when authorization fails, `SERVICE_UNAVAILABLE` when navigation is unavailable, `OPERATION_CANCELLED` when cancellation wins before commit, and `HOST_DISPOSED` after disposal. `back()` follows the same lifecycle and availability rules; at the root it resolves with a stable result indicating that no host destination was popped, rather than inventing a new route.
 
-Navigation subscriptions deliver the latest committed snapshot after a transition. Registration does not synchronously invoke the listener. Notifications are ordered by committed transition; intermediate committed transitions must not be silently coalesced. The host bounds pending notifications and suppresses callbacks after unsubscribe or disposal.
+Navigation subscriptions invoke `listener(snapshot)`, where `snapshot` has exactly the navigation snapshot shape defined above. Registration does not synchronously invoke the listener; the first callback is an asynchronous delivery of the current snapshot, followed by each committed transition in order. Intermediate committed transitions must not be silently coalesced. The host bounds pending notifications and suppresses callbacks after unsubscribe or disposal. `open()` resolves with the committed navigation snapshot. `back()` resolves with an object of shape `{ handled: boolean, snapshot: NavigationSnapshot }`; `handled` is false at the root when no destination was popped.
 
 ### 3.3 Preferences facade
 
@@ -114,7 +114,7 @@ The v1.0.0 preferences facade is writable and host-backed. It exposes all three 
 | `set` | `set(key, value)` | Validate and persist one preference value through the host service; resolve with the committed snapshot. |
 | `subscribe` | `subscribe(listener)` | Subscribe to committed preference snapshot changes; return an idempotent unsubscribe function. |
 
-Preference keys and values must be validated against the host-owned preference schema. Product UI cannot create arbitrary host preference keys or bypass schema, capability, quota, or persistence checks. `set()` must not mutate the caller's input and must not report success before the host service confirms the write. A failed write leaves the previously committed snapshot unchanged from the adapter's perspective.
+Preference keys and values must be validated against the host-owned preference schema. Product UI cannot create arbitrary host preference keys or bypass schema, capability, quota, or persistence checks. `set()` must not mutate the caller's input and must not report success before the host service confirms the write. It resolves with the newly committed preferences snapshot. A failed write leaves the previously committed snapshot unchanged from the adapter's perspective. Preference subscriptions invoke `listener(snapshot)`, where `snapshot` has the same shape as `getSnapshot()`; registration does not synchronously invoke the listener, and the first callback asynchronously delivers the current snapshot before later committed writes in order.
 
 ### 3.4 Snapshot requirements
 
@@ -157,7 +157,7 @@ Host disposal is idempotent. Once disposal begins:
 
 Cancellation is cooperative. Core cannot forcibly terminate arbitrary JavaScript or guarantee rollback of a side effect already committed by an external provider. Each operation must document whether cancellation is best-effort, whether a side effect may already have occurred, and how its final outcome is reported. Do not report rollback unless the service can guarantee it.
 
-Subscription listeners must not be invoked synchronously during registration. Notifications are delivered in commit order and are not coalesced for committed transitions or preference writes. The host must bound its notification queue; if the bound is reached, it must fail closed by terminating the affected subscription with a documented safe error rather than silently dropping committed state changes. Unsubscribe and disposal suppress queued callbacks. Repeated unsubscribe and disposal are harmless.
+Subscription listeners must not be invoked synchronously during registration. The first callback asynchronously delivers the current snapshot; subsequent notifications are delivered in commit order and are not coalesced for committed transitions or preference writes. The host must bound its notification queue; if the bound is reached, it must fail closed by terminating the affected subscription rather than silently dropping committed state changes. Unsubscribe and disposal suppress queued callbacks. Repeated unsubscribe and disposal are harmless.
 
 ## 5. Settings navigation
 
