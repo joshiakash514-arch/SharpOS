@@ -139,7 +139,7 @@ The first implementation must document its chosen policy. It must not imply inde
 - Ignore or safely coalesce duplicate requests where appropriate.
 - Do not allow stale callbacks from a stopped instance to mutate a newly launched instance.
 - Associate service subscriptions and resources with the runtime instance that created them.
-- Apply timeouts to startup and cleanup operations. If a trusted runtime factory resolves after its startup timeout, abort its signal and destroy any late-created runtime; timeout races must not leave resources alive.
+- Apply timeouts to startup and cleanup operations. The runtime factory and `onStart` hook receive an `AbortSignal`; abort it when startup times out. If a trusted runtime factory resolves after its startup timeout, destroy any late-created runtime. Hooks must observe cancellation and stop pending work; the host cannot forcibly terminate arbitrary JavaScript that ignores its signal.
 - Record diagnostic errors without exposing secrets or sensitive user data.
 - Do not automatically retry a failing app in an unbounded loop.
 
@@ -147,7 +147,7 @@ The first implementation must document its chosen policy. It must not imply inde
 
 The lifecycle hooks described here are conceptual and align with the provisional hooks in [HOST_API.md](./HOST_API.md): `onStart`, `onPause`, `onResume`, `onStop`, and `onDestroy`.
 
-This document defines expected behavior, not final JavaScript signatures. The Host API specification must be updated if implementation reveals a necessary change. Lifecycle hooks do not grant additional capabilities.
+The runtime manager currently invokes `onStart({ api, signal })`; the signal is aborted when startup times out. Other lifecycle hook signatures remain provisional. A timed-out hook may continue executing if it ignores cancellation, so hooks must cooperate with the signal and avoid late side effects. Lifecycle hooks do not grant additional capabilities.
 
 ## 11. Security considerations
 
