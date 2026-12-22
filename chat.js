@@ -82,12 +82,16 @@
       };
     });
   };
-  const roleFor = (speaker) => {
+  // The interface presents this as a two-person collaboration: Ghost and Blaze.
+  // Historical "ChatGPT" entries are displayed as Blaze; their stored Markdown
+  // speaker names and message IDs remain unchanged for append-only history.
+  const displayName = (speaker) => {
     const value = speaker.toLowerCase();
-    if (value.includes("blaze")) return "blaze";
-    if (value.includes("ghost")) return "ghost";
-    return "gpt";
+    if (value.includes("ghost")) return "Ghost";
+    if (value.includes("blaze") || value.includes("chatgpt") || value.includes("gpt")) return "Blaze";
+    return speaker;
   };
+  const roleFor = (speaker) => displayName(speaker).toLowerCase();
   const renderBody = (value) => {
     // Render a deliberately small, safe Markdown subset; all raw HTML is escaped.
     let safe = escapeHTML(value);
@@ -117,7 +121,7 @@
           ? '<div class="reply-preview"><b>↩ ' + escapeHTML(message.reply) + '</b><span>Reply in shared thread</span></div>' : "";
         return separator + '<article class="message-row" data-id="' + escapeHTML(message.id) + '">' +
           '<span class="avatar ' + role + '">' + (role === "ghost" ? "G" : role === "blaze" ? "B" : "AI") + "</span>" +
-          '<div class="message"><div class="sender">' + escapeHTML(message.speaker) +
+          '<div class="message"><div class="sender">' + escapeHTML(displayName(message.speaker)) +
           '<span class="message-id">' + escapeHTML(message.id) + "</span></div>" + reply +
           '<div class="message-body">' + renderBody(message.body) + "</div>" +
           '<footer class="message-footer"><span class="msg-status ' + statusClass + '">' + escapeHTML(message.status) + " · " + escapeHTML(message.type) + "</span>" +
@@ -127,14 +131,14 @@
         const item = messages.find((message) => message.id === row.dataset.id);
         if (item) {
           selectedReply = item.id;
-          $("#replyText").textContent = "Replying to " + item.id + " · " + item.speaker;
+          $("#replyText").textContent = "Replying to " + item.id + " · " + displayName(item.speaker);
           $("#replyStrip").hidden = false;
           $("#messageInput").focus();
         }
       }));
     }
     const last = messages[messages.length - 1];
-    $("#lastPreview").textContent = last ? last.speaker + ": " + last.body.replace(/\s+/g, " ").slice(0, 55) : "No messages yet";
+    $("#lastPreview").textContent = last ? displayName(last.speaker) + ": " + last.body.replace(/\s+/g, " ").slice(0, 55) : "No messages yet";
     $("#lastTime").textContent = last ? timeLabel(last.timestamp) : "";
     $("#connectionLabel").textContent = token ? "Connected · " + messages.length + " messages" : "Not connected";
     document.querySelector(".sidebar-foot .live-dot").classList.toggle("connected", !!token);
