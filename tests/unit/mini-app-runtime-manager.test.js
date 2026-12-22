@@ -170,6 +170,34 @@ test('cleans up failed startup and restores the previously foreground app', asyn
   ]);
 });
 
+test('aborts a timed-out startup hook and revokes its runtime context', async () => {
+  let finishStart;
+  let startupSignal;
+  let destroyed = 0;
+  const { manager, revoked } = setup({
+    startupTimeoutMs: 5,
+    createRuntime: async () => ({
+      onStart: ({ signal }) => {
+        startupSignal = signal;
+        return new Promise((resolve) => { finishStart = resolve; });
+      },
+      onDestroy: async () => { destroyed += 1; },
+    }),
+  });
+
+  await assert.rejects(manager.start('com.sharpos.notes'), { code: 'STARTUP_TIMEOUT' });
+  assert.equal(startupSignal.aborted, true);
+  assert.equal(revoked.length, 1);
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+  assert.equal(manager.foregroundAppId, null);
+
+  finishStart();
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(destroyed, 1);
+  assert.equal(manager.getSnapshot('com.sharpos.notes').state, 'stopped');
+});
+
 test('rejects invalid runtime factories and enforces startup timeout', async () => {
   const invalid = setup({ createRuntime: async () => null });
   await assert.rejects(invalid.manager.start('com.sharpos.notes'), { code: 'STARTUP_FAILED' });
