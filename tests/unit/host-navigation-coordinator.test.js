@@ -116,6 +116,23 @@ test('falls through when a Back handler fails or exceeds its timeout', async () 
   assert.equal(result.status, 'at-root');
 });
 
+test('aborts a timed-out Back handler before falling through to host history', async () => {
+  let receivedSignal;
+  const { coordinator } = fixture({
+    backHandlerTimeoutMs: 5,
+    backHandlers: {
+      dismissOverlay: ({ signal }) => {
+        receivedSignal = signal;
+        return new Promise(() => {});
+      },
+    },
+  });
+
+  const result = await coordinator.back();
+  assert.equal(result.status, 'at-root');
+  assert.equal(receivedSignal.aborted, true);
+});
+
 test('reports root Back without silently exiting the host', async () => {
   const { coordinator } = fixture();
   assert.deepEqual(await coordinator.back(), {
