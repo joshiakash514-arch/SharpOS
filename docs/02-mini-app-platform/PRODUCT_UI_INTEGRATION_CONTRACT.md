@@ -1,12 +1,12 @@
 # Product UI ↔ Core Integration Contract
 
-**Contract revision:** 2 (proposed; pending joint approval)  
+**Contract revision:** 2 (revised; pending final joint approval)  
 **Product UI adapter contract:** 1.0.0 (proposed)  
 **Host API major version:** 1  
 **Preference service version:** 1  
-**Status:** Design agreement recorded; implementation not authorized by this document.
+**Status:** Revised to incorporate Product UI review; implementation remains on hold pending final joint approval.
 
-This document records the cross-branch decisions agreed by the Core and Product UI owners. It defines the integration boundary and unresolved implementation details. It does not claim that proposed services, registrations, or routes are implemented.
+This document records the cross-branch decisions agreed by the Core and Product UI owners. It defines the integration boundary and implementation requirements. It does not claim that proposed services, registrations, or routes are implemented.
 
 ## 1. Version domains
 
@@ -40,43 +40,109 @@ Core must not authorize the proposed ID as registered until a real manifest and 
 
 Core injects a narrow, host-owned adapter into Product UI. Product UI must not receive the service registry, capability authority, raw native plugin handles, or unrestricted filesystem access.
 
-The v1.0.0 adapter surface is:
+The adapter object has this exact top-level shape:
 
 | Member | Contract |
 | --- | --- |
 | `contractVersion` | Exact string `1.0.0` |
-| `navigation.open(routeId, params?)` | Request host navigation; Core validates route and parameters and owns history |
-| `preferences.getSnapshot()` | Return a fresh, deeply immutable preferences snapshot |
-| `preferences.subscribe(listener)` | Subscribe to validated snapshot changes; return an idempotent unsubscribe function |
+| `availability` | Immutable availability descriptor defined in section 3.1 |
+| `navigation` | Immutable navigation facade defined in section 3.2 |
+| `preferences` | Immutable preferences facade defined in section 3.3 |
 
-The adapter and its exposed namespaces are immutable. Functions are host-issued facades; their presence does not bypass authorization, validation, or lifecycle checks. Core must not expose optional capabilities as apparently available methods when the corresponding service is unavailable. If preferences are unavailable, the adapter contract must expose that state explicitly through a documented capability/availability descriptor rather than allowing Product UI to probe internals. The exact descriptor shape must be finalized in the adapter schema before implementation.
+All four members are always present. A facade does not imply that its backing service is currently available; Product UI must check the corresponding availability descriptor. Calls made while a service is unavailable reject with `SERVICE_UNAVAILABLE`. Calls made after host disposal reject with `HOST_DISPOSED`. The adapter and its exposed namespaces are immutable. Functions are host-issued facades; their presence does not bypass authorization, validation, or lifecycle checks.
 
-### 3.1 Snapshot requirements
+### 3.1 Availability descriptor
 
-A preference snapshot must be JSON-compatible and deeply immutable:
+The exact v1.0.0 descriptor shape is:
+
+```js
+{
+  navigation: {
+    available: true
+  },
+  preferences: {
+    available: true
+  }
+}
+```
+
+Each service entry is a frozen object containing exactly one required boolean property, `available`. The descriptor and nested entries are deeply immutable. No additional properties, reason strings, provider details, or internal error information are exposed in v1.0.0.
+
+- `navigation.available` is `true` only when the host navigation coordinator is ready to accept requests.
+- `preferences.available` is `true` only when the host-backed preferences service is ready to serve reads, writes, and subscriptions.
+- If a service is unavailable, its entry remains present with `available: false`; its facade methods also remain present but reject with `SERVICE_UNAVAILABLE`.
+- Availability is a point-in-time snapshot. Product UI must not assume it remains true indefinitely; operations still perform host-side availability and authorization checks.
+- A change in availability is published through the corresponding facade's `subscribe()` stream as a new immutable service snapshot/state notification. The exact event payloads are defined below.
+- Product UI must not infer availability by checking whether a method exists or by probing host internals.
+
+### 3.2 Navigation facade
+
+The v1.0.0 navigation facade exposes all four agreed methods:
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `open` | `open(routeId, params?)` | Validate and request a host-owned navigation transition. Resolves after the transition is accepted and committed. |
+| `back` | `back()` | Request the normal host Back operation. Resolves with the host navigation result. |
+| `getSnapshot` | `getSnapshot()` | Return a fresh, detached, deeply immutable navigation snapshot. |
+| `subscribe` | `subscribe(listener)` | Subscribe to navigation snapshot changes; return an idempotent unsubscribe function. |
+
+The navigation snapshot is a frozen JSON-compatible object with this v1.0.0 shape:
+
+```js
+{
+  current: {
+    routeId: "settings.root",
+    params: { categoryId: "appearance" }
+  },
+  canGoBack: true
+}
+```
+
+For the Settings root, `params` is an empty object. For routes without parameters, it is also an empty object. The snapshot reports the current destination and whether host Back can navigate; it does not expose the full history stack or internal coordinator state.
+
+`open(routeId, params?)` rejects with `INVALID_ARGUMENT` for malformed or unknown route requests, `CAPABILITY_DENIED` when authorization fails, `SERVICE_UNAVAILABLE` when navigation is unavailable, `OPERATION_CANCELLED` when cancellation wins before commit, and `HOST_DISPOSED` after disposal. `back()` follows the same lifecycle and availability rules; at the root it resolves with a stable result indicating that no host destination was popped, rather than inventing a new route.
+
+Navigation subscriptions deliver the latest committed snapshot after a transition. Registration does not synchronously invoke the listener. Notifications are ordered by committed transition; intermediate committed transitions must not be silently coalesced. The host bounds pending notifications and suppresses callbacks after unsubscribe or disposal.
+
+### 3.3 Preferences facade
+
+The v1.0.0 preferences facade is writable and host-backed. It exposes all three agreed methods:
+
+| Method | Signature | Behavior |
+| --- | --- | --- |
+| `getSnapshot` | `getSnapshot()` | Return a fresh, detached, deeply immutable preferences snapshot. |
+| `set` | `set(key, value)` | Validate and persist one preference value through the host service; resolve with the committed snapshot. |
+| `subscribe` | `subscribe(listener)` | Subscribe to committed preference snapshot changes; return an idempotent unsubscribe function. |
+
+Preference keys and values must be validated against the host-owned preference schema. Product UI cannot create arbitrary host preference keys or bypass schema, capability, quota, or persistence checks. `set()` must not mutate the caller's input and must not report success before the host service confirms the write. A failed write leaves the previously committed snapshot unchanged from the adapter's perspective.
+
+### 3.4 Snapshot requirements
+
+Navigation and preference snapshots must be JSON-compatible and deeply immutable:
 - Every nested object and array is immutable, not merely the top-level object.
-- The snapshot is detached from mutable host-owned state.
+- The snapshot is detached from mutable host-owned state and from caller-supplied values.
 - Mutating or retaining a previous snapshot cannot change later host state.
 - Each successful read returns a coherent snapshot, not a partially updated mixture.
 - Subscription notifications follow the same snapshot rules.
+- `getSnapshot()` returns a fresh snapshot object; object identity must not be used as a change detector.
 
 The service must reject or safely normalize unsupported values before exposing a snapshot. It must not expose accessors, symbols, cycles, non-finite numbers, mutable native objects, or references to internal stores.
 
-### 3.2 Preference errors
+### 3.5 Stable error codes
 
-Preference failures use stable uppercase machine-readable codes and safe human-readable messages.
+Adapter operations reject with stable uppercase machine-readable codes and safe human-readable messages.
 
 | Code | Meaning |
 | --- | --- |
 | `PREFERENCE_NOT_FOUND` | Requested preference key or documented preference resource does not exist |
-| `INVALID_ARGUMENT` | Key, value, or operation arguments fail validation |
+| `INVALID_ARGUMENT` | Key, value, route, or operation arguments fail validation |
 | `CAPABILITY_DENIED` | Caller lacks the required host grant |
-| `SERVICE_UNAVAILABLE` | Preference service is unavailable |
+| `SERVICE_UNAVAILABLE` | Required navigation or preferences service is unavailable |
 | `OPERATION_CANCELLED` | Operation was cancelled before successful completion |
 | `HOST_DISPOSED` | Operation was attempted after host disposal |
 | `INTERNAL_ERROR` | Unexpected failure without safe, more specific public classification |
 
-These are proposed preference-service codes, not a claim that the preference service or these errors are implemented. Existing Core gateway errors such as `INVALID_SERVICE_RESPONSE` and `RESPONSE_TOO_LARGE` remain applicable to invalid service output and oversized responses. Do not silently collapse distinct errors into success or a generic empty value.
+These are proposed adapter/service codes, not a claim that the preference service or all errors are implemented. Existing Core gateway errors such as `INVALID_SERVICE_RESPONSE` and `RESPONSE_TOO_LARGE` remain applicable to invalid service output and oversized responses. Do not silently collapse distinct errors into success or a generic empty value.
 
 ## 4. Disposal, cancellation, and subscriptions
 
@@ -84,14 +150,14 @@ Host disposal is idempotent. Once disposal begins:
 - New adapter operations must reject with `HOST_DISPOSED`.
 - Pending operations that support cancellation receive an abort signal and settle using their documented cancellation result, normally `OPERATION_CANCELLED`.
 - An operation that cannot be forcibly interrupted must not begin additional work or produce late externally visible side effects after observing cancellation.
-- Active subscriptions are removed automatically.
+- Active navigation and preference subscriptions are removed automatically.
 - Queued but not yet delivered callbacks are suppressed.
 - An unsubscribe function is safe to call more than once and after host disposal.
 - No subscription callback may be delivered after disposal has completed.
 
 Cancellation is cooperative. Core cannot forcibly terminate arbitrary JavaScript or guarantee rollback of a side effect already committed by an external provider. Each operation must document whether cancellation is best-effort, whether a side effect may already have occurred, and how its final outcome is reported. Do not report rollback unless the service can guarantee it.
 
-Subscription listeners must not be invoked synchronously during registration. Delivery ordering, coalescing, and queue bounds must be documented by the preference service before implementation.
+Subscription listeners must not be invoked synchronously during registration. Notifications are delivered in commit order and are not coalesced for committed transitions or preference writes. The host must bound its notification queue; if the bound is reached, it must fail closed by terminating the affected subscription with a documented safe error rather than silently dropping committed state changes. Unsubscribe and disposal suppress queued callbacks. Repeated unsubscribe and disposal are harmless.
 
 ## 5. Settings navigation
 
@@ -116,15 +182,20 @@ The eight existing Product UI Settings category IDs are preserved exactly:
 
 Each category is a host-owned nested Settings destination. Category navigation participates in the same host-owned history and Back behavior as other navigation. Product UI renders the selected category but does not maintain an independent authoritative navigation stack.
 
-### 5.1 Proposed coordinator representation
+### 5.1 Coordinator representation and transition policy
 
 The coordinator represents a Settings destination as a host route state with:
 - `routeId: "settings.root"`
 - `params: { categoryId: "<one of the eight exact IDs>" }`
 
-The Settings root is represented by `settings.root` with no `categoryId` parameter. A category entry is a distinct history entry. Opening a category from the root pushes that category; opening another category from a category pushes the new category unless the final navigation policy explicitly defines a replace operation. Back from a category returns to the previous host history entry. Back at the Settings root follows the existing host-history policy.
+The Settings root is represented by `settings.root` with no `categoryId` parameter. The transition policy is:
 
-The route coordinator, not Product UI, owns this state and history. The exact method for returning from a category to Settings root (push, replace, or parent-pop) must be settled in the navigation API before implementation; the invariant is that Back behavior is deterministic and host-owned.
+1. Settings root → category: **push** a category destination.
+2. Category → another category: **replace** the current category destination. Do not add another category entry to history.
+3. Back from a category: return to Settings root.
+4. Back from Settings root: follow normal host history.
+
+This policy keeps category navigation within host-owned history without requiring users to Back through every category they previously visited. The coordinator owns the stack and transition semantics; Product UI must not simulate these transitions in a separate authoritative stack.
 
 ### 5.2 Parameter validation
 
@@ -133,7 +204,9 @@ The route catalogue must validate:
 - `settings.root` with exactly one `categoryId` string for a category destination.
 - `categoryId` must exactly match one of the eight IDs listed above; no case folding, aliases, unknown IDs, extra keys, or coercion.
 - Parameters must satisfy the existing bounded JSON validation rules.
-- A category request must be rejected with a stable invalid-argument or not-found error if malformed or unknown.
+- A category request must be rejected with `INVALID_ARGUMENT` for malformed parameters and `PREFERENCE_NOT_FOUND` is not applicable to unknown categories; unknown category IDs reject with `INVALID_ARGUMENT`.
+
+The category-to-category replace operation must be explicit in the coordinator API, not inferred from a UI-side stack. The public adapter's `navigation.open()` applies the Settings policy automatically when opening a category while a category is already active. Opening a category from Settings root pushes it. Back from a category returns to the root according to the policy above.
 
 This is a proposed route contract. The current Core route catalogue accepts no parameters for `settings.root`; it does not yet implement category destinations. The current coordinator therefore must not be treated as already supporting this nested contract.
 
@@ -155,11 +228,12 @@ The existing Product UI mock method names and result shapes are provisional unti
 
 The following are agreed design requirements but are not implemented merely by approving this document:
 - Registering the File Manager manifest under `com.sharpos.file-manager`.
-- Implementing the preference service and its error codes.
-- Enforcing deep snapshot immutability at the preference service boundary.
+- Implementing the navigation facade methods and availability descriptor.
+- Implementing the writable preferences service and its error codes.
+- Enforcing deep snapshot immutability at navigation and preference service boundaries.
 - Lifecycle-bound subscription cleanup and suppression of queued callbacks.
-- Adapter contract version negotiation and availability descriptors.
-- Settings category route representation and exact transition semantics.
+- Adapter contract version negotiation.
+- Settings category route representation and push/replace/Back semantics.
 - Product UI integration with Core's production bootstrap.
 - Native SAF integration and production File Manager storage.
 
@@ -167,17 +241,20 @@ Core and Product UI should implement independently against this contract only af
 
 ## 9. Acceptance checklist before integration
 
-- [ ] Both branch owners approve this contract revision.
+- [ ] Both branch owners approve this revised contract.
 - [ ] Product UI manifest uses `com.sharpos.file-manager`; catalog-to-manifest identity mapping is explicit and tested.
-- [ ] Adapter exposes and checks contract version `1.0.0`.
-- [ ] Preference snapshot immutability tests cover nested objects and arrays and prove detachment from host state.
-- [ ] Preference error codes and message safety are tested.
-- [ ] Disposal tests cover pending operations, new calls after disposal, subscriptions, queued callbacks, and repeated unsubscribe/dispose.
+- [ ] Adapter exposes the exact `contractVersion`, `availability`, `navigation`, and `preferences` shape.
+- [ ] Availability descriptor tests cover available/unavailable states, immutability, and method behavior while unavailable.
+- [ ] Navigation tests cover `open()`, `back()`, `getSnapshot()`, and `subscribe()`, including validation, committed results, ordering, unsubscribe, and errors.
+- [ ] Preference tests cover `getSnapshot()`, `set()`, and `subscribe()`, including successful writes, validation, failed writes, committed snapshots, and errors.
+- [ ] Snapshot immutability tests cover nested objects and arrays and prove detachment from host state and caller input.
+- [ ] Error tests cover every stable code, safe messages, and correct distinctions between invalid input, denied capability, unavailable service, cancellation, and disposal.
+- [ ] Disposal tests cover pending operations, new calls after disposal, active subscriptions, queued callbacks, repeated unsubscribe, and repeated disposal.
 - [ ] Settings category IDs match the eight Product UI IDs exactly.
-- [ ] Coordinator tests cover category push/replace/parent behavior, Back, malformed parameters, unknown IDs, and history recovery.
+- [ ] Coordinator tests cover root-to-category push, category-to-category replace, Back from category to root, Back from root through normal host history, malformed parameters, unknown IDs, and history recovery.
 - [ ] File Manager local navigation remains app-local and does not pollute host history.
-- [ ] Cross-branch integration tests verify the adapter and route contract without exposing host internals.
+- [ ] Cross-branch integration tests verify the complete adapter and route contract without exposing host internals.
 
 ---
 
-**Approval status:** Proposed Contract v2. Core has recorded the agreed design direction, but this document is not final until both owners approve it. No implementation or Product UI branch changes are authorized by this proposal alone.
+**Approval status:** Revised Contract v2, incorporating Product UI review feedback. The contract is ready for final review but is not final until both owners explicitly approve it. No implementation or Product UI branch changes are authorized by this revision alone.
