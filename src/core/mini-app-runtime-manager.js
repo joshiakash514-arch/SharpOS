@@ -204,7 +204,9 @@ export function createMiniAppRuntimeManager({
       const instance = { app: Object.freeze({ ...app }), runtimeId, context, runtime, state: 'starting' };
       instances.set(appId, instance);
       await withTimeout(
-        () => typeof runtime.onStart === 'function' ? runtime.onStart(Object.freeze({ api })) : Promise.resolve(),
+        () => typeof runtime.onStart === 'function'
+          ? runtime.onStart(Object.freeze({ api, signal: controller.signal }))
+          : Promise.resolve(),
         startupTimeoutMs,
         'STARTUP_TIMEOUT',
         'Mini-app startup hook timed out.',
