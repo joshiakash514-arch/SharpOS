@@ -479,7 +479,7 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 
 ---
 
-## 2026-12-21 — Repository-wide documentation consistency audit
+### Repository-wide documentation consistency audit
 
 - Audited documentation in `core-platform` for stale implementation claims, dependency-status mismatches, outdated CI verification notes, and unclear checklist semantics.
 - Corrected Architecture and Modules status sections: internal runtime-manager and validated registry foundations exist, but production bundle loading, bootstrap integration, and first-party mini-apps remain incomplete.
@@ -490,3 +490,11 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Updated the Android compatibility checklist to mark SDK-level rationale as documented; device compatibility remains unchecked pending emulator and physical-device evidence.
 - Reviewed roadmap checkbox semantics: Phase 0 checks represent finalized decisions/specifications; implementation phases and acceptance checklists remain unchecked until code and required validation exist. No incomplete product features were marked complete.
 - No source code changed in this audit. Changes remain on `core-platform`; `main` and `product-ui` remain untouched.
+
+
+### Runtime startup recovery fix — 2026-12-21
+- Fixed a lifecycle recovery edge case in `mini-app-runtime-manager.js`: runtime ID generation now occurs inside the startup recovery boundary, so a generator failure restores the previously foreground app instead of leaving it paused.
+- Added a regression test confirming the previous app resumes, the failed app remains stopped, and the foreground ID is restored.
+- Commits: `1ac6b89989e9d4ad0e17fb395a1a0b64deabe82e` (fix), `6c942df9bb424fb44a275f6f961b304d9ae0d246` (test).
+- Both browser CI and the temporary Capacitor Android debug-APK smoke test passed on `6c942df9` (push run `50828292802`, pull-request run `50828304702`). Android 10/device compatibility remains unverified.
+- End-of-day `core-platform` head: `6c942df9bb424fb44a275f6f961b304d9ae0d246`. Draft PR #2 remains unmerged; `main` and `product-ui` were not modified.
