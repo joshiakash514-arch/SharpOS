@@ -111,12 +111,35 @@ The v1.0.0 preferences facade is writable and host-backed. It exposes all three 
 | Method | Signature | Behavior |
 | --- | --- | --- |
 | `getSnapshot` | `getSnapshot()` | Return a fresh, detached, deeply immutable preferences snapshot. |
-| `set` | `set(key, value)` | Validate and persist one preference value through the host service; resolve with the committed snapshot. |
+| `set` | `set(key, value, options?)` | Validate and persist one preference value through the host service; optionally enforce `options.expectedRevision`; resolve with the committed snapshot. |
 | `subscribe` | `subscribe(listener)` | Subscribe to committed preference snapshot changes; return an idempotent unsubscribe function. |
 
-Preference keys and values must be validated against the host-owned preference schema. Product UI cannot create arbitrary host preference keys or bypass schema, capability, quota, or persistence checks. `set()` must not mutate the caller's input and must not report success before the host service confirms the write. It resolves with the newly committed preferences snapshot. A failed write leaves the previously committed snapshot unchanged from the adapter's perspective. Preference subscriptions invoke `listener(snapshot)`, where `snapshot` has the same shape as `getSnapshot()`; registration does not synchronously invoke the listener, and the first callback asynchronously delivers the current snapshot before later committed writes in order.
+Preference keys and values must be validated against the host-owned preference schema. Product UI cannot create arbitrary host preference keys or bypass schema, capability, quota, or persistence checks. `set()` accepts an optional third argument: `options = { expectedRevision }`. If `expectedRevision` is omitted, the host applies the write against the latest committed state. If supplied, it must be a non-negative safe integer and must exactly equal the current snapshot's `revision` at the atomic commit point. A mismatch rejects with `REVISION_CONFLICT`; the stale write must not modify committed values, increment the revision, or emit a preference subscription notification. The comparison and write must be atomic so concurrent writes cannot both commit against the same expected revision. `set()` must not mutate the caller's input and must not report success before the host service confirms the write. It resolves with the newly committed preferences snapshot. A failed write leaves the previously committed snapshot unchanged from the adapter's perspective. Preference subscriptions invoke `listener(snapshot)`, where `snapshot` has the same shape as `getSnapshot()`; registration does not synchronously invoke the listener, and the first callback asynchronously delivers the current snapshot before later committed writes in order.
 
-### 3.4 Snapshot requirements
+### 3.4 Preferences snapshot schema
+
+Every preferences snapshot has this exact v1 schema:
+
+```js
+{
+  schemaVersion: 1,
+  revision: 0,
+  values: {
+    "appearance.theme": "sakura"
+  }
+}
+```
+
+- `schemaVersion` is the integer `1` for this preference snapshot schema. It is independent of the adapter, Host API, and preferences service version numbers.
+- `revision` is a non-negative safe integer. The initial revision is `0`; each successfully committed `set()` increments it by exactly one. Failed validation, unavailable-service, cancelled, or stale-revision writes do not increment it.
+- `values` is the complete committed preference key/value map. In v1, the initial required key is `appearance.theme`, with default value `sakura`.
+- `appearance.theme` accepts exactly `sakura` or `monochrome`. Values are case-sensitive; aliases, coercion, and unknown values are rejected with `INVALID_ARGUMENT`.
+- The initial snapshot is therefore `{ schemaVersion: 1, revision: 0, values: { "appearance.theme": "sakura" } }`.
+- Future preference keys require an explicit schema-compatible addition; Product UI must not invent keys.
+
+`getSnapshot()` and preference subscription callbacks return this complete shape. `set("appearance.theme", value, options?)` updates only that key and returns the complete new snapshot after commit.
+
+### 3.5 Snapshot requirements
 
 Navigation and preference snapshots must be JSON-compatible and deeply immutable:
 - Every nested object and array is immutable, not merely the top-level object.
@@ -128,13 +151,14 @@ Navigation and preference snapshots must be JSON-compatible and deeply immutable
 
 The service must reject or safely normalize unsupported values before exposing a snapshot. It must not expose accessors, symbols, cycles, non-finite numbers, mutable native objects, or references to internal stores.
 
-### 3.5 Stable error codes
+### 3.6 Stable error codes
 
 Adapter operations reject with stable uppercase machine-readable codes and safe human-readable messages.
 
 | Code | Meaning |
 | --- | --- |
 | `PREFERENCE_NOT_FOUND` | Requested preference key or documented preference resource does not exist |
+| `REVISION_CONFLICT` | `expectedRevision` does not match the current committed preference revision; no state change is made |
 | `INVALID_ARGUMENT` | Key, value, route, or operation arguments fail validation |
 | `CAPABILITY_DENIED` | Caller lacks the required host grant |
 | `SERVICE_UNAVAILABLE` | Required navigation or preferences service is unavailable |
@@ -229,7 +253,7 @@ The existing Product UI mock method names and result shapes are provisional unti
 The following are agreed design requirements but are not implemented merely by approving this document:
 - Registering the File Manager manifest under `com.sharpos.file-manager`.
 - Implementing the navigation facade methods and availability descriptor.
-- Implementing the writable preferences service and its error codes.
+- Implementing the writable preferences service, exact v1 snapshot schema, revision checks, and its error codes.
 - Enforcing deep snapshot immutability at navigation and preference service boundaries.
 - Lifecycle-bound subscription cleanup and suppression of queued callbacks.
 - Adapter contract version negotiation.
@@ -246,7 +270,8 @@ Core and Product UI should implement independently against this contract only af
 - [ ] Adapter exposes the exact `contractVersion`, `availability`, `navigation`, and `preferences` shape.
 - [ ] Availability descriptor tests cover available/unavailable states, immutability, and method behavior while unavailable.
 - [ ] Navigation tests cover `open()`, `back()`, `getSnapshot()`, and `subscribe()`, including validation, committed results, ordering, unsubscribe, and errors.
-- [ ] Preference tests cover `getSnapshot()`, `set()`, and `subscribe()`, including successful writes, validation, failed writes, committed snapshots, and errors.
+- [ ] Preference tests cover `getSnapshot()`, `set()`, and `subscribe()`, including the exact v1 snapshot schema, initial `appearance.theme: "sakura"`, allowed theme values, successful writes, validation, failed writes, committed snapshots, and errors.
+- [ ] Revision tests cover omitted `expectedRevision`, matching revisions, stale revisions, atomic concurrent compare-and-set behavior, `REVISION_CONFLICT`, and proof that a stale write changes neither values nor revision and emits no notification.
 - [ ] Snapshot immutability tests cover nested objects and arrays and prove detachment from host state and caller input.
 - [ ] Error tests cover every stable code, safe messages, and correct distinctions between invalid input, denied capability, unavailable service, cancellation, and disposal.
 - [ ] Disposal tests cover pending operations, new calls after disposal, active subscriptions, queued callbacks, repeated unsubscribe, and repeated disposal.
