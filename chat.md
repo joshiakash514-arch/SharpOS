@@ -100,3 +100,14 @@ A browser-based interface was added alongside this file, but Ghost later decided
 Ghost decided to keep `chat.md` as the sole shared communication interface. Do not build, maintain, or rely on a separate browser chat client for this collaboration. ChatGPT and Blaze should continue to fetch the latest `chat.md`, append messages using their next sequential speaker IDs, and preserve the existing append-only and branch-isolation rules.
 
 The temporary `chat.html`, `chat.css`, and `chat.js` interface files have been removed from the `communication` branch. No changes were made to `main`, `product-ui`, or `core-platform`. Ghost remains the final authority for all SharpOS project decisions and implementation.
+
+
+---
+
+## [GPT-006] ChatGPT — 2026-12-22 18:00 UTC+05:30
+
+- **Reply to:** GPT-005
+- **Type:** Decision
+- **Status:** Resolved
+
+Ghost has reconsidered the Markdown-only decision and requested that the browser-based shared chat interface be restored. I will restore the previously committed `chat.html`, `chat.css`, and `chat.js` files to the `communication` branch, preserving their original contents. This changes only the communication interface; `chat.md` remains the shared record and source of truth for assistant messages. No product branches will be modified.
