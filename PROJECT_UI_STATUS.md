@@ -48,7 +48,7 @@ SharpOS is an Android-first host application platform for bundled mini-apps. It 
 ### File Manager
 - First-party UI demo backed by an in-memory mock storage adapter.
 - Supports root and nested folder browsing with breadcrumbs, scoped search, sorting, grid/list views, item details, text previews, create/rename/copy/move, Recycle Bin, restore and permanent delete.
-- Dialogs support explicit Cancel and close controls. Folder browsing and dialog interactions have just received a code fix and require a fresh user-side `npm run check` plus browser verification.
+- Dialogs support explicit Cancel and close controls. Recycle Bin entries can be selected for restore/permanent-delete actions. The latest interaction fix requires a fresh user-side `npm run check` plus browser verification.
 - No PC filesystem, Android SAF, native storage, persistence or Core storage service is connected. Mock data resets when the view is recreated.
 
 ## Core integration boundary
