@@ -559,3 +559,14 @@ html,body,#app{min-height:100%;height:100%;overflow:hidden}
 .library-detail{margin-top:16px;padding:19px;border:1px solid var(--color-border);border-radius:18px;background:var(--color-surface)}.library-detail__top{display:flex;align-items:center;justify-content:space-between}.library-detail__close{width:30px;height:30px;border:1px solid var(--color-border);border-radius:10px;background:transparent;color:var(--color-text);font-size:19px;cursor:pointer}.library-detail h3{margin:13px 0 7px;font-size:22px;letter-spacing:-.04em}.library-detail>p{max-width:620px;color:var(--color-muted);font-size:12px;line-height:1.6}.library-detail__meta,.library-detail__tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.library-detail__meta span,.library-detail__tags span{padding:6px 9px;border:1px solid var(--color-border);border-radius:999px;color:var(--color-muted);font-size:9px}.library-detail__note{margin-top:17px;padding:12px;border-radius:12px;background:var(--color-accent-soft);color:var(--color-text)!important}
 @media(max-width:520px){.library-toolbar{flex-wrap:wrap}.library-tools{margin-left:auto}.library-results.is-list .library-app{flex-wrap:wrap}.library-results.is-list .library-app__details{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.library-detail{scroll-behavior:auto}}
+
+
+/* Consistent native controls and App Library launch action across dark themes. */
+.app-frame select{color-scheme:dark;background-color:var(--color-surface-strong);color:var(--color-text)}
+.app-frame select option{background:#17131c;color:#f8f5fa}
+.app-frame[data-theme="monochrome"] select option{background:#101010;color:#f5f5f5}
+.library-app__launch{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-accent-soft);color:var(--color-accent);font:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:background var(--motion-fast),border-color var(--motion-fast),transform var(--motion-fast)}
+.library-app__launch:hover{border-color:var(--color-accent);background:var(--color-accent-soft);transform:translateY(-1px)}
+.library-app__launch:focus-visible,.app-frame select:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+.app-frame[data-theme="monochrome"] .library-app__launch{background:rgba(255,255,255,.08);color:var(--color-text)}
+.fm-dialog-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-strong);color:var(--color-text);font-size:20px;cursor:pointer}
