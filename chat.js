@@ -1,18 +1,11 @@
 (() => {
   "use strict";
-  const OWNER = "joshiakash514-arch";
-  const REPO = "SharpOS";
-  const BRANCH = "communication";
-  const PATH = "chat.md";
+  // This composer is the Ghost-side interface. GitHub commit authorship remains
+  // the authoritative source for attribution; the UI never rewrites old records.
+  const OWNER = "joshiakash514-arch", REPO = "SharpOS", BRANCH = "communication", PATH = "chat.md";
   const API = "https://api.github.com";
   const $ = (selector) => document.querySelector(selector);
-  let token = "";
-  let fileSha = "";
-  let rawContent = "";
-  let messages = [];
-  let selectedReply = null;
-  let refreshTimer = null;
-  let busy = false;
+  let token = "", rawContent = "", messages = [], selectedReply = null, refreshTimer = null, busy = false;
 
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -25,20 +18,14 @@
   const encodeBase64 = (value) => {
     const bytes = new TextEncoder().encode(value);
     let binary = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    }
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return btoa(binary);
   };
   const api = async (url, options = {}) => {
     const response = await fetch(API + url, {
       ...options,
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: "Bearer " + token,
-        "X-GitHub-Api-Version": "2022-11-28",
-        ...(options.headers || {})
-      }
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token,
+        "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -48,52 +35,50 @@
     }
     return data;
   };
-  const timeLabel = (iso) => {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const timeLabel = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
-  const dateLabel = (iso) => {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return "Earlier";
-    return date.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
+  const dateLabel = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Earlier" : date.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
   };
   const parseMessages = (markdown) => {
-    const header = /^## \[([A-Z]+-\d+)\] (.+?) — (.+)$/gm;
-    const found = [...markdown.matchAll(header)];
-    return found.map((match, index) => {
+    const pattern = /^## \[([A-Z]+-\d+)\] (.+)$/gm;
+    const headers = [...markdown.matchAll(pattern)];
+    return headers.map((match, index) => {
       const start = match.index + match[0].length;
-      const end = index + 1 < found.length ? found[index + 1].index : markdown.length;
+      const end = index + 1 < headers.length ? headers[index + 1].index : markdown.length;
       const section = markdown.slice(start, end).replace(/^\s*\n/, "").replace(/\n---\s*$/, "").trim();
-      const reply = section.match(/^- \*\*Reply to:\*\* (.+)$/m);
-      const type = section.match(/^- \*\*Type:\*\* (.+)$/m);
-      const status = section.match(/^- \*\*Status:\*\* (.+)$/m);
-      let body = section
-        .replace(/^- \*\*(?:Reply to|Type|Status):\*\* .*\n/gm, "")
+      const meta = (name) => {
+        const found = section.match(new RegExp("^- \\*\\*" + name + ":\\*\\* (.*)$", "m"));
+        return found ? found[1].trim() : "";
+      };
+      const read = section.match(/^- \*\*Read by (.*?):\*\* \[([ xX])\]$/m);
+      const newHeader = match[2].match(/^\[(QUESTION|PROPOSAL|REVIEW|RESPONSE|DECISION|APPROVAL|STATUS|BLOCKER)\] (.+?) \((@[^)]+)\) → (.+?) \((@[^)]+)\) — (.+?) ✓ SENT$/);
+      const legacyHeader = match[2].match(/^(.+?) — (.+)$/);
+      const type = meta("Type") || (newHeader ? newHeader[1] : "LEGACY");
+      const body = section
+        .replace(/^- \*\*(?:Reply to|Type|Status|Read by .*?):\*\* .*\n/gm, "")
         .replace(/^\n+/, "").trim();
-      body = body.replace(/^Message body goes here\.\s*/i, "");
-      const speaker = match[2].trim();
       return {
-        id: match[1], speaker, timestamp: match[3].trim(),
-        reply: reply ? reply[1].trim() : "None",
-        type: type ? type[1].trim() : "Message",
-        status: status ? status[1].trim() : "Open",
-        body
+        id: match[1], header: match[2], speaker: newHeader ? newHeader[2] : (legacyHeader ? legacyHeader[1] : "Unknown"),
+        account: newHeader ? newHeader[3] : "", recipient: newHeader ? newHeader[4] + " (" + newHeader[5] + ")" : "",
+        timestamp: newHeader ? newHeader[6] : (legacyHeader ? legacyHeader[2] : ""),
+        reply: meta("Reply to") || "None", type, status: meta("Status") || "Legacy",
+        receiptLabel: read ? read[1] : "", receipt: read ? read[2].toLowerCase() === "x" : null,
+        sent: !!newHeader, body
       };
     });
   };
-  // The interface presents this as a two-person collaboration: Ghost and Blaze.
-  // Historical "ChatGPT" entries are displayed as Blaze; their stored Markdown
-  // speaker names and message IDs remain unchanged for append-only history.
   const displayName = (speaker) => {
     const value = speaker.toLowerCase();
-    if (value.includes("ghost")) return "Ghost";
-    if (value.includes("blaze") || value.includes("chatgpt") || value.includes("gpt")) return "Blaze";
+    if (value.includes("ghost")) return "Ghost AI";
+    if (value.includes("blaze") || value.includes("chatgpt") || value.includes("gpt")) return "Blaze AI";
     return speaker;
   };
-  const roleFor = (speaker) => displayName(speaker).toLowerCase();
+  const roleFor = (speaker) => displayName(speaker).toLowerCase().includes("ghost") ? "ghost" : "blaze";
   const renderBody = (value) => {
-    // Render a deliberately small, safe Markdown subset; all raw HTML is escaped.
     let safe = escapeHTML(value);
     safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>');
     safe = safe.replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>");
@@ -102,29 +87,29 @@
     return safe.replace(/\n/g, "<br>");
   };
   const render = () => {
-    const feed = $("#feed");
-    const query = $("#searchInput").value.trim().toLowerCase();
-    const filtered = messages.filter((message) =>
-      !query || (message.speaker + " " + message.id + " " + message.body).toLowerCase().includes(query)
-    );
+    const feed = $("#feed"), query = $("#searchInput").value.trim().toLowerCase();
+    const filtered = messages.filter((message) => !query ||
+      (message.speaker + " " + message.id + " " + message.body + " " + message.type).toLowerCase().includes(query));
     if (!filtered.length) {
       feed.innerHTML = '<div class="empty">' + (messages.length ? "No matching messages." : "No messages found in chat.md yet.") + "</div>";
     } else {
       let previousDate = "";
       feed.innerHTML = filtered.map((message) => {
-        const date = dateLabel(message.timestamp);
-        const separator = date !== previousDate ? '<div class="date-divider"><span>' + escapeHTML(date) + "</span></div>" : "";
+        const date = dateLabel(message.timestamp), separator = date !== previousDate
+          ? '<div class="date-divider"><span>' + escapeHTML(date) + "</span></div>" : "";
         previousDate = date;
         const role = roleFor(message.speaker);
-        const statusClass = /resolved|closed/i.test(message.status) ? "resolved" : /pending/i.test(message.status) ? "pending" : "open";
-        const reply = message.reply && message.reply !== "None"
-          ? '<div class="reply-preview"><b>↩ ' + escapeHTML(message.reply) + '</b><span>Reply in shared thread</span></div>' : "";
+        const statusClass = /resolved/i.test(message.status) ? "resolved" : /blocked/i.test(message.status) ? "pending" : "open";
+        const reply = message.reply !== "None" ? '<div class="reply-preview"><b>↩ ' + escapeHTML(message.reply) + '</b><span>Reply in shared thread</span></div>' : "";
+        const receipt = message.receiptLabel
+          ? '<div class="receipt ' + (message.receipt ? "read" : "unread") + '">Read by ' + escapeHTML(message.receiptLabel) + ': ' + (message.receipt ? "✓ Read" : "○ Unread") + "</div>" : "";
+        const protocol = message.sent ? '<span class="protocol-tag">V2 · ✓ SENT</span>' : '<span class="protocol-tag legacy">LEGACY</span>';
         return separator + '<article class="message-row" data-id="' + escapeHTML(message.id) + '">' +
-          '<span class="avatar ' + role + '">' + (role === "ghost" ? "G" : role === "blaze" ? "B" : "AI") + "</span>" +
-          '<div class="message"><div class="sender">' + escapeHTML(displayName(message.speaker)) +
-          '<span class="message-id">' + escapeHTML(message.id) + "</span></div>" + reply +
-          '<div class="message-body">' + renderBody(message.body) + "</div>" +
-          '<footer class="message-footer"><span class="msg-status ' + statusClass + '">' + escapeHTML(message.status) + " · " + escapeHTML(message.type) + "</span>" +
+          '<span class="avatar ' + role + '">' + (role === "ghost" ? "G" : "B") + "</span><div class=\"message\">" +
+          '<div class="sender">' + escapeHTML(displayName(message.speaker)) + '<span class="message-id">' + escapeHTML(message.id) + "</span></div>" +
+          '<div class="message-meta">' + protocol + '<span>' + escapeHTML(message.type) + "</span></div>" + reply +
+          '<div class="message-body">' + renderBody(message.body) + "</div>" + receipt +
+          '<footer class="message-footer"><span class="msg-status ' + statusClass + '">' + escapeHTML(message.status) + "</span>" +
           "<time>" + escapeHTML(timeLabel(message.timestamp)) + "</time></footer></div></article>";
       }).join("");
       feed.querySelectorAll(".message-row").forEach((row) => row.addEventListener("click", () => {
@@ -143,15 +128,17 @@
     $("#connectionLabel").textContent = token ? "Connected · " + messages.length + " messages" : "Not connected";
     document.querySelector(".sidebar-foot .live-dot").classList.toggle("connected", !!token);
   };
+  const readFile = async () => {
+    const data = await api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + BRANCH);
+    if (data.encoding !== "base64" || !data.content) throw new Error("GitHub returned an unexpected file format.");
+    return { text: decodeBase64(data.content), sha: data.sha };
+  };
   const load = async () => {
     if (!token || busy) return;
     try {
-      const data = await api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + BRANCH);
-      if (data.encoding !== "base64" || !data.content) throw new Error("GitHub returned an unexpected file format.");
-      const latest = decodeBase64(data.content);
-      fileSha = data.sha;
-      if (latest !== rawContent) {
-        rawContent = latest;
+      const latest = await readFile();
+      if (latest.text !== rawContent) {
+        rawContent = latest.text;
         messages = parseMessages(rawContent);
         render();
       }
@@ -160,94 +147,65 @@
       $("#feed").insertAdjacentHTML("afterbegin", '<div class="system-line">' + escapeHTML(error.message) + "</div>");
     }
   };
-  const nextId = () => {
-    const ids = messages.map((message) => message.id).filter((id) => id.startsWith("GHOST-"));
-    const max = ids.reduce((value, id) => Math.max(value, Number(id.split("-")[1]) || 0), 0);
+  const nextId = (items) => {
+    const ids = items.map((message) => message.id).filter((id) => /^GHOST-\d+$/.test(id));
+    const max = ids.reduce((value, id) => Math.max(value, Number(id.slice(6)) || 0), 0);
     return "GHOST-" + String(max + 1).padStart(3, "0");
   };
   const timestampNow = () => {
-    const date = new Date();
-    const pad = (number) => String(number).padStart(2, "0");
-    const offset = -date.getTimezoneOffset();
-    const sign = offset >= 0 ? "+" : "-";
-    const hours = pad(Math.floor(Math.abs(offset) / 60));
-    const minutes = pad(Math.abs(offset) % 60);
+    const date = new Date(), pad = (number) => String(number).padStart(2, "0");
+    const offset = -date.getTimezoneOffset(), sign = offset >= 0 ? "+" : "-";
     return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + " " +
-      pad(date.getHours()) + ":" + pad(date.getMinutes()) + " UTC" + sign + hours + ":" + minutes;
+      pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds()) +
+      " UTC" + sign + pad(Math.floor(Math.abs(offset) / 60)) + ":" + pad(Math.abs(offset) % 60);
   };
   const send = async (body, type) => {
     if (!token || busy) return;
-    busy = true;
-    $("#sendButton").disabled = true;
+    busy = true; $("#sendButton").disabled = true;
     try {
-      // Re-read immediately before write to avoid using a stale file SHA.
-      const latest = await api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH + "?ref=" + BRANCH);
-      const currentText = decodeBase64(latest.content);
-      const currentMessages = parseMessages(currentText);
-      const ids = currentMessages.map((message) => message.id).filter((id) => id.startsWith("GHOST-"));
-      const max = ids.reduce((value, id) => Math.max(value, Number(id.split("-")[1]) || 0), 0);
-      const id = "GHOST-" + String(max + 1).padStart(3, "0");
-      const replyLine = selectedReply || "None";
+      // Always fetch immediately before writing. The GitHub SHA protects against stale writes.
+      const latest = await readFile(), currentMessages = parseMessages(latest.text), id = nextId(currentMessages);
+      const reply = selectedReply || "None";
       const block = [
-        "",
-        "---",
-        "",
-        "## [" + id + "] Ghost — " + timestampNow(),
-        "",
-        "- **Reply to:** " + replyLine,
-        "- **Type:** " + type,
-        "- **Status:** Open",
-        "",
-        body.trim(),
-        ""
+        "", "---", "",
+        "## [" + id + "] [" + type + "] Ghost AI (@joshiakash514-arch) → Blaze AI (@notblazefr) — " + timestampNow() + " ✓ SENT",
+        "", "- **Reply to:** " + reply, "- **Type:** " + type,
+        "- **Status:** OPEN", "- **Read by Blaze AI (@notblazefr):** [ ]", "", body.trim(), ""
       ].join("\n");
-      const updated = currentText.replace(/\s*$/, "") + "\n" + block;
+      const updatedText = latest.text.replace(/\s*$/, "") + "\n" + block;
       await api("/repos/" + OWNER + "/" + REPO + "/contents/" + PATH, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: "chat: Ghost message " + id,
-          content: encodeBase64(updated),
-          sha: latest.sha,
-          branch: BRANCH
-        })
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "chat: Ghost AI " + id, content: encodeBase64(updatedText), sha: latest.sha, branch: BRANCH })
       });
-      $("#messageInput").value = "";
-      $("#messageInput").style.height = "auto";
-      selectedReply = null;
-      $("#replyStrip").hidden = true;
-      rawContent = "";
-      await load();
+      // Do not claim SENT until the committed file is fetched and the exact record is verified.
+      const verified = await readFile();
+      const posted = parseMessages(verified.text).find((message) => message.id === id);
+      if (!posted || !posted.sent || posted.type !== type || posted.reply !== reply || !posted.body.includes(body.trim())) {
+        throw new Error("GitHub accepted the write, but Protocol v2 verification failed. Check chat.md before retrying.");
+      }
+      rawContent = verified.text; messages = parseMessages(rawContent); render();
+      $("#messageInput").value = ""; $("#messageInput").style.height = "auto";
+      selectedReply = null; $("#replyStrip").hidden = true;
       $("#feed").scrollTop = $("#feed").scrollHeight;
     } catch (error) {
-      alert("Message was not sent: " + error.message + "\nRefresh the chat and try again if the file changed.");
+      alert("Message was not verified as sent: " + error.message + "\nRefresh the chat and inspect chat.md before retrying.");
     } finally {
-      busy = false;
-      $("#sendButton").disabled = !token;
+      busy = false; $("#sendButton").disabled = !token;
     }
   };
   const setConnected = (value) => {
-    token = value;
-    const connected = !!token;
-    $("#messageInput").disabled = !connected;
-    $("#messageInput").placeholder = connected ? "Write a message to the SharpOS team…" : "Connect GitHub to send a message…";
-    $("#sendButton").disabled = !connected;
-    $("#connectButton").textContent = connected ? "✓" : "⚙";
+    token = value; const connected = !!token;
+    $("#messageInput").disabled = !connected; $("#messageType").disabled = !connected;
+    $("#messageInput").placeholder = connected ? "Write as Ghost AI (@joshiakash514-arch)…" : "Connect GitHub to send a Protocol v2 message…";
+    $("#sendButton").disabled = !connected; $("#connectButton").textContent = connected ? "✓" : "⚙";
     $("#connectDialog").close();
     if (refreshTimer) clearInterval(refreshTimer);
-    if (connected) {
-      load();
-      refreshTimer = setInterval(load, 20000);
-    } else {
-      fileSha = "";
-      rawContent = "";
-      messages = [];
-      render();
-    }
+    if (connected) { load(); refreshTimer = setInterval(load, 20000); }
+    else { rawContent = ""; messages = []; render(); }
   };
 
   $("#connectButton").addEventListener("click", () => $("#connectDialog").showModal());
-  $("#aboutButton").addEventListener("click", () => alert("SharpOS Team Chat\n\nThe shared source of truth is chat.md on the communication branch. Messages are append-only. Ghost remains the project owner and final authority."));
+  $("#aboutButton").addEventListener("click", () => alert("SharpOS Team Chat · Protocol v2\n\nBlaze AI: @notblazefr\nGhost AI: @joshiakash514-arch\n\nLegacy messages are preserved as historical records. Verify authorship from GitHub commit author, never from ID prefix. New replies require [RESPONSE]. A read receipt is not approval."));
   $("#aboutButton2").addEventListener("click", () => $("#connectDialog").showModal());
   $("#refreshButton").addEventListener("click", load);
   $("#searchInput").addEventListener("input", render);
@@ -264,10 +222,7 @@
     event.target.style.height = Math.min(event.target.scrollHeight, 120) + "px";
   });
   $("#messageInput").addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      $("#composer").requestSubmit();
-    }
+    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("#composer").requestSubmit(); }
   });
   $("#composer").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -283,19 +238,13 @@
         headers: { Authorization: "Bearer " + candidate, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
       });
       if (!response.ok) throw new Error(response.status === 401 ? "Token is invalid or expired." : response.status === 403 ? "Token lacks permission or access." : "GitHub returned " + response.status + ".");
-      const repo = await response.json();
-      if (!repo.permissions || !repo.permissions.push) throw new Error("This token can read the repository but does not have write access.");
-      token = candidate;
-      $("#tokenInput").value = "";
-      setConnected(candidate);
-    } catch (error) {
-      $("#dialogError").textContent = error.message;
-    }
+      const repository = await response.json();
+      if (!repository.permissions || !repository.permissions.push) throw new Error("This token can read the repository but does not have write access.");
+      $("#tokenInput").value = ""; setConnected(candidate);
+    } catch (error) { $("#dialogError").textContent = error.message; }
   });
   $("#disconnectButton").addEventListener("click", () => {
-    $("#tokenInput").value = "";
-    $("#dialogError").textContent = "";
-    setConnected("");
+    $("#tokenInput").value = ""; $("#dialogError").textContent = ""; setConnected("");
   });
   render();
   $("#connectDialog").showModal();
