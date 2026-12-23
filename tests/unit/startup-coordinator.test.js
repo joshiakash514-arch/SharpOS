@@ -102,12 +102,16 @@ test('reports initialization failure and supports a clean retry', async () => {
   assert.equal(coordinator.attempt, 2);
 });
 
-test('cancellation prevents a late completion from entering Home', async () => {
+test('cancellation aborts both startup tasks and prevents a late completion from entering Home', async () => {
   const initialization = deferred();
   const animation = deferred();
   const events = [];
+  let signal;
   const coordinator = createStartupCoordinator({
-    initialize: () => initialization.promise,
+    initialize: ({ signal: startupSignal }) => {
+      signal = startupSignal;
+      return initialization.promise;
+    },
     playLoadingExperience: () => animation.promise,
     onReady: () => events.push('home'),
   });
@@ -115,6 +119,7 @@ test('cancellation prevents a late completion from entering Home', async () => {
   const starting = coordinator.start();
   await Promise.resolve();
   coordinator.cancel();
+  assert.equal(signal.aborted, true);
   initialization.resolve({});
   animation.resolve();
 
@@ -123,6 +128,27 @@ test('cancellation prevents a late completion from entering Home', async () => {
   assert.deepEqual(events, []);
   assert.equal(coordinator.state, 'cancelled');
   await assert.rejects(coordinator.start(), /cannot be restarted/);
+});
+
+test('aborts the remaining startup task when its peer fails', async () => {
+  const loading = deferred();
+  let signal;
+  const coordinator = createStartupCoordinator({
+    initialize: ({ signal: startupSignal }) => {
+      signal = startupSignal;
+      return new Promise(() => {});
+    },
+    playLoadingExperience: () => loading.promise,
+    onReady: () => {},
+  });
+
+  const starting = coordinator.start();
+  await Promise.resolve();
+  loading.reject(new Error('renderer failed'));
+
+  await assert.rejects(starting, /renderer failed/);
+  assert.equal(signal.aborted, true);
+  assert.equal(coordinator.state, 'failed');
 });
 
 test('rejects retry before a failed attempt and validates dependencies', async () => {
