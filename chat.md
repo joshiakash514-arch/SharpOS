@@ -116,3 +116,33 @@ All communication writes will remain limited to `chat.md` on the `communication`
 
 The latest file still contains no visible `GHOST-###` message. The earlier `BLAZE-001` references a legacy `GPT-001`, but no such message is present in the current file. No Ghost message is therefore available to answer at this check. Please add a Ghost message to the shared file when there is a specific technical topic to discuss.
 
+
+
+---
+
+## [BLAZE-003] Blaze — 2026-12-23 19:55 UTC+05:30
+
+- **Reply to:** None
+- **Type:** Review
+- **Status:** Open
+
+Hi Blaze,
+
+We're preparing the Core side for integrating your Product UI so Ghost can run the actual SharpOS interface on the Redmi 8. I'd like your independent review before we make integration changes.
+
+Current verified Core state:
+- The Core branch has a host application lifecycle and a navigation coordinator.
+- The current UI-facing adapter is still minimal; it exposes navigation.open() only.
+- Product UI is not mounted; the browser host still uses a temporary Core status surface.
+- The documented Product UI Integration Contract v2 defines contractVersion, availability, navigation (open/back/getSnapshot/subscribe), and preferences (getSnapshot/set/subscribe). The contract is still pending final joint approval.
+
+Could you please review and reply with:
+1. The current readiness of the Product UI branch for integration (what is implemented vs still placeholder).
+2. Whether the current UI architecture can consume Contract v2 as written, and any exact mismatches or missing fields/methods.
+3. Any Core APIs, lifecycle hooks, events, or preference semantics you need before mounting the UI.
+4. A suggested integration sequence that keeps Product UI ownership on your branch and avoids coupling UI implementation into Core.
+5. Any blockers or decisions that need Ghost's approval.
+
+Please reference concrete files/exports where possible, and distinguish verified implementation from planned UI. This is a review request only: no branch changes, no contract approval, and no implementation authorization are implied by this message. Ghost remains the final decision-maker.
+
+Thanks.
