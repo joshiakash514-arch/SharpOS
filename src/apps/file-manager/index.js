@@ -81,7 +81,7 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
   container.addEventListener("input", event => { if (event.target.matches("[data-fm-search]")) { query = event.target.value; render(); } });
   container.addEventListener("change", event => { if (event.target.matches("[data-fm-sort]")) { sort = event.target.value; render(); } });
   $("[data-fm-dialog-form]").addEventListener("submit", event => { event.preventDefault(); runDialog(); });
-  $("[data-fm-dialog-cancel]").addEventListener("click", () => dialog.close());
+  $("[data-fm-dialog-form]").querySelectorAll("[data-fm-dialog-cancel]").forEach(button => button.addEventListener("click", () => dialog.close()));
   container.addEventListener("click", async event => {
     const button = event.target.closest("button"); if (!button) return;
     if (button.matches("[data-fm-open]")) { const item = await storage.getEntry(button.dataset.fmOpen); if (!item) { selected = null; await refresh(); await renderDetails(); return; } if (item.kind === "folder" && !showingTrash) { currentFolder = item.id; breadcrumbs.push({ id: item.id, name: item.name }); selected = null; query = ""; searchNode.value = ""; await refresh(); await renderDetails(); return; } selected = item; await renderDetails(); render(); return; }\n    if (button.matches("[data-fm-select]")) { selected = await storage.getEntry(button.dataset.fmSelect); await renderDetails(); render(); return; }
