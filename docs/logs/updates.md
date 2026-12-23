@@ -498,3 +498,36 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Commits: `1ac6b89989e9d4ad0e17fb395a1a0b64deabe82e` (fix), `6c942df9bb424fb44a275f6f961b304d9ae0d246` (test).
 - Both browser CI and the temporary Capacitor Android debug-APK smoke test passed on `6c942df9` (push run `50828292802`, pull-request run `50828304702`). Android 10/device compatibility remains unverified.
 - End-of-day `core-platform` head: `6c942df9bb424fb44a275f6f961b304d9ae0d246`. Draft PR #2 remains unmerged; `main` and `product-ui` were not modified.
+
+---
+
+## 2026-12-22 — Startup cancellation and Contract v2 specification
+
+- Added cancellation semantics for mini-app startup hooks: timed-out startup work receives an abort signal so a late or still-running hook can stop instead of continuing invisibly after the runtime has moved on.
+- Added regression coverage for startup-hook cancellation and documented the cancellation signal in the lifecycle and Host API specifications.
+- Updated navigation Back-handler behavior so a timed-out handler receives cancellation rather than being treated as if its work can continue safely; added corresponding tests and contract documentation.
+- Proposed and revised Product UI Integration Contract v2. The specification now defines the adapter's version and availability descriptor, navigation and preferences method surfaces, detached immutable snapshots, subscription ordering and disposal, stable errors, and preference schema/revision behavior.
+- Defined the v1 preferences snapshot shape and atomic `expectedRevision` conflict semantics. A stale write must reject with `REVISION_CONFLICT` without changing values, incrementing the revision, or notifying subscribers.
+- Contract v2 is approved by Ghost as the target baseline, but joint acceptance from Blaze remains pending. The document is not evidence that the v2 adapter has been implemented or tested; Core implementation remains on hold pending Blaze's explicit confirmation.
+
+## 2026-12-23 — Core browser composition, startup coordination, and Android project generation
+
+### Core host composition and startup coordination
+- Added the browser host composition entry point and wired the browser application entry to start the composed Core host lifecycle. The current browser mount still uses the temporary Core status surface; Product UI is not imported or mounted.
+- Added a synchronized startup coordinator that starts essential host initialization and the selected loading experience concurrently, waits for both before reporting readiness, supports retry after failure, and propagates an `AbortSignal` when startup is cancelled or one peer fails.
+- Added startup-coordinator tests for concurrent startup, readiness ordering, retry, cancellation, and aborting peer work after failure.
+- A Sakura loading-experience integration was explored and then reverted, including its browser-host wiring and associated integration tests/files. It is not part of the current browser application. The standalone startup coordinator and its tests remain, but the browser host does not currently use that loading experience.
+- Product UI remains a separate workstream and was not modified. No branch merge was performed.
+
+### Reproducible Android project generation
+- Added `npm run cap:prepare` via `scripts/generate-android-project.mjs` to generate a clean Capacitor Android project and apply the repository's reviewed Android defaults.
+- Added `scripts/prepare-android-project.mjs` to validate and apply the Android configuration: minimum SDK API 29, target SDK API 37 (Android 17 prerelease baseline used by CI), automatic backup disabled, cleartext traffic not enabled, and no declared Android permission beyond INTERNET. The FileProvider path is restricted to the cache directory.
+- Made the generation command injectable for tests, added coverage for reproducible generation and filesystem isolation, and fixed direct-entrypoint detection to use `fileURLToPath(import.meta.url)` for cross-platform path handling.
+- The generated Android project is created as part of the CI smoke-test workflow; a committed native Android project and physical-device validation are still outstanding.
+
+### Verification and current checkpoint
+- GitHub Actions Core platform CI run #301 (`51360560106`) completed successfully on commit `8f99a6ff6c5c507a0c1ef4b9fe00140f6724635b`.
+- Both configured jobs passed: browser unit tests/build and a temporary Capacitor Android debug-APK smoke build using the Android 17 prerelease SDK environment. This does not establish Android 10/Redmi 8 compatibility or physical-device behavior.
+- Latest `core-platform` head at this update: `8f99a6ff6c5c507a0c1ef4b9fe00140f6724635b` (`fix(android): resolve generator entrypoint on Windows`).
+- Contract v2 joint acceptance is still awaiting Blaze's explicit response to GHOST-002 on `communication`. The four Product UI audit fixes remain unauthorized; `product-ui` and `main` were not modified, and no merge is authorized.
+
