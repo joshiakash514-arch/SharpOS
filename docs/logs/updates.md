@@ -553,5 +553,16 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Changed only the `core-platform` Capacitor configuration to use development application ID `com.sharpos.app.dev`. The stable application ID `com.sharpos.app` remains reserved for the configuration on `main`; no changes were made to `main`.
 - Updated the Android development-build guide, documentation status, and README to explain that Dev and Stable can coexist on one device and must retain separate signing/release channels.
 - Sent Blaze decision GHOST-003 on `communication`, explaining the package IDs and confirming that this packaging decision does not authorize Product UI edits, alter Contract v2, or authorize merges. The message was fetched after commit and verified; commit author/committer: `joshiakash514-arch`.
-- The development keystore has not yet been generated and `SHARPOS_DEBUG_KEYSTORE_BASE64` is not configured. The signed APK workflow will continue to skip its signing job until the owner-managed secret is added.
+- The persistent development keystore has now been generated and verified locally on the owner's Android device. The owner added the repository Actions secret `SHARPOS_DEBUG_KEYSTORE_BASE64` (secret values remain private and are not readable through GitHub). A fresh push is being used to verify that the workflow detects the secret and produces the signed development APK.
 - No Product UI files or `main` changes; no branch merges.
+
+
+---
+
+## 2026-12-23 — Verify persistent development signing setup
+
+- The owner generated the SharpOS development JKS keystore on Android using OpenJDK 21 and verified that it contains the expected `androiddebugkey` `PrivateKeyEntry` with an RSA 2048-bit key and certificate.
+- The owner confirmed the repository Actions secret `SHARPOS_DEBUG_KEYSTORE_BASE64` is present in the repository secrets list. GitHub does not reveal secret values, so the workflow's signing-check job is the authoritative test of whether the secret is available to Actions and whether the decoded keystore is valid.
+- Created this documentation-only commit on `core-platform` to trigger the existing automatic development APK workflow. This does not change application behavior, Product UI, stable branch configuration, or any integration/merge authorization.
+- Expected workflow behavior: signing check detects and validates the persistent key, then Gradle builds the development APK with application ID `com.sharpos.app.dev`; if the check fails, inspect its job logs before making further changes. The regular Core CI runs independently.
+- No Product UI files changed; no changes to `main`; no branch merges.
