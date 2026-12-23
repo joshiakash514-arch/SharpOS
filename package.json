@@ -12,7 +12,8 @@
     "test": "node --test",
     "preview": "vite preview",
     "cap:sync": "cap sync android",
-    "cap:doctor": "cap doctor"
+    "cap:doctor": "cap doctor",
+    "cap:prepare": "node scripts/generate-android-project.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
