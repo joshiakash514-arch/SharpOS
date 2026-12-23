@@ -1,8 +1,6 @@
 import { createHostApplication } from './host-application.js';
 import { createHostPlatform } from './host-platform.js';
 import { bootstrapHost } from './bootstrap.js';
-import { createStartupCoordinator } from './startup-coordinator.js';
-import { createSakuraLoadingExperience } from './sakura-loading-experience.js';
 
 let runtimeSequence = 0;
 
@@ -12,28 +10,16 @@ function createRuntimeId() {
 }
 
 /**
- * Composes the Core host and gates readiness on platform initialization plus
- * the replaceable loading experience. Product UI remains a separate workstream.
+ * Creates the browser/Capacitor host application using the existing Core
+ * composition. Product UI is intentionally not imported here; the default
+ * mount is a temporary Core status surface until the UI workstream is ready.
  */
-export function createBrowserHostApplication({
-  root,
-  mountUi = bootstrapHost,
-  startLoadingExperience = createSakuraLoadingExperience,
-} = {}) {
+export function createBrowserHostApplication({ root, mountUi = bootstrapHost } = {}) {
   if (typeof mountUi !== 'function') {
     throw new TypeError('A trusted host UI mount function is required.');
   }
-  if (typeof startLoadingExperience !== 'function') {
-    throw new TypeError('A trusted loading-experience factory is required.');
-  }
 
-  let loadingExperience;
-  let resolveLoadingExperience;
-  const loadingExperienceReady = new Promise((resolve) => {
-    resolveLoadingExperience = resolve;
-  });
-
-  const application = createHostApplication({
+  return createHostApplication({
     root,
     createPlatform: () => createHostPlatform({
       builtInApps: [],
@@ -42,52 +28,6 @@ export function createBrowserHostApplication({
       },
       createRuntimeId,
     }),
-    mountUi: async (mountRoot, { host, registerCleanup }) => {
-      const disposeUi = await mountUi(mountRoot, { host });
-      if (typeof disposeUi !== 'function') {
-        throw new TypeError('The host UI mount must return a cleanup function.');
-      }
-
-      try {
-        loadingExperience = startLoadingExperience({ root: mountRoot });
-        if (!loadingExperience ||
-            !loadingExperience.finished ||
-            typeof loadingExperience.cancel !== 'function' ||
-            typeof loadingExperience.complete !== 'function') {
-          throw new TypeError('The loading experience must expose finished, cancel(), and complete().');
-        }
-        resolveLoadingExperience(loadingExperience);
-      } catch (error) {
-        disposeUi();
-        throw error;
-      }
-
-      registerCleanup(() => loadingExperience?.cancel());
-      return disposeUi;
-    },
-  });
-
-  const startup = createStartupCoordinator({
-    initialize: () => application.ready,
-    playLoadingExperience: async () => {
-      const experience = await loadingExperienceReady;
-      return experience.finished;
-    },
-    onReady: () => loadingExperience?.complete(),
-    onError: () => loadingExperience?.cancel(),
-  });
-
-  const ready = startup.start();
-
-  return Object.freeze({
-    ready,
-    destroy: async () => {
-      startup.cancel();
-      loadingExperience?.cancel();
-      await application.destroy();
-    },
-    get state() {
-      return startup.state;
-    },
+    mountUi: (mountRoot, { host }) => mountUi(mountRoot, { host }),
   });
 }
