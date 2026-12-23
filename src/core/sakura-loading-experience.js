@@ -59,11 +59,13 @@ export function createSakuraLoadingExperience({ root, documentRef = document } =
   mark.addEventListener('animationend', handleAnimationEnd);
 
   function cancel() {
+    if (settled) return;
     finish('cancelled');
     overlay.remove();
   }
 
   function complete() {
+    if (settled) return;
     finish('completed');
     overlay.remove();
   }
