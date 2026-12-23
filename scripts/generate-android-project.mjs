@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { prepareAndroidProject } from './prepare-android-project.mjs';
 
 /**
@@ -23,7 +24,7 @@ export function generateAndroidProject({
   return prepare(androidDirectory);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const androidDirectory = process.argv[2] ? resolve(process.argv[2]) : resolve(process.cwd(), 'android');
   const result = generateAndroidProject({ androidDirectory });
   process.stdout.write(`Generated and prepared Android project: ${JSON.stringify(result)}\\n`);
