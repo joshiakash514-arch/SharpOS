@@ -65,7 +65,8 @@ Do not put the Base64 value in a workflow input, issue, commit, or chat message.
 5. Download the generated artifact and verify its SHA-256 checksum before transferring/installing the APK.
 
 The workflow sets:
-- Application ID from `capacitor.config.js`: `com.sharpos.app`.
+- Development application ID from `capacitor.config.js`: `com.sharpos.app.dev`.
+- The stable application ID is reserved as `com.sharpos.app` on `main`; the development configuration must not be copied into the stable release branch.
 - Android `versionCode`: the GitHub Actions workflow run number, increasing on each workflow run.
 - Android `versionName`: the package version followed by `-dev.` and the workflow run number.
 - Signing certificate: the persistent development keystore stored in the repository secret.
@@ -74,13 +75,16 @@ The APK is a development build. The current Core host screen is temporary; first
 
 ## Updating an installed build
 
-Install the first APK normally. For later builds, install the newer APK over the existing app. Keep the same package ID and signing key. Android requires a higher `versionCode` for an in-place update.
+Install the first development APK normally. Later development APKs can be installed over it because they keep the same development application ID (`com.sharpos.app.dev`), development signing key, and a higher `versionCode`.
+
+The stable app (`com.sharpos.app`) is a separate Android package and can coexist with the development app. Do not change the stable package ID on `main` when configuring the development workflow. Stable releases must use their own production signing key and release process; never reuse the development key.
 
 If Android reports a signature mismatch, do not uninstall immediately: uninstalling can erase app data. First check that the workflow used the same keystore and package ID as the installed build.
 
 ## Current limitations
 
 - The generated Android project is still temporary; this workflow regenerates it from the pinned Capacitor template on every run.
+- The development application ID is intentionally different from the stable application ID so both apps can coexist.
 - The workflow currently uses the documented Android 17/API 37 prerelease SDK candidate. This is not a stable release toolchain or proof of Android 10/Redmi 8 compatibility.
 - The APK artifact is retained by GitHub Actions for 30 days. Download and archive builds you want to keep.
 - A signed APK is generated only after the persistent keystore secret exists; pushes before setup skip this optional job without failing the main CI workflow.
