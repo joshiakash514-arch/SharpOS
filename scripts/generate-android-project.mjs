@@ -10,6 +10,7 @@ export function generateAndroidProject({
   androidDirectory = resolve(process.cwd(), 'android'),
   run = spawnSync,
   platform = process.platform,
+  prepare = prepareAndroidProject,
 } = {}) {
   const command = platform === 'win32' ? 'npx.cmd' : 'npx';
   const result = run(command, ['cap', 'add', 'android'], { stdio: 'inherit' });
@@ -19,7 +20,7 @@ export function generateAndroidProject({
     throw new Error(`Capacitor Android project generation failed with exit code ${result.status ?? 'unknown'}.`);
   }
 
-  return prepareAndroidProject(androidDirectory);
+  return prepare(androidDirectory);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
