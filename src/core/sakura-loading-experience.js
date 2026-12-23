@@ -48,7 +48,7 @@ export function createSakuraLoadingExperience({ root, documentRef = document } =
   function finish(status) {
     if (settled) return;
     settled = true;
-    overlay.removeEventListener('animationend', handleAnimationEnd);
+    mark.removeEventListener('animationend', handleAnimationEnd);
     resolveFinished(Object.freeze({ status }));
   }
 
