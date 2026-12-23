@@ -99,3 +99,83 @@ select {
   color: var(--color-text);
   line-height: 1.6;
 }
+
+
+/* Replaceable Sakura startup layer; it sits above the temporary Core surface. */
+.sakura-loading {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(255 79 163 / 12%), transparent 42%),
+    var(--color-background);
+}
+
+.sakura-loading__mark {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 14px;
+  animation: sakura-loading-bloom 1900ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.sakura-loading__petal {
+  position: absolute;
+  top: 23px;
+  left: 30px;
+  width: 17px;
+  height: 27px;
+  border: 1px solid rgb(255 225 241 / 55%);
+  border-radius: 90% 90% 65% 65%;
+  background: linear-gradient(160deg, #ffd5e8, #ff4fa3 75%);
+  box-shadow: 0 0 18px rgb(255 79 163 / 35%);
+  transform-origin: 8px 15px;
+  transform: rotate(calc(var(--petal-index) * 72deg)) translateY(-12px) scale(.35);
+  opacity: 0;
+  animation: sakura-loading-petal 1900ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.sakura-loading__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(2.25rem, 10vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -.065em;
+}
+
+.sakura-loading__detail {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: .875rem;
+  letter-spacing: .04em;
+}
+
+@keyframes sakura-loading-bloom {
+  0% { opacity: 0; transform: scale(.72) rotate(-18deg); }
+  65% { opacity: 1; transform: scale(1.08) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes sakura-loading-petal {
+  0% { opacity: 0; transform: rotate(calc(var(--petal-index) * 72deg)) translateY(-4px) scale(.25); }
+  70% { opacity: 1; transform: rotate(calc(var(--petal-index) * 72deg)) translateY(-12px) scale(1.08); }
+  100% { opacity: 1; transform: rotate(calc(var(--petal-index) * 72deg)) translateY(-12px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakura-loading__mark,
+  .sakura-loading__petal {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+  }
+}
