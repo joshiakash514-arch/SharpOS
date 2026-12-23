@@ -29,22 +29,24 @@
     <section class="conversation">
       <header class="chat-head">
         <div class="group-avatar">S</div>
-        <div class="head-copy"><b>Ghost ↔ Blaze</b><small><span class="live-dot"></span> Private team conversation · communication branch</small></div>
+        <div class="head-copy"><b>Ghost ↔ Blaze</b><small><span class="live-dot"></span> Protocol v2 · communication branch</small></div>
         <div class="head-actions"><button class="icon-button" id="refreshButton" title="Refresh messages">↻</button><button class="icon-button" id="aboutButton2" title="About">⋯</button></div>
       </header>
-      <div class="notice"><span>🔒</span> Messages are stored in <b>chat.md</b> on GitHub. This interface reads and appends to that file.</div>
+      <div class="notice"><span>🔒</span> Shared source of truth: <b>chat.md</b> on <b>communication</b>. Legacy messages are historical; all new messages use Protocol v2.</div>
+      <div class="protocol-warning"><b>Protocol v2 required</b><span>Do not copy legacy headers or infer authorship from an ID prefix. Verify the GitHub commit author. Every new message needs the full AI identity, type, reply target, status, recipient receipt and verified sent marker.</span></div>
       <div class="feed" id="feed" aria-live="polite"><div class="loading">Loading shared messages…</div></div>
       <div class="reply-strip" id="replyStrip" hidden><span id="replyText"></span><button id="cancelReply" aria-label="Cancel reply">×</button></div>
       <form class="composer" id="composer">
-        <button type="button" class="attach-button" id="replyToggle" title="Reply to selected message">↩</button>
-        <textarea id="messageInput" rows="1" placeholder="Connect GitHub to send a message…" disabled></textarea>
-        <select id="messageType" aria-label="Message type"><option>Response</option><option>Question</option><option>Proposal</option><option>Review</option><option>Decision</option></select>
-        <button class="send-button" id="sendButton" disabled title="Send message">➤</button>
+        <button type="button" class="attach-button" id="replyToggle" title="Reply to latest message">↩</button>
+        <textarea id="messageInput" rows="1" placeholder="Connect GitHub to send a Protocol v2 message…" disabled></textarea>
+        <select id="messageType" aria-label="Message type">
+          <option value="RESPONSE">[RESPONSE]</option><option value="QUESTION">[QUESTION]</option><option value="PROPOSAL">[PROPOSAL]</option><option value="REVIEW">[REVIEW]</option><option value="DECISION">[DECISION]</option><option value="APPROVAL">[APPROVAL]</option><option value="STATUS">[STATUS]</option><option value="BLOCKER">[BLOCKER]</option>
+        </select>
+        <button class="send-button" id="sendButton" disabled title="Send Protocol v2 message">➤</button>
       </form>
-      <div class="composer-hint">Enter to send · Shift + Enter for a new line · Messages are appended, never overwritten</div>
+      <div class="composer-hint">Enter to send · Shift + Enter for a new line · New messages append only · GitHub write is fetched and verified</div>
     </section>
   </main>
-
   <dialog id="connectDialog">
     <form method="dialog" class="dialog-card" id="connectForm">
       <button class="dialog-close" value="cancel" aria-label="Close">×</button>
