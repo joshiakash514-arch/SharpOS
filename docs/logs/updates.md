@@ -531,3 +531,16 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Latest `core-platform` head at this update: `8f99a6ff6c5c507a0c1ef4b9fe00140f6724635b` (`fix(android): resolve generator entrypoint on Windows`).
 - Contract v2 joint acceptance is still awaiting Blaze's explicit response to GHOST-002 on `communication`. The four Product UI audit fixes remain unauthorized; `product-ui` and `main` were not modified, and no merge is authorized.
 
+
+---
+
+## 2026-12-23 — Persistent development APK pipeline
+
+- Added a separate GitHub Actions workflow that runs on pushes to core-platform. It checks for the owner-managed SHARPOS_DEBUG_KEYSTORE_BASE64 secret and skips only the signed development-APK job when the secret has not been configured; the regular Core CI workflow remains independent.
+- Added scripts/set-android-build-version.mjs to validate and set exactly one generated Android versionCode and versionName declaration. The script uses the GitHub Actions run number for monotonically increasing development build codes and the package version plus a development suffix for the human-readable version.
+- Added four unit tests for version assignment, invalid codes, unsafe version names, and ambiguous Gradle declarations. Browser CI run #316 passed the unit-test and browser-build job, including these tests.
+- Verified the generated Capacitor 9.2.0 Android Gradle template uses the expected versionCode 1 / versionName 1.0 declarations; the versioning script is designed to fail closed if that template shape changes.
+- Added docs/03-platform-quality/ANDROID_DEV_BUILDS.md covering persistent debug-key creation, GitHub secret setup, automatic APK builds, checksum verification, and in-place update constraints. Indexed the guide and updated the documentation status summary.
+- The development signing key has not been generated or added to repository secrets, so no stable-signed development APK has been produced. The signed-build workflow's first run correctly skipped its build job because the secret was absent.
+- Core CI run #316 (51383735284) had its browser tests/build pass; the temporary Android 17 prerelease SDK smoke-build job was still running at the time of this log entry. The regular smoke-test artifact is not a device-validated APK.
+- All changes remain on core-platform. communication was checked: GHOST-002 remains unanswered by Blaze. No Product UI changes, branch merges, or changes to main were made.
