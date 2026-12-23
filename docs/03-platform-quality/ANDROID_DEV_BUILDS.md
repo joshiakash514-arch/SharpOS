@@ -6,7 +6,7 @@
 
 The normal Core CI workflow remains a smoke test. It builds a temporary Capacitor project with the runner's ephemeral default debug key. That artifact is useful for checking that packaging works, but it is not suitable for reliable in-place updates across separate CI runs.
 
-The separate **SharpOS development APK** workflow is manually triggered and signs every development APK with one persistent debug keystore. Keeping the same application ID and signing certificate allows Android to install later builds as updates rather than treating them as unrelated packages.
+The separate **SharpOS development APK** workflow runs on every push to `core-platform`. It signs each development APK with one persistent debug keystore when the repository secret is configured. Until then, its signing-check job reports that the APK build was skipped; the normal smoke-test CI remains independent. Keeping the same application ID and signing certificate allows Android to install later builds as updates rather than treating them as unrelated packages.
 
 This is a development-only signing key. It must never be reused as a production/release signing key.
 
@@ -67,7 +67,7 @@ Do not put the Base64 value in a workflow input, issue, commit, or chat message.
 The workflow sets:
 - Application ID from `capacitor.config.js`: `com.sharpos.app`.
 - Android `versionCode`: the GitHub Actions workflow run number, which increases for each run of this workflow.
-- Android `versionName`: the selected workflow input.
+- Android `versionName`: the package version followed by `-dev.` and the workflow run number.
 - Signing certificate: the persistent development keystore stored in the repository secret.
 
 The APK is still a development build. The current Core host screen is temporary; first-party mini-apps and full production service integration are not included yet.
@@ -82,7 +82,7 @@ If Android reports a signature mismatch, do not uninstall immediately: uninstall
 
 - The generated Android project is still temporary; this workflow regenerates it from the pinned Capacitor template on every run.
 - The workflow currently uses the documented Android 17/API 37 prerelease SDK candidate for build smoke testing. This is not a stable release toolchain or proof of Android 10/Redmi 8 compatibility.
-- The APK artifact is retained by GitHub Actions for 30 days. Download and archive builds you want to keep.
+- The APK artifact is retained by GitHub Actions for 30 days. Download and archive builds you want to keep.\n- A signed APK is generated only after the persistent keystore secret exists; pushes before setup skip this optional job without failing the main CI workflow.
 - No release keystore or signed production release workflow is configured here.
 - Do not install a later build over an existing install if the signing key has changed; Android will reject the update.
 
