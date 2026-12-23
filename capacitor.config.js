@@ -1,7 +1,7 @@
 /** @type {import('@capacitor/cli').CapacitorConfig} */
-// Provisional package identifier; confirm before the first public/release build.
+// Development-only identity. The stable application ID remains com.sharpos.app on main.
 const config = {
-  appId: 'com.sharpos.app',
+  appId: 'com.sharpos.app.dev',
   appName: 'SharpOS',
   webDir: 'dist',
 };
