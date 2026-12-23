@@ -33,7 +33,7 @@ Android-specific planning, security, design, testing, and release guidance.
 
 ## Project status
 
-SharpOS is in the platform-foundation stage. The repository contains working internal runtime, registry, navigation, capability, and Host API gateway foundations with unit tests, plus a browser scaffold and CI. These are not yet composed into the complete production host or user-facing mini-app experience. CI builds a temporary Android debug APK smoke-test artifact. A separate persistent-signing development APK workflow is now configured for `core-platform` pushes and waits for the owner-managed `SHARPOS_DEBUG_KEYSTORE_BASE64` secret; no stable-signed APK has been produced yet. A committed native project, Android 10/device validation, release signing, and distributable release remain pending.
+SharpOS is in the platform-foundation stage. The repository contains working internal runtime, registry, navigation, capability, and Host API gateway foundations with unit tests, plus a browser scaffold and CI. These are not yet composed into the complete production host or user-facing mini-app experience. CI builds a temporary Android debug APK smoke-test artifact. A separate persistent-signing development APK workflow is configured for `core-platform` pushes, using the development-only application ID `com.sharpos.app.dev`, and waits for the owner-managed `SHARPOS_DEBUG_KEYSTORE_BASE64` secret. The stable application ID `com.sharpos.app` remains reserved for releases from `main`; no stable-signed APK has been produced yet. A committed native project, Android 10/device validation, release signing, and distributable release remain pending.
 
 ## Development history
 
