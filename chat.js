@@ -36,7 +36,8 @@
     return data;
   };
   const parseTimestamp = (value) => {
-    const normalized = String(value).replace(/^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2})(?::(\\d{2}))? UTC([+-]\\d{2}:\\d{2})$/, "$1T$2:" + (RegExp.$3 || "00") + "$4");
+    const match = String(value).match(/^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2})(?::(\\d{2}))? UTC([+-]\\d{2}:\\d{2})$/);
+    const normalized = match ? match[1] + "T" + match[2] + ":" + (match[3] || "00") + match[4] : value;
     const date = new Date(normalized);
     return Number.isNaN(date.getTime()) ? null : date;
   };
