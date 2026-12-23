@@ -17,10 +17,10 @@ The current `createMockStorageAdapter()` is an in-memory demonstration. Its seed
 - Inspect file metadata and text previews for sample text entries.
 - Create folders, rename entries, copy files/folders recursively, and move entries between folders.
 - Move deleted entries to a Recycle Bin; restore them to their original parent (or root if that parent is unavailable), or permanently delete them.
-- Use in-app dialogs for create, rename, copy, move, and destructive confirmation.
+- Use in-app dialogs for create, rename, copy, move, and destructive confirmation; both the × close control and Cancel dismiss without submitting or validating the form.
 - Display explicit mock-data messaging; no device permission is requested.
 
-All operations are in-memory mock behavior. They do not touch PC or Android storage and do not persist after the demo adapter is recreated. The shell now retains the File Manager mount disposer and invokes it before replacing the route content and during shell teardown. This cleanup path has not yet been covered by automated DOM/integration tests.
+All operations are in-memory mock behavior. They do not touch PC or Android storage and do not persist after the demo adapter is recreated. The shell now retains the File Manager mount disposer and invokes it before replacing the route content and during shell teardown. This cleanup path and the rendered dialog/folder interactions are not covered by automated DOM/integration tests.
 
 ## 3. Storage adapter contract
 
@@ -38,7 +38,7 @@ The current UI-facing contract is asynchronous and uses opaque stable IDs:
 | `listTrash()` | — | Top-level trashed entries |
 | `restore(id)` | Trashed entry ID | Restored entry/tree |
 | `permanentlyDelete(id)` | Trashed entry ID | Permanent deletion result |
-| `emptyTrash()` | — | Count of removed trash entries |
+| `emptyTrash()` | — | Count of removed trash entries; adapter method only, not currently exposed as a UI action |
 | `readPreview(id)` | File entry ID | Safe preview text or supported preview payload |
 
 Entry summaries currently use `id`, `parentId`, `name`, `kind`, `mimeType`, `size`, and `modifiedAt`. Trash entries additionally carry mock-only original-parent and trashed-time metadata.
@@ -63,4 +63,4 @@ The adapter must handle permission denial, revoked grants, unavailable providers
 
 ## 6. Verification
 
-Run `npm run check`. In the browser, verify browsing, breadcrumbs, search, sort, grid/list, details, preview, create/rename, recursive folder copy, file/folder move, collision and invalid-destination errors, trash, restore, permanent deletion, and narrow viewport layout. Confirm the mock-data banner remains visible and no native picker or real device files are accessed.
+Run `npm run check`. In the browser, verify root and nested folder entry, breadcrumb navigation to each ancestor, scoped search, sort dropdown styling, grid/list, details, preview, create/rename, and that both × and Cancel dismiss the create dialog without a name-required error. Also verify recursive folder copy, file/folder move, collision and invalid-destination errors, trash, restore, permanent deletion, and narrow viewport layout. Confirm the mock-data banner remains visible and no native picker or real device files are accessed.
