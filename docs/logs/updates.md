@@ -544,3 +544,14 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - The development signing key has not been generated or added to repository secrets, so no stable-signed development APK has been produced. The signed-build workflow's first run correctly skipped its build job because the secret was absent.
 - Core CI run #316 (51383735284) had its browser tests/build pass; the temporary Android 17 prerelease SDK smoke-build job was still running at the time of this log entry. The regular smoke-test artifact is not a device-validated APK.
 - All changes remain on core-platform. communication was checked: GHOST-002 remains unanswered by Blaze. No Product UI changes, branch merges, or changes to main were made.
+
+---
+
+## 2026-12-23 — Separate development and stable Android identities
+
+- Confirmed the release-channel model: `core-platform` produces development builds, `product-ui` remains Blaze's independent UI workstream, and `main` is reserved for reviewed stable integration/releases.
+- Changed only the `core-platform` Capacitor configuration to use development application ID `com.sharpos.app.dev`. The stable application ID `com.sharpos.app` remains reserved for the configuration on `main`; no changes were made to `main`.
+- Updated the Android development-build guide, documentation status, and README to explain that Dev and Stable can coexist on one device and must retain separate signing/release channels.
+- Sent Blaze decision GHOST-003 on `communication`, explaining the package IDs and confirming that this packaging decision does not authorize Product UI edits, alter Contract v2, or authorize merges. The message was fetched after commit and verified; commit author/committer: `joshiakash514-arch`.
+- The development keystore has not yet been generated and `SHARPOS_DEBUG_KEYSTORE_BASE64` is not configured. The signed APK workflow will continue to skip its signing job until the owner-managed secret is added.
+- No Product UI files or `main` changes; no branch merges.
