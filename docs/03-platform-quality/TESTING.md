@@ -50,6 +50,8 @@ Verify discovery, registration, launch, host-service calls, pause/resume, stop, 
 
 Verify navigation, focus, touch targets, orientation behavior, loading/error/empty states, theme consistency, and accessibility.
 
+For the Product UI File Manager preview, manually verify folder entry and breadcrumb return navigation, search scope after entering a folder, both dialog dismissal controls (× and Cancel), validation only on submit, and theme-consistent App Library launch and native select dropdowns in Sakura and Monochrome. These checks are browser interaction checks, not automated DOM coverage.
+
 ### Android device tests
 
 Verify install, launch, background/resume, process death, storage, permissions, and native plugin behavior on real Android devices.
