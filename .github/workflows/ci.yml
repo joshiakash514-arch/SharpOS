@@ -83,11 +83,8 @@ jobs:
       - name: Build web assets
         run: npm run build
 
-      - name: Generate temporary Capacitor Android project
-        run: npx cap add android
-
-      - name: Apply reviewed Android project security and compatibility defaults
-        run: node scripts/prepare-android-project.mjs android
+      - name: Generate and prepare temporary Capacitor Android project
+        run: npm run cap:prepare -- android
 
       - name: Build debug APK
         working-directory: android
