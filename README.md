@@ -1,102 +1,57 @@
 # SharpOS
 
-> An Android-first platform for running independently developed mini-applications inside one host application.
+> An Android-first host platform for running independently developed mini-applications inside one application.
 
-**SharpOS** is a modular Android application platform. It provides a self-contained environment in which mini-applications created specifically for SharpOS can run and behave like individual apps within the SharpOS ecosystem.
+SharpOS is designed as a modular Android host environment. A mini-app is an independently organized feature with its own interface and behavior, hosted by SharpOS and using approved shared platform services. Mini-apps are not necessarily separate Android APKs.
 
-A SharpOS mini-app is not necessarily a separate Android APK. It is an independently organized feature with its own interface and functionality, hosted by the SharpOS application and using approved shared platform services.
+## Current project status
 
-## Project status
+**The Product UI branch is a browser-first preview, not a production Android host.**
 
-🚧 **Product UI preview stage — browser UI and a mock File Manager demo exist; production host composition and Android integration are still pending.**
+The `product-ui` branch currently includes:
+- A mobile-oriented host shell, drawer, dock and browser-preview navigation.
+- Sakura startup animation using Three.js, with a Canvas 2D fallback.
+- Home dashboard Edit Mode with an in-memory widget/page model.
+- App Library catalog, search, filters, sorting, grid/list layout and detail previews.
+- Settings category previews and local Sakura/Monochrome theme selection.
+- Quick Settings and Notifications presentation previews.
+- A File Manager demo backed by in-memory mock data, including nested folders, breadcrumbs, file operations and a Recycle Bin.
 
-The `product-ui` branch contains a Vite browser preview, a mobile OS-style shell, a procedural Sakura startup renderer (Three.js primary with Canvas 2D fallback), Home dashboard editing, App Library previews, Settings previews, drawer-based Quick Settings preview, a separate Notifications preview, and a File Manager demo backed only by in-memory sample data. These are Product UI foundations, not a production Android host or complete mini-app runtime. The `core-platform` branch separately contains host/runtime/security foundations and CI that has built a temporary Capacitor debug APK; it has not yet been composed with this UI. Current Product UI navigation remains a browser-preview implementation. `src/main.js` now retains the shell disposer on page teardown; File Manager route teardown also invokes its disposer. Browser local theme storage and no-op readiness are isolated in explicitly named preview adapters, and the shell accepts an injected host-readiness promise. Host-injected navigation and a writable preferences contract remain pending. Do not treat preview behavior or Core's temporary APK smoke build as proof of end-to-end Android compatibility.
+The File Manager does not access the PC filesystem or Android storage. Quick Settings and Notifications do not read or change native device state. Most Settings entries are planned previews, not connected host services.
 
-## What SharpOS is — and is not
+The separate `core-platform` branch contains host/runtime/security foundations. It has not yet been integrated with Product UI. There is no verified end-to-end Android application, committed production Android project, or Android 10 device validation from the combined branches.
 
-- **It is:** an Android application platform with a host environment, mini-app runtime, application registry, and shared services.
-- **It is not:** an Android launcher, a replacement operating system, or simply a website.
-- **It is not:** a collection of unrelated full Android APKs. Its mini-apps are designed to run inside the SharpOS environment.
+## Product boundaries
 
-## Version 1 mini-app scope
-
-SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sapp` package importing/installation and Marketplace distribution are deferred to a future release; the manifest specification does not enable those features.
-
-## Core concepts
-
-| Concept | Responsibility |
-| --- | --- |
-| SharpOS Host | The installable Android application and its overall environment |
-| Core Runtime | Startup, lifecycle, navigation, and coordination |
-| Mini-App Manager | Discovers, validates, opens, closes, and tracks mini-apps |
-| Mini-App Runtime | Provides the controlled execution environment for mini-apps |
-| App Registry | Stores mini-app identity, metadata, entry points, and versions |
-| Shared Services | Approved capabilities such as storage, settings, and notifications |
-| UI System | Reusable components, design tokens, themes, and interaction patterns |
+- SharpOS is an Android host platform, not an Android launcher or replacement operating system.
+- v1 is planned around bundled first-party mini-apps. Local `.sapp` importing and third-party Marketplace distribution are deferred.
+- Mini-app capabilities and permissions must be enforced by the host.
+- A shared WebView/JavaScript runtime is not a hardened sandbox for untrusted third-party code.
+- Documentation describes intended contracts; implementation and tests must confirm actual behavior.
 
 ## Technology direction
 
-| Layer | Technology | Purpose |
-| --- | --- | --- |
-| Interface | HTML | Host and mini-app structure |
-| Styling | CSS | Layout, themes, animation, and responsive design |
-| Application logic | Vanilla JavaScript ES modules | Runtime, host, services, and mini-app behavior |
-| Build tooling | Vite + Node.js/npm | Development server and production bundling |
-| Android packaging | Capacitor + Android native project | Installable Android application |
-| Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
+| Layer | Technology |
+| --- | --- |
+| Interface | HTML5 |
+| Styling | CSS3 |
+| Application logic | Vanilla JavaScript ES modules |
+| Browser build | Vite, Node.js and npm |
+| Startup rendering | Three.js with Canvas 2D fallback |
+| Android packaging target | Capacitor and native Android project |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. Android 10 (API 29) remains the intended compatibility baseline, subject to full validation. The `core-platform` branch currently uses a provisional Capacitor 9 / Android 17 Beta API 37 CI smoke-build path and has successfully generated a temporary debug APK; no committed native Android project or Android 10 device validation is established by that result. See [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md).
-
-## Documentation
-
-All project documentation is organized by category in the [documentation index](docs/README.md).
-
-The `docs/` directory is the current source of truth for proposed platform behavior.
-
-### Product and architecture
-- [Architecture](docs/01-foundation/ARCHITECTURE.md) — platform layers and boundaries.
-- [Modules](docs/01-foundation/MODULES.md) — mini-app model and module organization.
-- [Roadmap](docs/01-foundation/ROADMAP.md) — planned phases and current foundation status.
-- [Development Rules](docs/01-foundation/DEVELOPMENT_RULES.md) — repository and implementation standards.
-
-### Mini-app contracts
-- [Mini-App Manifest](docs/02-mini-app-platform/MINI_APP_MANIFEST.md) — metadata, entry points, and capability declarations.
-- [Host API](docs/02-mini-app-platform/HOST_API.md) — services and interfaces exposed by the host.
-- [Runtime](docs/02-mini-app-platform/RUNTIME.md) — execution responsibilities and trust boundaries.
-- [Lifecycle](docs/02-mini-app-platform/LIFECYCLE.md) — registration, startup, pause, resume, and stop.
-- [Storage](docs/02-mini-app-platform/STORAGE.md) — app-scoped persistent data.
-- [Permissions](docs/02-mini-app-platform/PERMISSIONS.md) — capability requests, grants, and revocation.
-
-### Platform quality
-- [Security](docs/03-platform-quality/SECURITY.md) — trust model and security principles.
-- [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md) — native shell, compatibility, and packaging.
-- [Design System](docs/03-platform-quality/DESIGN_SYSTEM.md) — visual and interaction principles.
-- [Testing](docs/03-platform-quality/TESTING.md) — unit, contract, integration, security, and device testing.
-- [Release](docs/03-platform-quality/RELEASE.md) — future build, signing, versioning, and distribution process.
-
-All specifications are proposals until implementation and testing confirm their behavior. If code and documentation disagree, the discrepancy must be resolved rather than assuming the documentation proves the feature exists.
-
-## Architecture principles
-
-1. Mini-apps run inside SharpOS; they are not automatically separate APKs.
-2. Mini-apps use documented host APIs instead of reaching into each other's internals.
-3. Shared services are controlled by the host and expose limited interfaces.
-4. Each mini-app has declared metadata, an entry point, and a lifecycle.
-5. Mini-app capabilities are explicit and enforced by the host.
-6. The host must not execute arbitrary downloaded JavaScript as trusted code.
-7. The core should remain small and stable as the mini-app collection grows.
-8. Security claims must match the actual runtime isolation model.
+Android 10 (API 29) is the intended compatibility baseline, subject to toolchain, plugin and physical-device validation. Product UI currently uses Node.js 22.12 or newer and Vite 7. Do not combine dependency baselines or lockfiles across branches without an approved integration plan.
 
 ## Development
 
-The initial Vite-based browser UI scaffold is available on the `product-ui` development branch. Use Node.js 22.12 or newer (the `.nvmrc` file selects the Node 22 line) and npm.
+Use Node.js 22.12 or newer and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Useful commands:
+Open the local URL printed by Vite, usually `http://localhost:5173`.
 
 | Command | Purpose |
 | --- | --- |
@@ -105,42 +60,39 @@ Useful commands:
 | `npm run build` | Create a production browser bundle in `dist/` |
 | `npm run check` | Run unit tests followed by the production build |
 
-Open the local URL printed by Vite, usually `http://localhost:5173`. The Product UI preview currently includes the mobile-oriented host shell, Home dashboard Edit Mode, App Library catalog, Settings previews, drawer-based Quick Settings and Notifications previews, Sakura startup renderer, and a mock-data File Manager. Unit tests cover deterministic modules and adapters; they do not replace browser interaction checks or Android device validation. File Manager data is in-memory only, and no PC filesystem, Android SAF, or Core storage service is connected. Sakura/Monochrome are the supported browser-preview themes; Light mode is deferred. The latest File Manager interaction fixes require a fresh `npm run check` and manual Chrome verification after syncing.
+Use the PC browser for routine UI work and responsive checks. Browser success does not prove Android WebView, native permissions, SAF storage, lifecycle or device compatibility. After syncing the latest Product UI changes, run `npm run check` and manually verify the changed UI in Chrome.
+
+## Documentation
+
+The `docs/` directory contains the platform specifications and development guidance.
+
+### Foundation
+- [Architecture](docs/01-foundation/ARCHITECTURE.md)
+- [Modules](docs/01-foundation/MODULES.md)
+- [Roadmap](docs/01-foundation/ROADMAP.md)
+- [Development Rules](docs/01-foundation/DEVELOPMENT_RULES.md)
+
+### Mini-app platform
+- [Mini-App Manifest](docs/02-mini-app-platform/MINI_APP_MANIFEST.md)
+- [Host API](docs/02-mini-app-platform/HOST_API.md)
+- [Runtime](docs/02-mini-app-platform/RUNTIME.md)
+- [Lifecycle](docs/02-mini-app-platform/LIFECYCLE.md)
+- [Storage](docs/02-mini-app-platform/STORAGE.md)
+- [Permissions](docs/02-mini-app-platform/PERMISSIONS.md)
+- [File Manager](docs/02-mini-app-platform/FILE_MANAGER.md)
+
+### Platform quality
+- [Security](docs/03-platform-quality/SECURITY.md)
+- [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md)
+- [Design System](docs/03-platform-quality/DESIGN_SYSTEM.md)
+- [Testing](docs/03-platform-quality/TESTING.md)
+- [Branch Integration](docs/03-platform-quality/BRANCH_INTEGRATION.md)
+- [Release](docs/03-platform-quality/RELEASE.md)
 
 ## License
 
-No license has been selected yet. Until a license is added, all rights are reserved by the repository owner; do not assume the code is available for reuse or redistribution.
+No license has been selected. Until a license is added, all rights are reserved by the repository owner.
 
 ---
 
 **SharpOS** — one host, a growing ecosystem of mini-apps.
-
-
-### Latest Sakura startup scene
-
-The startup scene now uses the uploaded Three.js renderer in `src/startup/sakura-startup.js`. It builds procedural surface roots and recursive branches, reveals a textured trunk and limbs, opens a dense five-petal blossom canopy, then animates drifting and settled petals over a dark ground scene with restrained camera movement and bloom. The sequence is finite (about 18 seconds) and reports four stages through `onStage`: Roots, Bark, Blossom, and Petals. The scene exposes `start()`, `replay()`, `seek(seconds)`, `stop()`, and `dispose()`; the host adapter connects completion to the startup coordinator and updates the startup copy as stages change. The existing Canvas 2D renderer remains the WebGL fallback. Reduced-motion mode renders the completed scene immediately. The renderer's visual quality, shader compilation and performance still need real-browser verification; the current quality argument is retained by the host adapter but the uploaded scene has one authored particle profile.
-
-
-### Home dashboard visual refresh
-
-The Home browser preview has been recomposed around a compact SharpOS identity header, a large live clock/date hero with subtle orbital Sakura detailing, a branded Sakura atmosphere card, and a Quick access app grid. The visual direction takes broad inspiration from Nothing OS's typographic restraint and monochrome discipline, Pixel's glanceable hierarchy, and iOS's spacing/material layering without reproducing their interfaces. The Home shortcuts still route only to the existing foundation screens; Files remains unavailable. This is a visual refinement, not a completed customizable dashboard or native Android launcher. Browser visual review across desktop, narrow, short-height and light-theme viewports is still required.
-
-
-### Home launcher redesign v2
-
-The prior Home composition (two stacked promotional cards, repeated branding and a labeled quick-access section) was removed after screenshot review. The replacement is a wallpaper-led launcher: a simple live clock/date, subtle Sakura-inspired background artwork and a compact app shortcut row. Existing bottom navigation remains the primary destination switcher. Files stays disabled because its feature is not implemented. This is still a browser preview; visual spacing must be checked at short and tall viewports before acceptance.
-
-
-### Sakura-inspired Home composition
-
-Following the user's visual reference, Home now uses a floral Sakura canopy across the upper area, a large live clock/date, two compact widget-style panels (Focus is explicitly marked coming soon; Sakura theme links to Settings), a two-row app icon grid, page indicators and a softer glass dock. Only implemented destinations are interactive; Files, Notes, Calendar, Gallery, Wallet and Focus are visibly unavailable placeholders. The layout intentionally leaves breathing room rather than filling the viewport. Browser visual and viewport verification remain pending.
-
-
-### Home visual refinement
-
-The Sakura-inspired launcher composition has received a visual polish pass based on the user's reference screenshot: a more natural layered branch silhouette, less uniform blossom placement, more consistent widget spacing, a shared outline-icon treatment for the app grid, and a subtle active-dock outline. The layout proportions and breathing room remain intentionally close to the reference. Placeholder apps remain disabled; no new app functionality or native status data is implied.
-
-
-### App Library foundation
-
-The Product UI branch now includes the first App Library surface: responsive grid/list presentation, category filters, and search across the documented first-party preview catalog. Catalog entries are explicitly marked **Planned** and are not launchable; the App Registry, Mini-App Manager, lifecycle integration, app-management actions, and live usage/install metadata remain future integration work. No local package importer or third-party app installation is introduced.
