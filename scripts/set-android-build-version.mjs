@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export async function setAndroidBuildVersion(appGradlePath, versionCode, versionName) {
   const numericCode = Number(versionCode);
@@ -29,7 +30,7 @@ export async function setAndroidBuildVersion(appGradlePath, versionCode, version
   return Object.freeze({ versionCode: numericCode, versionName });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const [, , appGradlePath, versionCode, versionName] = process.argv;
   if (!appGradlePath || !versionCode || !versionName) {
     throw new Error('Usage: node scripts/set-android-build-version.mjs <app/build.gradle> <versionCode> <versionName>');
