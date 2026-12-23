@@ -9,12 +9,14 @@ test('runs the local Capacitor CLI and prepares the generated Android project', 
   const result = generateAndroidProject({
     androidDirectory: '/tmp/sharpos-android-test',
     platform: 'linux',
+    prepare: (directory) => { prepared = directory === '/tmp/sharpos-android-test'; return { minSdkVersion: 29, targetSdkVersion: 37, allowBackup: false, fileProviderPaths: ['cache-path'] }; },
     run: (command, args, options) => {
       calls.push({ command, args, options });
       return { status: 0 };
     },
   });
 
+  assert.equal(prepared, true);
   assert.deepEqual(calls, [{
     command: 'npx',
     args: ['cap', 'add', 'android'],
@@ -33,6 +35,7 @@ test('uses the Windows command shim when running on Windows', () => {
   generateAndroidProject({
     androidDirectory: '/tmp/sharpos-android-test',
     platform: 'win32',
+    prepare: () => ({}),
     run: (command, args) => {
       calls.push({ command, args });
       return { status: 0 };
@@ -44,6 +47,7 @@ test('uses the Windows command shim when running on Windows', () => {
 test('stops when Capacitor project generation fails', () => {
   let invoked = false;
   assert.throws(() => generateAndroidProject({
+    prepare: () => ({}),
     run: () => {
       invoked = true;
       return { status: 1 };
@@ -55,6 +59,7 @@ test('stops when Capacitor project generation fails', () => {
 test('propagates process-launch errors', () => {
   const launchError = new Error('npx unavailable');
   assert.throws(() => generateAndroidProject({
+    prepare: () => ({}),
     run: () => ({ error: launchError }),
   }), (error) => error === launchError);
 });
