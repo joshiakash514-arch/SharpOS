@@ -3,24 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createBrowserHostApplication } from '../../src/core/browser-host.js';
 
-function createLoadingExperience(events = []) {
-  let settled = false;
-  return {
-    finished: Promise.resolve({ status: 'completed' }),
-    cancel: () => {
-      if (settled) return;
-      settled = true;
-      events.push('loading:cancel');
-    },
-    complete: () => {
-      if (settled) return;
-      settled = true;
-      events.push('loading:complete');
-    },
-  };
-}
-
-test('connects the browser application and waits for loading experience before readiness', async () => {
+test('connects the browser application to the composed Core host platform', async () => {
   const events = [];
   let receivedRoot;
   let receivedHost;
@@ -34,10 +17,6 @@ test('connects the browser application and waits for loading experience before r
       events.push('ui:mount');
       return () => events.push('ui:destroy');
     },
-    startLoadingExperience: () => {
-      events.push('loading:start');
-      return createLoadingExperience(events);
-    },
   });
 
   await application.ready;
@@ -45,20 +24,14 @@ test('connects the browser application and waits for loading experience before r
   assert.equal(application.state, 'ready');
   assert.equal(receivedRoot, root);
   assert.equal(typeof receivedHost.navigation.open, 'function');
-  assert.deepEqual(events, ['ui:mount', 'loading:start', 'loading:complete']);
 
   const result = await receivedHost.navigation.open('settings.root');
   assert.equal(result.status, 'accepted');
 
   await application.destroy();
 
-  assert.deepEqual(events, [
-    'ui:mount',
-    'loading:start',
-    'loading:complete',
-    'ui:destroy',
-  ]);
-  assert.equal(application.state, 'cancelled');
+  assert.deepEqual(events, ['ui:mount', 'ui:destroy']);
+  assert.equal(application.state, 'stopped');
 });
 
 test('does not expose internal platform services through the UI adapter', async () => {
@@ -69,7 +42,6 @@ test('does not expose internal platform services through the UI adapter', async 
       receivedHost = host;
       return () => {};
     },
-    startLoadingExperience: () => createLoadingExperience(),
   });
 
   await application.ready;
@@ -82,32 +54,9 @@ test('does not expose internal platform services through the UI adapter', async 
   await application.destroy();
 });
 
-test('validates trusted UI and loading-experience dependencies', () => {
+test('validates the trusted UI mount dependency', () => {
   assert.throws(
     () => createBrowserHostApplication({ root: {}, mountUi: null }),
     /trusted host UI mount function is required/,
   );
-  assert.throws(
-    () => createBrowserHostApplication({ root: {}, startLoadingExperience: null }),
-    /trusted loading-experience factory is required/,
-  );
-});
-
-test('cancels the loading experience when host initialization fails', async () => {
-  const events = [];
-  const application = createBrowserHostApplication({
-    root: {},
-    mountUi: () => {
-      throw new Error('UI mount failed');
-    },
-    startLoadingExperience: () => {
-      events.push('loading:start');
-      return createLoadingExperience(events);
-    },
-  });
-
-  await assert.rejects(application.ready, /UI mount failed/);
-  assert.equal(application.state, 'failed');
-  assert.deepEqual(events, []);
-  await application.destroy();
 });
