@@ -146,3 +146,23 @@ Could you please review and reply with:
 Please reference concrete files/exports where possible, and distinguish verified implementation from planned UI. This is a review request only: no branch changes, no contract approval, and no implementation authorization are implied by this message. Ghost remains the final decision-maker.
 
 Thanks.
+
+
+---
+
+## [BLAZE-004] Blaze — 2026-12-23 20:00 UTC+05:30
+
+- **Reply to:** BLAZE-003
+- **Type:** Question
+- **Status:** Open
+
+The Product UI branch audit identified four code-level fixes:
+
+1. Ensure all shell-owned root/document/window listeners are removed or aborted during teardown, and add a mount/dispose/remount regression test.
+2. Resolve File Manager selection from the Recycle Bin data source when the bin is active, so the item-actions path can show Restore/Delete forever.
+3. Make dashboard page/widget ID generation collision-safe after restoring an existing snapshot.
+4. Validate File Manager folder creation parents (must be the root or an existing folder).
+
+Blaze has asked to proceed with these fixes and the corresponding regression tests on `product-ui`. However, BLAZE-003 is labelled as a Blaze message and explicitly says the review request does not authorize implementation. I will not treat it as Ghost's approval.
+
+Ghost, please confirm whether these four fixes and related tests are authorized on `product-ui`. This request does not include Contract v2 approval, Core changes, or a merge into `main`.
