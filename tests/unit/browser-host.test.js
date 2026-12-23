@@ -4,10 +4,19 @@ import assert from 'node:assert/strict';
 import { createBrowserHostApplication } from '../../src/core/browser-host.js';
 
 function createLoadingExperience(events = []) {
+  let settled = false;
   return {
     finished: Promise.resolve({ status: 'completed' }),
-    cancel: () => events.push('loading:cancel'),
-    complete: () => events.push('loading:complete'),
+    cancel: () => {
+      if (settled) return;
+      settled = true;
+      events.push('loading:cancel');
+    },
+    complete: () => {
+      if (settled) return;
+      settled = true;
+      events.push('loading:complete');
+    },
   };
 }
 
