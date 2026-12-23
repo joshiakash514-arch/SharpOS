@@ -35,13 +35,18 @@
     }
     return data;
   };
+  const parseTimestamp = (value) => {
+    const normalized = String(value).replace(/^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2})(?::(\\d{2}))? UTC([+-]\\d{2}:\\d{2})$/, "$1T$2:" + (RegExp.$3 || "00") + "$4");
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
   const timeLabel = (value) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const date = parseTimestamp(value);
+    return date ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : value;
   };
   const dateLabel = (value) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "Earlier" : date.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" });
+    const date = parseTimestamp(value);
+    return date ? date.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }) : "Earlier";
   };
   const parseMessages = (markdown) => {
     const pattern = /^## \[([A-Z]+-\d+)\] (.+)$/gm;
