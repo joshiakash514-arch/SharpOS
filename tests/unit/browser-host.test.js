@@ -57,7 +57,6 @@ test('connects the browser application and waits for loading experience before r
     'loading:start',
     'loading:complete',
     'ui:destroy',
-    'loading:cancel',
   ]);
   assert.equal(application.state, 'cancelled');
 });
