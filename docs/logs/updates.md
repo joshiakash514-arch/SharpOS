@@ -566,3 +566,12 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Created this documentation-only commit on `core-platform` to trigger the existing automatic development APK workflow. This does not change application behavior, Product UI, stable branch configuration, or any integration/merge authorization.
 - Expected workflow behavior: signing check detects and validates the persistent key, then Gradle builds the development APK with application ID `com.sharpos.app.dev`; if the check fails, inspect its job logs before making further changes. The regular Core CI runs independently.
 - No Product UI files changed; no changes to `main`; no branch merges.
+
+---
+
+## 2026-12-23 — Retry signed development APK after secret correction
+
+- The owner reports that local Base64 decoding/keystore validation and the direct GitHub CLI secret update have been completed using the existing persistent development keystore. The original keystore was retained; no key rotation was performed.
+- Added this documentation-only change on `core-platform` to trigger a fresh run of the existing development APK workflow. No application code, package identity, Product UI files, or stable-branch files are changed by this trigger.
+- The previous run (#11) detected the secret but failed during Base64 decoding with `base64: error: invalid input`; this retry is intended to confirm the corrected secret decodes and validates, then builds the signed Dev APK.
+- No changes to `main` or `product-ui`; no branch merges.
