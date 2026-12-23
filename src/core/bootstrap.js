@@ -15,14 +15,20 @@ function createElement(tagName, className, text) {
 }
 
 /**
- * Mounts the temporary platform scaffold.
+ * Mounts the temporary Core-owned status surface.
  *
- * This deliberately does not initialize services, register mini-apps, or
- * navigate to Home. Those behaviors belong to later host modules.
+ * Product UI remains a separate workstream. This surface confirms that the
+ * browser entry point and host composition are connected without pretending
+ * that first-party mini-app screens or the finished SharpOS shell exist.
  */
-export function bootstrapHost(root) {
+export function bootstrapHost(root, { host } = {}) {
   if (!(root instanceof HTMLElement)) {
     throw new TypeError('A valid host root element is required.');
+  }
+  if (host !== undefined &&
+      (!host || typeof host !== 'object' ||
+       !host.navigation || typeof host.navigation.open !== 'function')) {
+    throw new TypeError('A valid host UI adapter is required.');
   }
 
   const shell = createElement('main', 'host-shell');
@@ -35,15 +41,23 @@ export function bootstrapHost(root) {
   const status = createElement(
     'p',
     'host-shell__status',
-    'The browser entry point is connected.',
+    host ? 'Core host foundation initialized.' : 'The browser entry point is connected.',
   );
 
   const detail = createElement(
     'p',
     'host-shell__detail',
-    'Runtime services, startup animation, onboarding, and dashboard are not implemented yet.',
+    host
+      ? 'Host navigation and runtime coordination are connected. First-party mini-apps, production services, startup experience, and the dashboard are still under development.'
+      : 'Host services, startup experience, onboarding, and the dashboard are not initialized yet.',
   );
 
   shell.append(eyebrow, title, status, detail);
   root.replaceChildren(shell);
+
+  return () => {
+    if (shell.parentNode === root) {
+      root.replaceChildren();
+    }
+  };
 }
