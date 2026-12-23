@@ -4,6 +4,8 @@
  *
  * The renderer reports completion through its returned promise; this module
  * deliberately does not guess animation duration or use a fixed timeout.
+ * Each attempt receives an AbortSignal so the losing startup task can stop
+ * when its peer fails or the whole startup is cancelled.
  */
 export function createStartupCoordinator({
   initialize,
@@ -27,27 +29,30 @@ export function createStartupCoordinator({
   let state = 'idle';
   let attempt = 0;
   let activeAttempt = 0;
+  let activeController = null;
   let startPromise = null;
 
   async function runAttempt(currentAttempt) {
+    const controller = new AbortController();
+    activeController = controller;
     state = 'starting';
 
     try {
       // Start both jobs before awaiting either one. The animation's completion
       // promise is the renderer's signal, not a guessed duration.
-      const initialization = Promise.resolve().then(() => initialize({
+      const context = Object.freeze({
         attempt: currentAttempt,
-      }));
-      const loadingExperience = Promise.resolve().then(() => playLoadingExperience({
-        attempt: currentAttempt,
-      }));
+        signal: controller.signal,
+      });
+      const initialization = Promise.resolve().then(() => initialize(context));
+      const loadingExperience = Promise.resolve().then(() => playLoadingExperience(context));
 
       const [hostContext] = await Promise.all([
         initialization,
         loadingExperience,
       ]);
 
-      if (activeAttempt !== currentAttempt || state === 'cancelled') {
+      if (activeAttempt !== currentAttempt || controller.signal.aborted || state === 'cancelled') {
         return Object.freeze({ status: 'cancelled', attempt: currentAttempt });
       }
 
@@ -55,13 +60,16 @@ export function createStartupCoordinator({
       await onReady(hostContext, { attempt: currentAttempt });
       return Object.freeze({ status: 'ready', attempt: currentAttempt });
     } catch (error) {
-      if (activeAttempt !== currentAttempt || state === 'cancelled') {
+      if (activeAttempt !== currentAttempt || controller.signal.aborted || state === 'cancelled') {
         return Object.freeze({ status: 'cancelled', attempt: currentAttempt });
       }
 
+      controller.abort(error);
       state = 'failed';
       await onError(error, { attempt: currentAttempt });
       throw error;
+    } finally {
+      if (activeController === controller) activeController = null;
     }
   }
 
@@ -90,6 +98,7 @@ export function createStartupCoordinator({
     if (state === 'cancelled') return;
     activeAttempt += 1;
     state = 'cancelled';
+    activeController?.abort(new Error('Startup was cancelled.'));
   }
 
   return Object.freeze({
