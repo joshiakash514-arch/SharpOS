@@ -575,3 +575,13 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Added this documentation-only change on `core-platform` to trigger a fresh run of the existing development APK workflow. No application code, package identity, Product UI files, or stable-branch files are changed by this trigger.
 - The previous run (#11) detected the secret but failed during Base64 decoding with `base64: error: invalid input`; this retry is intended to confirm the corrected secret decodes and validates, then builds the signed Dev APK.
 - No changes to `main` or `product-ui`; no branch merges.
+
+
+### Signed Dev APK build #12 — successful
+- Corrected the `SHARPOS_DEBUG_KEYSTORE_BASE64` repository secret using GitHub CLI; the owner separately verified the decoded keystore locally against the original JKS file.
+- GitHub Actions run #12 (`51391390128`) succeeded on commit `896c1438e718f6248d5851f6925636a7c2339629`; both the signing-key check and signed development APK build jobs passed.
+- The workflow built and uploaded artifact `sharpos-development-apk-code-12` (artifact ID `17685859954`), containing `app-debug.apk` and `sharpos-development-apk.sha256`. Artifact expiry: 2027-01-22.
+- APK SHA-256: `9c2d6450c20b9bcb4ddcb561f7b7c189129f0001e928613deeae0197c788150c`.
+- The artifact downloads as a ZIP; extract it on Android and install the contained `app-debug.apk`. Development package ID: `com.sharpos.app.dev`.
+- Next session: install the APK on the Redmi 8 (Android 10), check whether installation and startup work, and record any errors/screenshots. A successful CI build is not proof of Android 10/device compatibility.
+- No Product UI changes, no changes to `main`, and no branch merges.
