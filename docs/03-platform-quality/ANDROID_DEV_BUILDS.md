@@ -45,7 +45,7 @@ base64 -w 0 sharpos-dev-debug.keystore
 
 macOS:
 ```bash
-base64 < sharpos-dev-debug.keystore | tr -d '\\n'
+base64 < sharpos-dev-debug.keystore | tr -d '\n'
 ```
 
 In the GitHub repository:
