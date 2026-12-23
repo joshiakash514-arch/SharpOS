@@ -42,7 +42,7 @@ test('mounts an accessible scaffold without claiming runtime services are ready'
   assert.equal(shell.tagName, 'main');
   assert.equal(shell.attributes['aria-labelledby'], 'host-title');
   assert.equal(shell.children[1].textContent, 'SharpOS');
-  assert.match(shell.children[3].textContent, /not implemented yet/);
+  assert.match(shell.children[3].textContent, /not initialized yet/);
 });
 
 test('rejects a missing or invalid host root', () => {
