@@ -132,3 +132,16 @@ Unit integration tests exercise the complete internal path: host-issued runtime 
 ### Navigation runtime teardown
 
 The bridge can register revocation of its bound runtime context with the host runtime's cleanup registrar. Production initialization must pass its `registerCleanup` hook when creating the UI facade. This makes a retained navigation facade fail with `RUNTIME_INACTIVE` after its owning runtime shuts down, rather than allowing stale runtime authority to remain usable.
+
+
+## 8. Current Contract v2 integration preparation (2026-12-24)
+
+The current Core and Product UI source trees were re-audited for Stage 1 preparation. See [Product UI Integration Plan](./PRODUCT_UI_INTEGRATION_PLAN.md) for the staged plan and exact conformance gaps.
+
+Verified current implementation details:
+- Core's `createUiHostAdapter()` currently exposes `navigation.open()`; optional preferences expose only `getSnapshot()` and `subscribe()`. The Contract v2 top-level version/availability fields, navigation Back/snapshot/subscription methods, and writable preferences method are not yet present in this adapter.
+- Core's `createHostPlatform()` currently creates the adapter with navigation only. The host navigation platform has internal Back and snapshot accessors, but those are not currently surfaced through the UI adapter.
+- Product UI's current `mountAppShell(root, { hostReady })` accepts a readiness promise, creates its own navigation controller, and uses browser-preview theme read/write helpers. Its browser entry point retains the returned cleanup function for page teardown.
+- Product UI's browser-preview readiness object is explicitly browser-only and must not be treated as production host readiness.
+
+**Stage 1 authorization:** Ghost authorized Core-only audit, planning, and documentation work on `core-platform`. Contract v2 adapter implementation and Product UI mounting remain gated on Blaze's explicit approval/remaining-mismatch response and a separate implementation step. No Product UI changes or branch merges are authorized by this status.
