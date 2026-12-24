@@ -160,6 +160,7 @@ export function createHostNavigationCoordinator({
   }
 
   async function navigateInternal(routeId, params = {}) {
+    if (disposed) throw coordinatorError("HOST_DISPOSED", "The host has been disposed.");
     if (typeof routeId !== 'string' || !routeMap.has(routeId)) {
       throw coordinatorError('ROUTE_NOT_FOUND', 'The requested host route is unavailable.');
     }
@@ -198,6 +199,7 @@ export function createHostNavigationCoordinator({
   }
 
   async function backInternal() {
+    if (disposed) throw coordinatorError("HOST_DISPOSED", "The host has been disposed.");
     if (await runBackHandler(backHandlers.dismissOverlay)) {
       return Object.freeze({ status: 'handled', reason: 'overlay' });
     }
@@ -240,7 +242,10 @@ export function createHostNavigationCoordinator({
     getHistory() {
       return Object.freeze(history.map(cloneRoute));
     },
-    getPublicSnapshot: publicSnapshot,
+    getPublicSnapshot() {
+      if (disposed) throw coordinatorError("HOST_DISPOSED", "The host has been disposed.");
+      return publicSnapshot();
+    },
     subscribe(listener) {
       if (disposed) throw coordinatorError("HOST_DISPOSED", "The host has been disposed.");
       if (typeof listener !== "function") throw coordinatorError("INVALID_ARGUMENT", "A listener function is required.");
