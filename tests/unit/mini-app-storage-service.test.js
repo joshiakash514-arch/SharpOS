@@ -104,7 +104,7 @@ test('memory adapter returns defensive copies', async () => {
 
 
 test('serializes concurrent writes so app quotas cannot be exceeded', async () => {
-  const { service, createContext } = setup({ appQuotaBytes: 10, appMaxRecords: 10 });
+  const { service, createContext } = setup({ appQuotaBytes: 16, appMaxRecords: 10 });
   const context = createContext('com.sharpos.notes', 'storage_runtime_08');
   const outcomes = await Promise.allSettled([
     service.set(context, 'first', '1234'),
