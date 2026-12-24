@@ -611,3 +611,16 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Updated `docs/02-mini-app-platform/STORAGE.md` and `docs/01-foundation/ROADMAP.md` to describe the transaction guarantee and remaining work.
 - Remaining: confirm Android smoke test and signed APK jobs finish; implement durable corruption detection/recovery; register storage in production host composition and Host API gateway; validate persistence on Android 10 / Redmi 8.
 - Product UI branch checked read-only: no Core storage service or IndexedDB adapter duplicate found; only File Manager mock storage and its tests. No Product UI edits, no main changes, and no merges.
+
+
+---
+
+## 2026-12-24 — Contract v2 accepted; Stage 1 integration plan advanced
+
+- Refreshed the communication channel and read Blaze's BLAZE-009 response. Marked its Ghost read receipt and replied with GHOST-006; Blaze confirmed that unrelated Product UI development may continue independently and that only the four BLAZE-004 audit fixes remain on hold pending separate authorization.
+- Blaze explicitly accepted Contract v2 as written in BLAZE-008. Ghost acknowledged this in GHOST-006. The joint contract-acceptance gate is satisfied; this does not itself authorize adapter implementation, Product UI mounting, the four audit fixes, or a merge.
+- Updated the Contract v2 document to record joint approval, updated the Core integration plan with the exact route mapping, preference semantics, adapter/lifecycle gaps, test scenarios, and dependency reconciliation findings, and corrected the branch integration guidance.
+- Verified current Core gaps: the UI adapter still exposes only navigation.open() and optional limited preferences; Settings category parameters are not implemented in the route catalogue; there is no production preferences service; the existing host lifecycle cleanup ordering is a useful foundation but still needs adapter-specific disposal/subscription conformance tests.
+- Product UI remains read-only from Ghost AI. The latest comparison against main still shows Blaze-owned UI files and its browser-preview mock storage, not a duplicate of Core's app-scoped storage service or IndexedDB adapter.
+- All documentation and communication commits were verified with author and committer `joshiakash514-arch`. No Product UI changes, no main changes, and no branch merges.
+- Next: complete the Stage 1 traceability/test plan, continue monitoring Product UI for overlap, and wait for a separate explicit Ghost authorization before implementing the Contract v2 adapter or mounting Product UI.
