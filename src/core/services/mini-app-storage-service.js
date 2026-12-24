@@ -56,7 +56,7 @@ function cloneJson(value, depth = 0, seen = new WeakSet()) {
   }
 
   seen.add(value);
-  const output = Object.create(null);
+  const output = {};
   for (const key of keys) {
     if (key === '__proto__' || key === 'prototype' || key === 'constructor') {
       throw storageError('INVALID_VALUE', 'Stored data contains a reserved property name.');
@@ -73,6 +73,10 @@ function cloneJson(value, depth = 0, seen = new WeakSet()) {
 
 function serializedBytes(value) {
   return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+function recordBytes(key, value) {
+  return new TextEncoder().encode(key).byteLength + serializedBytes(value);
 }
 
 /**
@@ -132,7 +136,8 @@ export function createMiniAppStorageService({
     const current = records.find(([recordKey]) => recordKey === safeKey);
     const currentBytes = current ? serializedBytes(current[1]) : 0;
     const nextBytes = records.reduce((total, [recordKey, recordValue]) =>
-      total + (recordKey === safeKey ? 0 : serializedBytes(recordValue)), 0) + valueBytes;
+      total + (recordKey === safeKey ? 0 : recordBytes(recordKey, recordValue)), 0) +
+      recordBytes(safeKey, safeValue);
 
     if (!current && records.length >= appMaxRecords) {
       throw storageError('RECORD_LIMIT_EXCEEDED', 'The mini-app has reached its storage record limit.');
@@ -167,7 +172,7 @@ export function createMiniAppStorageService({
       const records = await adapter.entries(namespace);
       return Object.freeze({
         records: records.length,
-        bytes: records.reduce((total, [key, value]) => total + key.length + serializedBytes(value), 0),
+        bytes: records.reduce((total, [key, value]) => total + recordBytes(key, value), 0),
         maxRecords: appMaxRecords,
         quotaBytes: appQuotaBytes,
       });
