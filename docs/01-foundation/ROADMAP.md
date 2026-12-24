@@ -154,9 +154,9 @@ The Sakura loading animation and its customization are part of the intended v1 s
 ### App-scoped storage implementation progress (2026-12-24)
 
 - [x] Add an initial host-internal app-scoped storage service with host-derived identity, capability checks, JSON validation, configurable quotas, and unit tests.
-- [ ] Add durable Android-compatible persistence, atomic writes across service instances, and corruption recovery.
+- [x] Add an IndexedDB adapter with persistence across adapter/service instances and namespace-isolation tests; Android device validation remains pending.\n- [ ] Add atomic quota writes across service instances and corruption recovery.
 - [x] Serialize storage operations per app namespace within one service instance and test concurrent quota enforcement.
 - [ ] Register storage methods through the Host API gateway and production host composition.
 - [ ] Validate persistence and quota behavior on Android 10 / Redmi 8.
 
-The default adapter is memory-only; the storage feature is not yet production-complete.
+The default adapter remains memory-only until production host composition selects IndexedDB. Durable adapter code and unit tests exist, but the storage feature is not yet production-complete.
