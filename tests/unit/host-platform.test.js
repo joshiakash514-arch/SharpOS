@@ -84,7 +84,7 @@ test('teardown stops all mini-apps and revokes the retained host navigation faca
   ]);
   await assert.rejects(
     platform.uiHost.navigation.open('home.dashboard'),
-    { code: 'RUNTIME_INACTIVE' },
+    { code: 'HOST_DISPOSED' },
   );
 });
 
