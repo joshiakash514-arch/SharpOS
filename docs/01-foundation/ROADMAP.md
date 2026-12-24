@@ -149,3 +149,13 @@ This roadmap describes intended work, not completed product functionality. Sharp
 ## Scope discipline
 
 The Sakura loading animation and its customization are part of the intended v1 startup experience. Preserve the supplied reference as the initial visual target, but schedule implementation after the host startup path and Android performance constraints are understood.
+
+
+### App-scoped storage implementation progress (2026-12-24)
+
+- [x] Add an initial host-internal app-scoped storage service with host-derived identity, capability checks, JSON validation, configurable quotas, and unit tests.
+- [ ] Add durable Android-compatible persistence, atomic writes, concurrency safety, and corruption recovery.
+- [ ] Register storage methods through the Host API gateway and production host composition.
+- [ ] Validate persistence and quota behavior on Android 10 / Redmi 8.
+
+The default adapter is memory-only; the storage feature is not yet production-complete.
