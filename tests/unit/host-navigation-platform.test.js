@@ -39,11 +39,15 @@ test('routes the UI adapter navigation facade through validation and the host co
   const { context, platform } = fixture();
   const host = createUiHostAdapter({
     navigation: platform.createFacade(context),
+    preferences: {
+      getSnapshot: () => ({ schemaVersion: 1, revision: 0, values: {} }),
+      set: async () => ({ schemaVersion: 1, revision: 1, values: {} }),
+      subscribe: () => () => {},
+    },
   });
 
   const result = await host.navigation.open('settings.root');
-  assert.equal(result.status, 'accepted');
-  assert.equal(result.routeId, 'settings.root');
+  assert.deepEqual(result.current, { routeId: 'settings.root', params: {} });
   assert.equal(platform.getSnapshot().current.routeId, 'settings.root');
   assert.equal(platform.getSnapshot().historyDepth, 1);
 });
