@@ -54,6 +54,22 @@ The current Core adapter is intentionally narrower than Contract v2. The followi
 
 Contract v2 also specifies nested Settings category semantics. Core's current route catalogue/coordinator must be checked against the exact route parameter and push/replace/Back rules before implementation. Do not infer that the documented contract is already implemented.
 
+### Stage 1 audit findings (2026-12-24)
+
+The following Core-only inspection was completed against the current `core-platform` files:
+
+| Area | Observed implementation | Stage 1 conclusion |
+| --- | --- | --- |
+| Runtime lifecycle | `src/core/mini-app-runtime-manager.js` serializes app transitions, runs lifecycle hooks with timeouts, aborts timed-out startup cooperatively, revokes app contexts during destruction, and attempts cleanup of late runtimes. | Useful lifecycle foundation exists; it is not by itself the Contract v2 UI adapter's disposal/cancellation contract. |
+| Host runtime cleanup | `src/core/host-runtime.js` owns readiness and cleanup registration; cleanup handlers are invoked in reverse registration order. `src/core/host-application.js` registers platform cleanup before UI cleanup so UI cleanup runs first. | The intended UI-before-platform teardown ordering is present in Core composition. A combined mount/dispose/remount conformance test is still needed. |
+| UI adapter branding | `src/core/ui-host-adapter.js` uses a private `WeakSet` to recognize adapters issued by Core. It currently exposes navigation `open` only, with optional preferences `getSnapshot/subscribe`. | Preserve branding, but the object shape and lifecycle semantics must be expanded only after the joint Contract v2 gate. |
+| Host composition | `src/core/host-platform.js` creates the capability authority, service registry, gateway, runtime manager, and navigation platform. Its `registerServices` callback is the host-owned registration seam. It does not register storage or a preferences service by default. | Future services must be composed through this seam; no service should be exposed by passing internal registries or authorities to Product UI. |
+| Durable storage composition | `src/core/services/indexeddb-mini-app-storage-adapter.js` exists, but `createMiniAppStorageService` still defaults to its memory adapter and the host composition does not select IndexedDB. | Durable storage is not yet the production default and is independent of the Product UI integration gate. |
+| IndexedDB test execution | Core CI browser job #369 passed, but its Node test log shows all three IndexedDB adapter tests were skipped because Node's test environment did not provide `globalThis.indexedDB`. | The current green CI run does not validate IndexedDB persistence. Add a deterministic IndexedDB test implementation (for example, a pinned fake IndexedDB dev dependency) before treating adapter behavior as CI-tested. |
+| Product UI storage overlap | The current `product-ui` comparison against `main` shows only `src/apps/file-manager/storage/mock-storage.js` and `tests/unit/file-manager-storage.test.js` among storage-related changed paths. | This is File Manager mock storage, not a duplicate of Core's app-scoped service or IndexedDB adapter. Continue read-only monitoring; do not edit the branch. |
+
+This audit does not authorize Contract v2 adapter implementation, Product UI edits, or branch merges. The IndexedDB test gap is a separate Core storage-quality issue; address it under the existing Core storage workstream, not by weakening the integration gate.
+
 ## 4. Integration boundary
 
 The intended composition remains:
