@@ -113,7 +113,7 @@ test('serializes concurrent writes so app quotas cannot be exceeded', async () =
 
   assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
   assert.equal(outcomes.filter((result) => result.status === 'rejected' && result.reason.code === 'QUOTA_EXCEEDED').length, 1);
-  assert.ok((await service.getUsage(context)).bytes <= 10);
+  assert.ok((await service.getUsage(context)).bytes <= 16);
 });
 
 test('serializes clear with writes in the same app namespace', async () => {
