@@ -4,6 +4,13 @@ function validateEmptyParams(params) {
   return Object.keys(params).length === 0;
 }
 
+const SETTINGS_CATEGORY_IDS = new Set(["appearance", "apps", "permissions", "storage", "notifications", "security", "system", "about"]);
+
+function validateSettingsParams(params) {
+  const keys = Object.keys(params);
+  return keys.length === 0 || (keys.length === 1 && typeof params.categoryId === "string" && SETTINGS_CATEGORY_IDS.has(params.categoryId));
+}
+
 function validateMiniAppLaunchParams(params) {
   return Object.keys(params).length === 1 &&
     typeof params.appId === 'string' &&
@@ -29,7 +36,7 @@ export function createHostRouteCatalogue() {
     Object.freeze({ id: HOST_ROUTE_IDS.HOME, validateParams: validateEmptyParams }),
     Object.freeze({ id: HOST_ROUTE_IDS.APP_LIBRARY, validateParams: validateEmptyParams }),
     Object.freeze({ id: HOST_ROUTE_IDS.RECENT_APPS, validateParams: validateEmptyParams }),
-    Object.freeze({ id: HOST_ROUTE_IDS.SETTINGS, validateParams: validateEmptyParams }),
+    Object.freeze({ id: HOST_ROUTE_IDS.SETTINGS, validateParams: validateSettingsParams }),
     Object.freeze({ id: HOST_ROUTE_IDS.MINI_APP_LAUNCH, validateParams: validateMiniAppLaunchParams }),
   ]);
 }
