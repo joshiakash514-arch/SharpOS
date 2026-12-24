@@ -154,8 +154,9 @@ The Sakura loading animation and its customization are part of the intended v1 s
 ### App-scoped storage implementation progress (2026-12-24)
 
 - [x] Add an initial host-internal app-scoped storage service with host-derived identity, capability checks, JSON validation, configurable quotas, and unit tests.
-- [x] Add an IndexedDB adapter implementation; persistence and namespace-isolation tests exist but are currently skipped in Node CI because IndexedDB is unavailable there. Add a deterministic IndexedDB test environment before marking adapter behavior as CI-validated; Android device validation remains pending.
-- [ ] Add atomic quota writes across service instances and corruption recovery.
+- [x] Add an IndexedDB adapter and a deterministic `fake-indexeddb` test environment; persistence, namespace isolation, CRUD, and cross-service quota tests now execute in Node. The first enabled CI run exposed a NUL-separator defect, fixed in a follow-up commit; post-fix CI verification is pending. Android device validation remains pending.
+- [x] Add atomic quota writes across separate service instances using one IndexedDB readwrite namespace transaction.
+- [ ] Add durable corruption detection and recovery.
 - [x] Serialize storage operations per app namespace within one service instance and test concurrent quota enforcement.
 - [ ] Register storage methods through the Host API gateway and production host composition.
 - [ ] Validate persistence and quota behavior on Android 10 / Redmi 8.
