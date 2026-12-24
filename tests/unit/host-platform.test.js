@@ -94,3 +94,53 @@ test('requires host-owned runtime factories', () => {
     message: 'A trusted built-in mini-app runtime factory is required.',
   });
 });
+
+test("exposes Contract v2 preferences and host-owned Settings category navigation", async () => {
+  const { platform } = fixture();
+  const host = platform.uiHost;
+  assert.equal(host.contractVersion, "1.0.0");
+  assert.deepEqual(host.preferences.getSnapshot(), {
+    schemaVersion: 1,
+    revision: 0,
+    values: { "appearance.theme": "sakura" },
+  });
+  const changed = await host.preferences.set("appearance.theme", "monochrome", { expectedRevision: 0 });
+  assert.equal(changed.revision, 1);
+  await assert.rejects(
+    host.preferences.set("appearance.theme", "sakura", { expectedRevision: 0 }),
+    { code: "REVISION_CONFLICT" },
+  );
+
+  await host.navigation.open("settings.root");
+  await host.navigation.open("settings.root", { categoryId: "appearance" });
+  await host.navigation.open("settings.root", { categoryId: "security" });
+  assert.deepEqual(host.navigation.getSnapshot(), {
+    current: { routeId: "settings.root", params: { categoryId: "security" } },
+    canGoBack: true,
+  });
+  const back = await host.navigation.back();
+  assert.equal(back.handled, true);
+  assert.deepEqual(back.snapshot, {
+    current: { routeId: "settings.root", params: {} },
+    canGoBack: true,
+  });
+  await platform.destroy();
+  assert.throws(() => host.preferences.getSnapshot(), { code: "HOST_DISPOSED" });
+  await assert.rejects(host.navigation.back(), { code: "HOST_DISPOSED" });
+});
+
+test("delivers navigation subscription snapshots asynchronously and supports idempotent unsubscribe", async () => {
+  const { platform } = fixture();
+  const received = [];
+  const unsubscribe = platform.uiHost.navigation.subscribe((snapshot) => received.push(snapshot.current.routeId));
+  assert.deepEqual(received, []);
+  await platform.uiHost.navigation.open("settings.root");
+  await Promise.resolve();
+  assert.deepEqual(received, ["home.dashboard", "settings.root"]);
+  unsubscribe();
+  unsubscribe();
+  await platform.uiHost.navigation.open("home.dashboard");
+  await Promise.resolve();
+  assert.deepEqual(received, ["home.dashboard", "settings.root"]);
+  await platform.destroy();
+});
