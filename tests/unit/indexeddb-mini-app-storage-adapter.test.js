@@ -23,10 +23,10 @@ function deleteDatabase(databaseName) {
   });
 }
 
-function createService(databaseName) {
+function createService(databaseName, options = {}) {
   const capabilityAuthority = createCapabilityAuthority();
   const adapter = createIndexedDbStorageAdapter({ databaseName });
-  const service = createMiniAppStorageService({ capabilityAuthority, adapter });
+  const service = createMiniAppStorageService({ capabilityAuthority, adapter, ...options });
   const context = capabilityAuthority.createContext({
     appId: 'com.sharpos.notes',
     appVersion: '1.0.0',
@@ -95,6 +95,29 @@ test('persists through separate mini-app storage service instances', async () =>
     assert.equal((await second.service.getUsage(second.context)).records, 1);
   } finally {
     // Each adapter owns its own connection; close both before deleting the test database.
+    await first.adapter.close();
+    await second.adapter.close();
+    await deleteDatabase(databaseName);
+  }
+});
+
+test('enforces quota atomically across separate storage service instances', async () => {
+  const databaseName = nextDatabaseName();
+  const options = { appQuotaBytes: 16, appMaxRecords: 10 };
+  const first = createService(databaseName, options);
+  const second = createService(databaseName, options);
+
+  try {
+    const outcomes = await Promise.allSettled([
+      first.service.set(first.context, 'first', '1234'),
+      second.service.set(second.context, 'second', '1234'),
+    ]);
+
+    assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+    assert.equal(outcomes.filter((result) =>
+      result.status === 'rejected' && result.reason.code === 'QUOTA_EXCEEDED').length, 1);
+    assert.ok((await first.service.getUsage(first.context)).bytes <= options.appQuotaBytes);
+  } finally {
     await first.adapter.close();
     await second.adapter.close();
     await deleteDatabase(databaseName);
