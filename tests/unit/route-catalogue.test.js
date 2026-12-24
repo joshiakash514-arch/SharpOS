@@ -36,3 +36,16 @@ test('validates mini-app launch IDs and rejects extra or malformed parameters', 
   assert.equal(route.validateParams({ appId: 'com.sharpos.notes', extra: true }), false);
   assert.equal(route.validateParams({}), false);
 });
+
+test("accepts only the eight exact Settings category IDs", () => {
+  const settings = createHostRouteCatalogue().find((route) => route.id === HOST_ROUTE_IDS.SETTINGS);
+  for (const categoryId of ["appearance", "apps", "permissions", "storage", "notifications", "security", "system", "about"]) {
+    assert.equal(settings.validateParams({ categoryId }), true);
+  }
+  for (const params of [
+    { categoryId: "Appearance" },
+    { categoryId: "unknown" },
+    { categoryId: "appearance", extra: true },
+    { categoryId: 1 },
+  ]) assert.equal(settings.validateParams(params), false);
+});
