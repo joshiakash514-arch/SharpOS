@@ -27,6 +27,7 @@ Android-specific planning, security, design, testing, and release guidance.
 - [Android Platform](03-platform-quality/ANDROID_PLATFORM.md)
 - [Android Development APKs](03-platform-quality/ANDROID_DEV_BUILDS.md)
 - [Branch Integration](03-platform-quality/BRANCH_INTEGRATION.md)
+- [Product UI Integration Plan](03-platform-quality/PRODUCT_UI_INTEGRATION_PLAN.md)
 - [Design System](03-platform-quality/DESIGN_SYSTEM.md)
 - [Testing](03-platform-quality/TESTING.md)
 - [Release Process](03-platform-quality/RELEASE.md)
