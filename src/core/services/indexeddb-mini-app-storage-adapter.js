@@ -103,25 +103,32 @@ export function createIndexedDbStorageAdapter({
     return new Promise((resolve, reject) => {
       let transaction;
       let result;
+      let operationError = null;
+      const abort = (error) => {
+        operationError = error;
+        try { transaction.abort(); } catch { reject(error); }
+      };
+
       try {
         transaction = database.transaction(storeName, mode);
-        const store = transaction.objectStore(storeName);
-        operation(store, (value) => { result = value; });
+        transaction.oncomplete = () => resolve(result);
+        transaction.onabort = () => reject(operationError ?? storageError(
+          'TRANSACTION_ABORTED',
+          'The storage transaction was aborted.',
+          transaction.error,
+        ));
+        transaction.onerror = () => {
+          // The abort event settles the promise and preserves the transaction error.
+        };
+        operation(transaction.objectStore(storeName), (value) => { result = value; }, abort);
       } catch (error) {
-        try { transaction?.abort(); } catch {}
-        reject(storageError('TRANSACTION_FAILED', 'The storage transaction could not be started.', error));
-        return;
+        if (transaction) abort(storageError(
+          'TRANSACTION_FAILED',
+          'The storage transaction could not be started.',
+          error,
+        ));
+        else reject(storageError('TRANSACTION_FAILED', 'The storage transaction could not be started.', error));
       }
-
-      transaction.oncomplete = () => resolve(result);
-      transaction.onabort = () => reject(storageError(
-        'TRANSACTION_ABORTED',
-        'The storage transaction was aborted.',
-        transaction.error,
-      ));
-      transaction.onerror = () => {
-        // The abort event settles the promise and preserves the transaction error.
-      };
     });
   }
 
@@ -161,6 +168,36 @@ export function createIndexedDbStorageAdapter({
       return transact('readonly', (store, setResult) => {
         const request = store.index('namespace').getAll(namespace);
         request.onsuccess = () => setResult(request.result.map((record) => [record.key, record.value]));
+      });
+    },
+
+    async updateNamespace(namespace, updater) {
+      if (typeof namespace !== 'string' || namespace.length === 0 || namespace.includes('\\0')) {
+        throw new TypeError('A valid storage namespace is required.');
+      }
+      if (typeof updater !== 'function') throw new TypeError('A namespace update function is required.');
+      return transact('readwrite', (store, setResult, abort) => {
+        const request = store.index('namespace').getAll(namespace);
+        request.onsuccess = () => {
+          try {
+            const records = request.result.map((record) => [record.key, record.value]);
+            const change = updater(records);
+            if (!change || !Array.isArray(change.writes) || !Array.isArray(change.deletes)) {
+              throw new TypeError('A namespace update must return writes and deletes arrays.');
+            }
+            for (const key of change.deletes) {
+              validateLocation(namespace, key);
+              store.delete(`${namespace}\\0${key}`);
+            }
+            for (const [key, value] of change.writes) {
+              validateLocation(namespace, key);
+              store.put({ id: `${namespace}\\0${key}`, namespace, key, value });
+            }
+            setResult(change.result);
+          } catch (error) {
+            abort(error);
+          }
+        };
       });
     },
 
