@@ -5,6 +5,7 @@ import { createMiniAppRuntimeManager } from './mini-app-runtime-manager.js';
 import { createServiceRegistry } from './services/service-registry.js';
 import { createCapabilityAuthority } from './security/capability-authority.js';
 import { createUiHostAdapter } from './ui-host-adapter.js';
+import { createHostPreferencesService } from './services/host-preferences-service.js';
 
 const HOST_APP_ID = 'com.sharpos.host';
 const HOST_APP_VERSION = '0.1.0';
@@ -74,6 +75,7 @@ export function createHostPlatform({
     ...(backHandlerTimeoutMs === undefined ? {} : { backHandlerTimeoutMs }),
   });
 
+  const preferencesService = createHostPreferencesService();
   const hostContext = capabilityAuthority.createContext({
     appId: HOST_APP_ID,
     appVersion: HOST_APP_VERSION,
@@ -82,6 +84,8 @@ export function createHostPlatform({
   });
   const uiHost = createUiHostAdapter({
     navigation: navigationPlatform.createFacade(hostContext),
+    preferences: preferencesService,
+    availability: { navigation: true, preferences: true },
   });
 
   let destroyPromise;
@@ -92,6 +96,8 @@ export function createHostPlatform({
         await runtimeManager.stopAll();
       } finally {
         capabilityAuthority.revokeContext(hostContext);
+        navigationPlatform.dispose();
+        preferencesService.dispose();
       }
     })();
     return destroyPromise;
