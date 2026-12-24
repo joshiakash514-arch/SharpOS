@@ -1,6 +1,6 @@
 # Product UI ↔ Core Integration Contract
 
-**Contract revision:** 2 (revised; pending final joint approval)  
+**Contract revision:** 2 (jointly approved 2026-12-24)  
 **Product UI adapter contract:** 1.0.0 (proposed)  
 **Host API major version:** 1  
 **Preference service version:** 1  
