@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only; no storage service is implemented yet.
+**Implementation status:** Core app-scoped storage service and an IndexedDB adapter are implemented and unit-tested; production host integration, cross-instance atomic quota enforcement, corruption recovery, and device validation remain pending.
 
 This document defines how SharpOS stores mini-app data, separates temporary runtime state from persistent data, and enforces app-scoped access through host services.
 
@@ -297,3 +297,18 @@ Implemented in this first slice:
 - The service accepts an asynchronous adapter contract. The included default memory adapter is for tests/development only and does **not** persist across process restarts.
 
 Not yet implemented: durable IndexedDB/SQLite/Capacitor persistence, atomic multi-operation transactions, quota accounting backed by durable metadata, integration into the production host bootstrap, and registration through the Host API gateway. Operations within one service instance are serialized per app namespace to prevent concurrent calls through that instance from racing quota checks; this is not a cross-process or cross-instance transaction guarantee. The current service is an independently tested Core foundation, not a completed production storage feature. The limits are initial policy values and must be revisited after device measurements.
+
+
+## 18. IndexedDB adapter implementation progress (2026-12-24)
+
+Core now includes `src/core/services/indexeddb-mini-app-storage-adapter.js`, an asynchronous adapter implementing the existing `get`, `set`, `delete`, and `entries` contract.
+
+- Uses an IndexedDB object store with a host-derived namespace index; records are keyed by namespace plus mini-app key.
+- Keeps the raw database handle private and supports explicit connection cleanup.
+- Creates the object store and namespace index during the initial database upgrade.
+- Reports safe, machine-readable failures for unavailable IndexedDB, blocked/open failures, and aborted transactions.
+- Unit tests cover persistence across adapter instances, namespace isolation, CRUD behavior, and use through separate mini-app storage service instances.
+
+The adapter is injected into `createMiniAppStorageService`; the memory adapter remains the default for tests and development until the production host composition explicitly selects durable storage. This avoids silently changing existing host/test behavior.
+
+**Guarantee boundary:** IndexedDB commits individual adapter writes transactionally, but the current service performs quota inspection and the subsequent write as separate adapter transactions. The per-service-instance lock does not serialize separate service instances or processes. Cross-instance atomic quota enforcement, durable corruption detection/recovery, production bootstrap registration, and Android 10 / Redmi 8 validation are still outstanding. IndexedDB persistence is not encryption and must not be used as a secure secret store.
