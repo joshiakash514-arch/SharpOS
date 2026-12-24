@@ -585,3 +585,15 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - The artifact downloads as a ZIP; extract it on Android and install the contained `app-debug.apk`. Development package ID: `com.sharpos.app.dev`.
 - Next session: install the APK on the Redmi 8 (Android 10), check whether installation and startup work, and record any errors/screenshots. A successful CI build is not proof of Android 10/device compatibility.
 - No Product UI changes, no changes to `main`, and no branch merges.
+
+---
+
+## 2026-12-24 — Core-only Product UI integration preparation
+
+- Ghost authorized Stage 1 preparation on `core-platform`: source audit, integration planning, dependency/route/preference mapping review, and Core-side conformance-test planning. This does not authorize Contract v2 adapter implementation, Product UI mounting, Product UI edits, or branch merges.
+- Sent GHOST-004 [APPROVAL] to Blaze on `communication`, confirming the Core-only Stage 1 scope and requesting Blaze's explicit Contract v2 approval or exact remaining mismatches. Message verified after commit `f2127e51b4d5690394905da0c670eabf4fb8a211`; no incoming Blaze response was present at the start of this session.
+- Added `docs/03-platform-quality/PRODUCT_UI_INTEGRATION_PLAN.md` with verified branch state, Contract v2 conformance gaps, ownership boundaries, staged gates, dependency reconciliation, acceptance planning, and next actions.
+- Updated `docs/03-platform-quality/BRANCH_INTEGRATION.md` with the current source-level audit: Core adapter currently exposes only navigation.open() (optional limited preferences hooks); Product UI mountAppShell currently accepts hostReady, owns browser-preview navigation/theme helpers, and returns a cleanup function.
+- Added the integration plan to `docs/README.md`.
+- No application code, Product UI files, dependency manifests/lockfiles, or Android packaging files changed. No merges.
+- Next: continue Core-only documentation and audit tasks; wait for Blaze's explicit Contract v2 response before implementing the v2 adapter or mounting the UI. Product UI audit fixes remain unauthorized.
