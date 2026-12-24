@@ -1,51 +1,96 @@
-const ADAPTER_KEYS = new Set(['navigation', 'preferences']);
 const issuedAdapters = new WeakSet();
-
-function assertMethod(object, method, label) {
-  if (object === null || typeof object !== 'object' || typeof object[method] !== 'function') {
+function adapterError(code, message) {
+  return Object.assign(new Error(message), { name: "UiHostAdapterError", code });
+}
+function requireMethod(object, method, label) {
+  if (!object || typeof object !== "object" || typeof object[method] !== "function") {
     throw new TypeError(`The UI host adapter requires ${label}.`);
   }
 }
-
-/**
- * Builds the deliberately small interface that the launcher may consume.
- * The supplied functions must already enforce host policy at their service
- * boundaries. Never pass the service registry, capability authority, or
- * native plugin objects into this factory.
- */
-export function createUiHostAdapter({ navigation, preferences } = {}) {
-  assertMethod(navigation, 'open', 'navigation.open(routeId, params)');
-
-  if (preferences !== undefined) {
-    assertMethod(preferences, 'getSnapshot', 'preferences.getSnapshot()');
-    assertMethod(preferences, 'subscribe', 'preferences.subscribe(listener)');
-  }
-
-  const adapter = {
-    navigation: Object.freeze({
-      open: navigation.open,
-    }),
-  };
-
-  if (preferences !== undefined) {
-    adapter.preferences = Object.freeze({
-      getSnapshot: preferences.getSnapshot,
-      subscribe: preferences.subscribe,
-    });
-  }
-
-  for (const key of Object.keys(adapter)) {
-    if (!ADAPTER_KEYS.has(key)) {
-      throw new TypeError('The UI host adapter contains an unsupported surface.');
-    }
-  }
-
-  const frozenAdapter = Object.freeze(adapter);
-  issuedAdapters.add(frozenAdapter);
-  return frozenAdapter;
+function immutableAvailability(navigation, preferences) {
+  return Object.freeze({
+    navigation: Object.freeze({ available: navigation === true }),
+    preferences: Object.freeze({ available: preferences === true }),
+  });
 }
 
-/** Internal host check; do not expose this predicate to mini-app code. */
+/** Creates the immutable Product UI adapter defined by Contract v2 / v1.0.0. */
+export function createUiHostAdapter({
+  navigation, preferences, availability = { navigation: true, preferences: true },
+  registerCleanup,
+} = {}) {
+  for (const method of ["open", "back", "getSnapshot", "subscribe"]) {
+    requireMethod(navigation, method, `navigation.${method}()`);
+  }
+  for (const method of ["getSnapshot", "set", "subscribe"]) {
+    requireMethod(preferences, method, `preferences.${method}()`);
+  }
+  if (!availability || typeof availability.navigation !== "boolean" ||
+      typeof availability.preferences !== "boolean" ||
+      Object.keys(availability).some((key) => !["navigation", "preferences"].includes(key))) {
+    throw new TypeError("A valid adapter availability descriptor is required.");
+  }
+  if (registerCleanup !== undefined && typeof registerCleanup !== "function") {
+    throw new TypeError("registerCleanup must be a function.");
+  }
+  let disposed = false;
+  const activeUnsubscribers = new Set();
+  const assertActive = () => {
+    if (disposed) throw adapterError("HOST_DISPOSED", "The host has been disposed.");
+  };
+  const wrapService = (service, name, methods) => {
+    const facade = {};
+    for (const method of methods) {
+      facade[method] = (...args) => {
+        try {
+          assertActive();
+          if (!availability[name]) return Promise.reject(adapterError("SERVICE_UNAVAILABLE", `The ${name} service is unavailable.`));
+          const result = service[method](...args);
+          return method === "subscribe" ? result : Promise.resolve(result);
+        } catch (error) {
+          return method === "subscribe" ? (() => { throw error; })() : Promise.reject(error);
+        }
+      };
+    }
+    if (methods.includes("subscribe")) {
+      const subscribe = facade.subscribe;
+      facade.subscribe = (listener) => {
+        assertActive();
+        if (!availability[name]) throw adapterError("SERVICE_UNAVAILABLE", `The ${name} service is unavailable.`);
+        if (typeof listener !== "function") throw adapterError("INVALID_ARGUMENT", "A listener function is required.");
+        let active = true;
+        let innerUnsubscribe;
+        const unsubscribe = () => {
+          if (!active) return;
+          active = false;
+          activeUnsubscribers.delete(unsubscribe);
+          innerUnsubscribe?.();
+        };
+        innerUnsubscribe = service.subscribe((value) => {
+          if (active && !disposed) listener(value);
+        });
+        activeUnsubscribers.add(unsubscribe);
+        return unsubscribe;
+      };
+    }
+    return Object.freeze(facade);
+  };
+  const frozen = Object.freeze({
+    contractVersion: "1.0.0",
+    availability: immutableAvailability(availability.navigation, availability.preferences),
+    navigation: wrapService(navigation, "navigation", ["open", "back", "getSnapshot", "subscribe"]),
+    preferences: wrapService(preferences, "preferences", ["getSnapshot", "set", "subscribe"]),
+  });
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    for (const unsubscribe of [...activeUnsubscribers]) unsubscribe();
+    activeUnsubscribers.clear();
+  }
+  registerCleanup?.(dispose);
+  issuedAdapters.add(frozen);
+  return frozen;
+}
 export function isUiHostAdapter(value) {
-  return value !== null && typeof value === 'object' && issuedAdapters.has(value);
+  return value !== null && typeof value === "object" && issuedAdapters.has(value);
 }
