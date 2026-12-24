@@ -1,30 +1,21 @@
-import './styles.css';
-import { createBrowserHostApplication } from './core/browser-host.js';
+import './styles/tokens.css';
+import './styles/global.css';
+import { mountAppShell } from './core/app-shell.js';
 
 const root = document.querySelector('#app');
-
-function showStartupError(error) {
-  console.error('SharpOS host bootstrap failed.', error);
-
-  if (!root) return;
-
-  const message = document.createElement('p');
-  message.className = 'host-error';
-  message.setAttribute('role', 'alert');
-  message.textContent = 'SharpOS could not start. Reload the page to try again.';
-  root.replaceChildren(message);
-}
+let disposeShell;
 
 if (!root) {
-  showStartupError(new Error('The SharpOS root element was not found.'));
-} else {
-  const application = createBrowserHostApplication({ root });
-
-  application.ready.catch(showStartupError);
-
-  window.addEventListener('pagehide', () => {
-    application.destroy().catch((error) => {
-      console.error('SharpOS host shutdown failed.', error);
-    });
-  }, { once: true });
+  throw new Error('SharpOS app root was not found.');
 }
+
+try {
+  disposeShell = mountAppShell(root);
+} catch (error) {
+  console.error('SharpOS Product UI failed to mount.', error);
+  root.textContent = 'SharpOS could not start. Reload to try again.';
+}
+
+window.addEventListener('pagehide', () => {
+  disposeShell?.();
+}, { once: true });
