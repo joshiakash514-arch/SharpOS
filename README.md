@@ -8,9 +8,11 @@ A SharpOS mini-app is not necessarily a separate Android APK. It is an independe
 
 ## Project status
 
-🚧 **Foundation stage — architecture and project structure are being established.**
+🚧 **Platform-foundation stage — core runtime and security primitives are under active development; production integration and the user-facing product remain incomplete.**
 
-This repository currently contains planning documents and placeholder directories. It does not yet contain an installable app, runtime, mini-app manager, registry, or build pipeline. Goals in the documentation are not claims of implemented functionality.
+The repository contains the Vite/Vanilla JavaScript scaffold, Node built-in unit tests, and CI workflows. Internal foundations now include a mini-app runtime manager, built-in mini-app registry, host lifecycle coordinator, route catalogue/navigation coordinator, service registry, capability authority, branded UI adapter, and a request/response Host API gateway. The gateway validates host-issued caller identity, capability grants, request/result data, payload sizes, and per-app/per-service request windows. These components are internal foundations: the gateway and lifecycle/navigation services are not yet fully wired into production bootstrap or exposed as a complete public mini-app API.
+
+CI currently passes browser tests/build and a temporary Capacitor Android debug-APK smoke build using an Android 17 prerelease SDK environment. The `core-platform` development APK is configured with the separate application ID `com.sharpos.app.dev`; the stable application ID `com.sharpos.app` remains reserved for `main`. The generated Android project is temporary; a committed native project, Android 10 compatibility validation, emulator/physical-device installation, and release packaging remain pending. A green CI smoke build is not proof of device compatibility or a hardened mini-app sandbox. See the [roadmap](docs/01-foundation/ROADMAP.md) and [testing strategy](docs/03-platform-quality/TESTING.md) for exact status.
 
 ## What SharpOS is — and is not
 
@@ -45,7 +47,7 @@ SharpOS v1 includes bundled first-party mini-apps only. User-selected local `.sa
 | Android packaging | Capacitor + Android native project | Installable Android application |
 | Native integration | Reviewed Capacitor plugins / native Android code | Explicit access to supported device capabilities |
 
-The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. The agreed compatibility baseline is Android 10 (API 29) and newer. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and API 37 for `compileSdk`/`targetSdk`; the corresponding candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). These values are not yet configured in a project or verified by an APK build. Do not claim tested compatibility until the toolchain is pinned and the device acceptance matrix passes.
+The initial target is **Android**. Other platforms may be considered later; they are not part of the initial delivery target. Android 10 (API 29) and newer is the intended compatibility baseline, subject to validation; the formal minimum supported Android version is not yet finalized. The current provisional build candidate is Capacitor 9 with Android 10/API 29 as the proposed `minSdk`, and Beta API 37 for `compileSdk`/`targetSdk`; the corresponding Beta-only candidate toolchain is documented in [Android Platform](docs/03-platform-quality/ANDROID_PLATFORM.md). CI has now generated a temporary Capacitor Android project, applied the reviewed SDK/security defaults, and successfully built a debug APK with the Android 17 Beta/API 37 toolchain. This verifies the scripted smoke-build path only: the native project is not committed, the toolchain is still a provisional candidate, and Android 10 compatibility and physical-device behavior remain unverified.
 
 ## Documentation
 
@@ -89,7 +91,25 @@ All specifications are proposals until implementation and testing confirm their 
 
 ## Development
 
-Implementation has not started. Build and run instructions will be added after the foundation and tooling decisions are finalized. The intended workflow uses HTML, CSS, and JavaScript for the platform interface, then packages it as an Android application through Capacitor.
+The initial browser scaffold is now present. It uses Vite, Vanilla JavaScript ES modules, and a minimal host bootstrap boundary. It is intentionally not the finished SharpOS interface or runtime.
+
+### Local development
+
+Use Node.js 24 or newer (see `.nvmrc`), then run:
+
+```bash
+npm install
+npm run dev
+```
+
+Run the scaffold test and production browser build with:
+
+```bash
+npm test
+npm run build
+```
+
+The exact direct dependency versions are pinned in `package.json`, and `package-lock.json` records the resolved dependency tree. Use `npm ci` for reproducible clean installs. The [Core platform CI workflow](.github/workflows/ci.yml) uses Node 24, performs a lockfile-based install, runs the unit tests, and builds the browser application on pushes to `core-platform` and pull requests targeting `main`. Its Android scaffold smoke test generates a temporary Capacitor project, applies the reviewed Android defaults, and builds a debug APK using the Android 17 Beta/API 37 SDK channel. The latest run on commit `fa5e0c4` passed both CI jobs and uploaded the temporary Android project source and debug APK as workflow artifacts. The generated native project is not committed; emulator/physical-device installation, Android 10 validation, and release packaging remain pending.
 
 ## License
 

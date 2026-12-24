@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** Documentation only; no lifecycle runtime is implemented yet.
+**Implementation status:** Internal manifest validation, a host-owned built-in registry, and a lifecycle manager foundation exist for trusted bundled apps. They are not wired into production bootstrap or a production bundle loader.
 
 This document defines how SharpOS discovers, validates, starts, pauses, resumes, stops, and cleans up mini-applications. The Mini-App Manager is the authority for lifecycle transitions.
 
@@ -62,6 +62,7 @@ Rules:
 - Resume is valid only for a paused app.
 - Stop is valid for starting, running, paused, or error states and should be safe to request more than once.
 - A failed app must be cleaned up before a fresh launch is attempted.
+- If a paused app fails to resume, destroy that failed instance and restore the previously foreground app where possible.
 - The manager records transition failures and does not silently pretend a transition succeeded.
 
 ## 4. Startup sequence
@@ -138,7 +139,7 @@ The first implementation must document its chosen policy. It must not imply inde
 - Ignore or safely coalesce duplicate requests where appropriate.
 - Do not allow stale callbacks from a stopped instance to mutate a newly launched instance.
 - Associate service subscriptions and resources with the runtime instance that created them.
-- Apply timeouts to startup and cleanup operations.
+- Apply timeouts to startup and cleanup operations. The runtime factory and `onStart` hook receive an `AbortSignal`; abort it when startup times out. If a trusted runtime factory resolves after its startup timeout, destroy any late-created runtime. Hooks must observe cancellation and stop pending work; the host cannot forcibly terminate arbitrary JavaScript that ignores its signal.
 - Record diagnostic errors without exposing secrets or sensitive user data.
 - Do not automatically retry a failing app in an unbounded loop.
 
@@ -146,7 +147,7 @@ The first implementation must document its chosen policy. It must not imply inde
 
 The lifecycle hooks described here are conceptual and align with the provisional hooks in [HOST_API.md](./HOST_API.md): `onStart`, `onPause`, `onResume`, `onStop`, and `onDestroy`.
 
-This document defines expected behavior, not final JavaScript signatures. The Host API specification must be updated if implementation reveals a necessary change. Lifecycle hooks do not grant additional capabilities.
+The runtime manager currently invokes `onStart({ api, signal })`; the signal is aborted when startup times out. Other lifecycle hook signatures remain provisional. A timed-out hook may continue executing if it ignores cancellation, so hooks must cooperate with the signal and avoid late side effects. Lifecycle hooks do not grant additional capabilities.
 
 ## 11. Security considerations
 
@@ -175,7 +176,7 @@ Before lifecycle management is considered implemented, verify that:
 
 ---
 
-**Specification note:** This is an architectural contract for future implementation. It does not mean lifecycle management, multitasking, process isolation, or automatic state restoration already exists in SharpOS.
+**Implementation note:** The internal manager implements serialized start/pause/resume/stop transitions, a single foreground runtime, best-effort paused-instance retention, startup/lifecycle timeouts, context revocation, and cleanup hooks. A built-in registry now validates manifest/bundle inventories and resolves effective capabilities through host policy. Production bootstrap, actual bundled app definitions/entry modules, runtime loading, process-death recovery, resource-pressure eviction, and Android lifecycle integration remain unimplemented. This is not process isolation or automatic state restoration.
 
 ## 13. Confirmed full lifecycle and recovery requirements
 

@@ -3,7 +3,7 @@
 **Status:** Foundation specification — proposed version 1.0  
 **Scope:** Communication between bundled mini-apps and the SharpOS host.
 
-This document defines the intended public contract between a mini-app and the SharpOS host. It is a design specification only. No host API, runtime bridge, or service implementation exists yet.
+This document defines the intended public contract between a mini-app and the SharpOS host. The public mini-app-facing API and production service implementations are not complete. Internal foundations now exist for the host gateway, service registry, capability authority, and runtime-issued caller contexts; these components have unit tests but are not wired into production bootstrap or exposed as a complete public API.
 
 ## 1. Purpose
 
@@ -81,7 +81,7 @@ The File Manager uses a dedicated host-controlled storage-access service for use
 - The service exposes only scoped, documented file-operation results. It does not expose unrestricted filesystem paths, storage roots, or a direct native bridge.
 - SAF grants are not shared with other mini-apps. Third-party mini-app file access remains deferred and requires a separate capability, permission, and security design.
 
-### 4.4 Notifications — `notifications.show`
+### 4.3 Notifications — `notifications.show`
 
 Proposed method:
 
@@ -127,13 +127,13 @@ The host may attach the calling mini-app ID and may filter or limit logs. Sensit
 ## 5. Lifecycle contract
 
 The host controls mini-app lifecycle. The runtime may notify a mini-app through documented callbacks such as:
-- `onStart(context)`
+- `onStart({ api, signal })` — the host supplies an `AbortSignal` and aborts it if startup times out.
 - `onPause()`
 - `onResume()`
 - `onStop()`
 - `onDestroy()`
 
-These names are provisional until the lifecycle specification is finalized. Mini-apps must release listeners, timers, subscriptions, and other resources when stopped or destroyed.
+These names are provisional until the lifecycle specification is finalized. Startup hooks must observe the supplied cancellation signal and stop pending work when aborted. The host cannot forcibly terminate arbitrary JavaScript that ignores cancellation; such hooks must not perform late side effects after timeout. Mini-apps must release listeners, timers, subscriptions, and other resources when stopped or destroyed.
 
 ## 6. Errors
 
@@ -185,7 +185,13 @@ Each requires a separate design and security review.
 
 ## 11. Current implementation status
 
-Specification only. The host API context, storage service, notification service, theme service, navigation service, logger, and capability enforcement are not implemented yet.
+The public mini-app-facing Host API is not yet complete or wired into production bootstrap. Internal gateway foundations now exist and are covered by unit tests. The gateway routes versioned service methods through the host service registry, derives caller identity from a host-issued runtime context, checks the required capability, validates request arguments, clones only bounded JSON-compatible data properties without invoking accessors, enforces request payload limits and per-app/per-service request windows, validates service results, freezes safe response clones, and enforces response payload limits. Registered methods must provide host-owned `validateArgs` and `validateResult` functions. Invalid service output rejects with `INVALID_SERVICE_RESPONSE`; oversized output rejects with `RESPONSE_TOO_LARGE`.
+
+The service registry and capability authority are internal host components, not public mini-app APIs. The gateway is not yet wired into production bootstrap or exposed as a complete public facade. Concrete production storage, notification, theme, and logging services are not implemented. Persistent grant/consent storage, service-level defense-in-depth, richer quota dimensions, auditing, anomaly detection, async operation handles, progress/cancellation/timeouts, and lifecycle-bound event subscriptions remain pending.
+
+Other internal foundations include a mini-app runtime manager, validated built-in registry, host readiness/cleanup coordinator, branded UI adapter, navigation service bridge, fixed route catalogue, and serialized navigation coordinator. These are not yet composed into a production host startup path or end-to-end UI experience. The UI adapter currently exposes narrow navigation and optional preferences facades; it does not itself create or authorize platform services.
+
+CI for commit `ff55b83a1320ede0206f29b3bbdb5d6802309c5d` passed both configured jobs: browser tests/build and a temporary Capacitor Android debug-APK smoke build. The Android job uses an Android 17 prerelease SDK environment and a temporary generated project; it does not validate Android 10 compatibility or a committed native project. No physical-device validation is claimed.
 
 ## 12. Confirmed API evolution and diagnostics requirements
 
@@ -257,3 +263,8 @@ Widget API access is scoped to the active widget instance and provider identity.
 ## 15. Navigation route contract
 
 The `navigation.open` service accepts only host-registered route IDs and validated parameters. The host owns route availability, history, mini-app launch, and Android Back behavior. Mini-apps cannot mutate navigation history or request arbitrary URLs/native intents through this service. See [NAVIGATION.md](./NAVIGATION.md) for the route, history, gesture-arbitration, and Back contract.
+
+
+### 15.1 Host gateway response validation
+
+Every registered gateway method must provide a host-owned `validateResult` function. After the handler resolves, the gateway accepts only bounded JSON-compatible data properties, clones and freezes the result, enforces the method's `maxResponseBytes` limit (which cannot exceed the gateway payload limit), and then applies the result validator. Accessors, symbols, sparse arrays, custom array properties, cycles, unsupported object prototypes, and non-finite numbers are rejected without invoking getters. A failed result contract rejects with `INVALID_SERVICE_RESPONSE`; an oversized serialized result rejects with `RESPONSE_TOO_LARGE`. This protects the mini-app-facing boundary from malformed host service output; service modules must still validate their own security-critical state and side effects.
