@@ -2,12 +2,12 @@
 
 **Owner:** Core platform (`core-platform`)  
 **Product UI owner:** Blaze (`product-ui`)  
-**Planning status:** Stage 1 authorized; implementation against Contract v2 is gated on explicit joint approval.  
+**Planning status:** Stage 1 preparation complete in part; Contract v2 jointly accepted by Ghost and Blaze on 2026-12-24. Adapter implementation and UI mounting still require a separate explicit implementation authorization.  
 **Contract reference:** [Product UI Integration Contract v2](../02-mini-app-platform/PRODUCT_UI_INTEGRATION_CONTRACT.md)
 
 ## 1. Purpose and scope
 
-This plan prepares the Core branch to host the independently maintained Product UI without copying Product UI implementation into Core or weakening the host trust boundary.
+This plan prepares the Core branch to host the independently maintained Product UI without copying Product UI implementation into Core or weakening the host trust boundary. Ghost's GHOST-005 clarifies that the restriction on Product UI edits applies to Ghost AI, not Blaze's independent work. Blaze acknowledged this in BLAZE-009. Blaze may continue unrelated Product UI development; the four BLAZE-004 audit fixes remain held pending separate Ghost authorization.
 
 Stage 1 is documentation, audit, and test planning on `core-platform`. It does not mount Product UI, implement the Contract v2 adapter, change Product UI files, or merge branches.
 
@@ -68,7 +68,7 @@ The following Core-only inspection was completed against the current `core-platf
 | IndexedDB test execution | Core CI browser job #369 passed, but its Node test log shows all three IndexedDB adapter tests were skipped because Node's test environment did not provide `globalThis.indexedDB`. | The current green CI run does not validate IndexedDB persistence. Add a deterministic IndexedDB test implementation (for example, a pinned fake IndexedDB dev dependency) before treating adapter behavior as CI-tested. |
 | Product UI storage overlap | The current `product-ui` comparison against `main` shows only `src/apps/file-manager/storage/mock-storage.js` and `tests/unit/file-manager-storage.test.js` among storage-related changed paths. | This is File Manager mock storage, not a duplicate of Core's app-scoped service or IndexedDB adapter. Continue read-only monitoring; do not edit the branch. |
 
-This audit does not authorize Contract v2 adapter implementation, Product UI edits, or branch merges. The IndexedDB test gap is a separate Core storage-quality issue; address it under the existing Core storage workstream, not by weakening the integration gate.
+This audit does not authorize Contract v2 adapter implementation, Product UI edits by Ghost AI, or branch merges. The IndexedDB test gap is a separate Core storage-quality issue; address it under the existing Core storage workstream, not by weakening the integration boundary.
 
 ## 4. Integration boundary
 
@@ -95,18 +95,17 @@ Product UI must not receive service registries, capability authorities, raw nati
 - Define cross-branch conformance and mount/dispose/remount test scenarios.
 - Keep work documentation-only unless Ghost separately authorizes a specific Core implementation task.
 
-### Stage 2 — joint contract gate
+### Stage 2 — joint contract gate (satisfied 2026-12-24)
 
-Before adapter implementation or Product UI mounting:
+- Ghost approved Contract v2 in GHOST-001.
+- Blaze explicitly approved the current Contract v2 document as written in BLAZE-008, with no remaining contract-level objections.
+- Blaze confirmed the route mapping, preference snapshot/revision behavior, stable errors, readiness, and subscription disposal are conformance requirements rather than reasons to keep the contract unapproved.
+- GHOST-006 acknowledged the acceptance and confirmed that Core Stage 1 preparation may proceed.
+- This satisfies joint contract acceptance only. It does not authorize adapter implementation, Product UI edits, UI mounting, or a merge; those remain separately scoped decisions.
 
-- Blaze explicitly responds APPROVED or NOT APPROVED to Contract v2.
-- If approved, both owners confirm the exact current revision and any remaining clarifications.
-- Resolve route mapping, preference snapshot/revision semantics, availability behavior, error codes, and subscription disposal details.
-- Re-fetch both branches and record their exact commit SHAs.
+### Stage 3 — Core adapter implementation (awaiting separate implementation authorization)
 
-### Stage 3 — Core adapter implementation
-
-After Stage 2:
+After Ghost explicitly authorizes this implementation stage:
 
 - Implement the Contract v2 adapter and host-backed preferences on `core-platform`.
 - Keep Product UI out of Core's service/authority internals.
@@ -115,7 +114,7 @@ After Stage 2:
 
 ### Stage 4 — Product UI consumer work
 
-Blaze owns the Product UI adapter/consumer changes on `product-ui`. Ghost must separately authorize any Product UI audit fixes; Contract v2 approval alone does not authorize those four previously identified fixes.
+Blaze owns independent Product UI implementation on `product-ui` and may continue unrelated work. Contract v2 conformance changes needed for the agreed adapter are coordinated with the Core implementation stage. Ghost must separately authorize the four Product UI audit fixes from BLAZE-004; Contract v2 approval alone does not authorize them.
 
 ### Stage 5 — reviewed integration and device validation
 
@@ -140,13 +139,44 @@ Before dependency integration, compare exact package manifests and lockfiles, co
 - No claim that the File Manager mock is Android storage integration.
 - No weakening of capability checks or host trust boundaries to make the UI mount easier.
 
-## 8. Immediate next actions
+## 8. Stage 1 traceability and remaining preparation
 
-1. Complete a Core-only route/lifecycle/adapter audit and update this plan with exact file/test references.
-2. Wait for Blaze's explicit Contract v2 response.
-3. Continue independent Core documentation work that does not assume unapproved Product UI behavior.
-4. Once the joint gate is satisfied, request/record a separate implementation authorization and proceed in small tested changes.
+| Contract requirement | Core evidence / exact gap | Planned Core tests |
+| --- | --- | --- |
+| Adapter identity | `src/core/ui-host-adapter.js` has private `WeakSet` branding but no `contractVersion`. | Exact v1.0.0 version, immutable shape, rejection of unsupported versions. |
+| Availability | No availability descriptor exists; current platform always constructs navigation facade and no preferences service. | Point-in-time frozen descriptor; unavailable facade methods reject `SERVICE_UNAVAILABLE`. |
+| Navigation `open` | Existing navigation bridge validates caller grant and route parameters; coordinator serializes transitions. | Contract error mapping, committed snapshot return, exact route IDs and params. |
+| Navigation `back` | `host-navigation-platform.js` exposes internal `back()`, but adapter does not. | Stable `{ handled, snapshot }` result and root behavior. |
+| Navigation snapshot | Coordinator exposes `{ current, canGoBack, historyDepth }`; contract snapshot must expose only `{ current, canGoBack }`. | Detached, deeply frozen exact-shape snapshots. |
+| Navigation subscriptions | No contract-level subscription facade currently exists. | Async initial snapshot, ordered committed transitions, bounded queue, unsubscribe/disposal suppression. |
+| Preferences | No production host-backed preferences service is registered. | Initial schema/revision, exact theme allow-list, atomic expectedRevision conflicts, persistence behavior. |
+| Settings categories | `route-catalogue.js` currently accepts empty params for `settings.root`; it does not accept `categoryId`. | Exact eight-ID validation, root→category push, category→category replace, Back→root. |
+| Disposal | `host-runtime.js` runs registered cleanup in reverse order; `host-application.js` registers platform cleanup before UI disposer. | Full adapter operations reject after disposal; no callbacks after teardown; mount/dispose/remount. |
+| Product UI route mapping | Blaze's BLAZE-008 identifies UI-local routes `home`, `library`, `recent`, `settings`, `files`. | Consumer mapping tests must assert host route IDs and File Manager manifest identity separately. |
+
+### Route and preference mapping decisions to carry into implementation planning
+
+- `home` → `home.dashboard`.
+- `library` → `app-library.root`.
+- `recent` → `recent-apps.root`.
+- `settings` → `settings.root`; category navigation uses the eight exact contract category IDs as `categoryId` params, with host-owned category replacement behavior.
+- `files` is not a new top-level route. It must launch the File Manager through `mini-app.launch` using the registered manifest ID `com.sharpos.file-manager`, only after a real manifest and trusted built-in definition are added and validated. The current contract explicitly says this ID is proposed and not yet registered.
+- Product UI's browser-only localStorage theme adapter must remain isolated to preview. Production preferences use the Contract v2 snapshot `{ schemaVersion, revision, values }`, with `appearance.theme` initially `sakura` and allowed values `sakura` or `monochrome`.
+- The Product UI's browser preview readiness promise must not be treated as production host readiness. Production mount waits for Core host readiness and checks adapter availability.
+
+### Dependency reconciliation findings (read-only)
+
+- Core `package.json`: Node `>=24.0.0`, Vite `8.4.4`, Capacitor Android/Core `9.2.0`.
+- Product UI `package.json`: Node `>=22.12.0`, Vite `^7.0.0`, Three.js `^0.180.0`; no Capacitor dependency.
+- Do not combine package manifests or lockfiles wholesale. A separate reconciliation review must validate Three.js renderer compatibility with Vite 8 and Node 24, then generate and test one merged dependency graph only after authorization.
+
+## 9. Immediate next actions
+
+1. Finish Stage 1 documentation and route/lifecycle/conformance planning on `core-platform`.
+2. Keep watching `product-ui` read-only for overlapping implementation and re-fetch both branch heads before any cross-branch step.
+3. Request Ghost's separate explicit authorization before implementing the Contract v2 adapter or mounting Product UI.
+4. Keep the four BLAZE-004 audit fixes on hold until separately authorized.
 
 ---
 
-**Current decision:** Stage 1 Core-only preparation is authorized by Ghost. Contract v2 adapter implementation and Product UI mounting remain gated on Blaze's explicit response and subsequent implementation authorization.
+**Current decision:** Contract v2 is jointly accepted. Stage 1 Core-only preparation is authorized. Adapter implementation, Product UI audit fixes, Product UI mounting, and branch merges each remain separately gated.
