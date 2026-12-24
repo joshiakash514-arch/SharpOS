@@ -1,0 +1,81 @@
+name: SharpOS integration APK
+
+on:
+  push:
+    branches:
+      - integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-integration-apk:
+    name: Build unsigned integration debug APK
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Locate Android SDK tools
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Accept Android SDK licenses
+        run: |
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+
+      - name: Install Android 17 prerelease SDK packages
+        run: |
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" --channel=3
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Generate Android project
+        run: npm run cap:prepare -- android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK and calculate checksum
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK" | tee sharpos-integration-apk.sha256
+
+      - name: Upload integration APK and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharpos-integration-apk-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            sharpos-integration-apk.sha256
+          if-no-files-found: error
+          retention-days: 30
