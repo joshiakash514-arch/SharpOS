@@ -1,4 +1,5 @@
 const issuedAdapters = new WeakSet();
+const adapterDisposers = new WeakMap();
 function adapterError(code, message) {
   return Object.assign(new Error(message), { name: "UiHostAdapterError", code });
 }
@@ -46,7 +47,12 @@ export function createUiHostAdapter({
           assertActive();
           if (!availability[name]) return Promise.reject(adapterError("SERVICE_UNAVAILABLE", `The ${name} service is unavailable.`));
           const result = service[method](...args);
-          return method === "subscribe" || method === "getSnapshot" ? result : Promise.resolve(result);
+          if (method === "subscribe" || method === "getSnapshot") return result;
+          return Promise.resolve(result).catch((error) => {
+            if (disposed || error?.code === "RUNTIME_INACTIVE") throw adapterError("HOST_DISPOSED", "The host has been disposed.");
+            if (error?.code === "ROUTE_NOT_FOUND") throw adapterError("INVALID_ARGUMENT", "The requested route is invalid.");
+            throw error;
+          });
         } catch (error) {
           return method === "subscribe" || method === "getSnapshot" ? (() => { throw error; })() : Promise.reject(error);
         }
@@ -88,8 +94,12 @@ export function createUiHostAdapter({
     activeUnsubscribers.clear();
   }
   registerCleanup?.(dispose);
+  adapterDisposers.set(frozen, dispose);
   issuedAdapters.add(frozen);
   return frozen;
+}
+export function disposeUiHostAdapter(value) {
+  adapterDisposers.get(value)?.();
 }
 export function isUiHostAdapter(value) {
   return value !== null && typeof value === "object" && issuedAdapters.has(value);
