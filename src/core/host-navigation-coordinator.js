@@ -82,6 +82,8 @@ export function createHostNavigationCoordinator({
 
   let current = Object.freeze({ routeId: initialRouteId, params: Object.freeze({}) });
   const history = [];
+  const subscribers = new Set();
+  let disposed = false;
   let queue = Promise.resolve();
 
   function serialize(operation) {
@@ -106,7 +108,30 @@ export function createHostNavigationCoordinator({
     }
   }
 
+  function publicSnapshot() {
+    return Object.freeze({ current: cloneRoute(current), canGoBack: history.length > 0 });
+  }
+
   function notifyRouteChange() {
+    for (const record of subscribers) {
+      if (!record.active) continue;
+      record.pending.push(publicSnapshot());
+      if (record.pending.length > 100) {
+        record.active = false;
+        record.pending.length = 0;
+        subscribers.delete(record);
+        continue;
+      }
+      if (!record.scheduled) {
+        record.scheduled = true;
+        queueMicrotask(() => {
+          record.scheduled = false;
+          while (record.active && !disposed && record.pending.length) {
+            try { record.listener(record.pending.shift()); } catch { /* Observer failures do not roll back navigation. */ }
+          }
+        });
+      }
+    }
     try {
       onRouteChange(Object.freeze({
         current,
@@ -120,7 +145,9 @@ export function createHostNavigationCoordinator({
   }
 
   function publish(route) {
-    if (!sameRoute(current, route)) {
+    const currentIsCategory = current.routeId === HOST_ROUTE_IDS.SETTINGS && Boolean(current.params.categoryId);
+    const nextIsCategory = route.routeId === HOST_ROUTE_IDS.SETTINGS && Boolean(route.params.categoryId);
+    if (!sameRoute(current, route) && !(currentIsCategory && nextIsCategory)) {
       history.push(current);
     }
     current = cloneRoute(route);
@@ -212,6 +239,33 @@ export function createHostNavigationCoordinator({
     },
     getHistory() {
       return Object.freeze(history.map(cloneRoute));
+    },
+    getPublicSnapshot: publicSnapshot,
+    subscribe(listener) {
+      if (disposed) throw coordinatorError("HOST_DISPOSED", "The host has been disposed.");
+      if (typeof listener !== "function") throw coordinatorError("INVALID_ARGUMENT", "A listener function is required.");
+      const record = { listener, active: true, pending: [], scheduled: false };
+      subscribers.add(record);
+      record.pending.push(publicSnapshot());
+      record.scheduled = true;
+      queueMicrotask(() => {
+        record.scheduled = false;
+        while (record.active && !disposed && record.pending.length) {
+          try { record.listener(record.pending.shift()); } catch { /* Ignore observer errors. */ }
+        }
+      });
+      return () => {
+        if (!record.active) return;
+        record.active = false;
+        record.pending.length = 0;
+        subscribers.delete(record);
+      };
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      for (const record of subscribers) { record.active = false; record.pending.length = 0; }
+      subscribers.clear();
     },
   });
 }
