@@ -6,6 +6,22 @@ import { createHostNavigationBridge } from '../../src/core/host-navigation-bridg
 import { createUiHostAdapter } from '../../src/core/ui-host-adapter.js';
 import { createHostRuntime } from '../../src/core/host-runtime.js';
 
+function createAdapterNavigation(open) {
+  return {
+    open,
+    back: async () => ({ handled: false }),
+    getSnapshot: () => ({ current: { routeId: 'notes.list', params: {} }, canGoBack: false }),
+    subscribe: () => () => {},
+  };
+}
+function createAdapterPreferences() {
+  return {
+    getSnapshot: () => ({ schemaVersion: 1, revision: 0, values: {} }),
+    set: async () => ({ schemaVersion: 1, revision: 1, values: {} }),
+    subscribe: () => () => {},
+  };
+}
+
 function createContext(authority, grants = ['navigation.open']) {
   return authority.createContext({
     appId: 'com.sharpos.notes',
@@ -26,7 +42,8 @@ test('routes UI adapter navigation through the host registry and authorized navi
   });
   const runtime = createHostRuntime({
     initialize: ({ registerCleanup }) => createUiHostAdapter({
-      navigation: bridge.createFacade(context, { registerCleanup }),
+      navigation: createAdapterNavigation(bridge.createFacade(context, { registerCleanup }).open),
+      preferences: createAdapterPreferences(),
     }),
   });
 
@@ -47,7 +64,7 @@ test('routes UI adapter navigation through the host registry and authorized navi
 
   await runtime.destroy();
   await assert.rejects(host.navigation.open('notes.list'), {
-    code: 'RUNTIME_INACTIVE',
+    code: 'HOST_DISPOSED',
   });
 });
 
@@ -77,7 +94,8 @@ test('enforces capability revocation after the UI adapter has been issued', asyn
   });
   const runtime = createHostRuntime({
     initialize: ({ registerCleanup }) => createUiHostAdapter({
-      navigation: bridge.createFacade(context, { registerCleanup }),
+      navigation: createAdapterNavigation(bridge.createFacade(context, { registerCleanup }).open),
+      preferences: createAdapterPreferences(),
     }),
   });
 
