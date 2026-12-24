@@ -104,6 +104,22 @@ export function createMiniAppStorageService({
     throw new TypeError('A storage adapter with get, set, delete, and entries methods is required.');
   }
 
+  const namespaceLocks = new Map();
+
+  async function withNamespaceLock(namespace, operation) {
+    const previous = namespaceLocks.get(namespace) ?? Promise.resolve();
+    let release;
+    const current = new Promise((resolve) => { release = resolve; });
+    namespaceLocks.set(namespace, current);
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (namespaceLocks.get(namespace) === current) namespaceLocks.delete(namespace);
+    }
+  }
+
   function getNamespace(context) {
     capabilityAuthority.assertGranted(context, 'storage.local');
     return `apps/${capabilityAuthority.getIdentity(context).appId}/local`;
@@ -119,8 +135,10 @@ export function createMiniAppStorageService({
 
   async function get(context, key) {
     const namespace = getNamespace(context);
-    const value = await adapter.get(namespace, validateKey(key));
-    return value === undefined ? null : cloneJson(value);
+    return withNamespaceLock(namespace, async () => {
+      const value = await adapter.get(namespace, validateKey(key));
+      return value === undefined ? null : cloneJson(value);
+    });
   }
 
   async function set(context, key, value) {
@@ -132,34 +150,38 @@ export function createMiniAppStorageService({
       throw storageError('VALUE_TOO_LARGE', 'The value exceeds the per-value storage limit.');
     }
 
-    const records = await adapter.entries(namespace);
-    const current = records.find(([recordKey]) => recordKey === safeKey);
-    const currentBytes = current ? serializedBytes(current[1]) : 0;
-    const nextBytes = records.reduce((total, [recordKey, recordValue]) =>
-      total + (recordKey === safeKey ? 0 : recordBytes(recordKey, recordValue)), 0) +
-      recordBytes(safeKey, safeValue);
+    return withNamespaceLock(namespace, async () => {
+      const records = await adapter.entries(namespace);
+      const current = records.find(([recordKey]) => recordKey === safeKey);
+      const currentBytes = current ? serializedBytes(current[1]) : 0;
+      const nextBytes = records.reduce((total, [recordKey, recordValue]) =>
+        total + (recordKey === safeKey ? 0 : recordBytes(recordKey, recordValue)), 0) +
+        recordBytes(safeKey, safeValue);
 
-    if (!current && records.length >= appMaxRecords) {
-      throw storageError('RECORD_LIMIT_EXCEEDED', 'The mini-app has reached its storage record limit.');
-    }
-    if (nextBytes > appQuotaBytes) {
-      throw storageError('QUOTA_EXCEEDED', 'The mini-app has reached its storage quota.');
-    }
+      if (!current && records.length >= appMaxRecords) {
+        throw storageError('RECORD_LIMIT_EXCEEDED', 'The mini-app has reached its storage record limit.');
+      }
+      if (nextBytes > appQuotaBytes) {
+        throw storageError('QUOTA_EXCEEDED', 'The mini-app has reached its storage quota.');
+      }
 
-    await adapter.set(namespace, safeKey, safeValue);
-    return Object.freeze({ key: safeKey, bytes: valueBytes, replaced: Boolean(current), previousBytes: currentBytes });
+      await adapter.set(namespace, safeKey, safeValue);
+      return Object.freeze({ key: safeKey, bytes: valueBytes, replaced: Boolean(current), previousBytes: currentBytes });
+    });
   }
 
   async function remove(context, key) {
     const namespace = getNamespace(context);
-    return adapter.delete(namespace, validateKey(key));
+    return withNamespaceLock(namespace, () => adapter.delete(namespace, validateKey(key)));
   }
 
   async function clear(context) {
     const namespace = getNamespace(context);
-    const records = await adapter.entries(namespace);
-    for (const [key] of records) await adapter.delete(namespace, key);
-    return Object.freeze({ removed: records.length });
+    return withNamespaceLock(namespace, async () => {
+      const records = await adapter.entries(namespace);
+      for (const [key] of records) await adapter.delete(namespace, key);
+      return Object.freeze({ removed: records.length });
+    });
   }
 
   return Object.freeze({
@@ -169,12 +191,14 @@ export function createMiniAppStorageService({
     clear,
     getUsage: async (context) => {
       const namespace = getNamespace(context);
-      const records = await adapter.entries(namespace);
-      return Object.freeze({
-        records: records.length,
-        bytes: records.reduce((total, [key, value]) => total + recordBytes(key, value), 0),
-        maxRecords: appMaxRecords,
-        quotaBytes: appQuotaBytes,
+      return withNamespaceLock(namespace, async () => {
+        const records = await adapter.entries(namespace);
+        return Object.freeze({
+          records: records.length,
+          bytes: records.reduce((total, [key, value]) => total + recordBytes(key, value), 0),
+          maxRecords: appMaxRecords,
+          quotaBytes: appQuotaBytes,
+        });
       });
     },
   });
