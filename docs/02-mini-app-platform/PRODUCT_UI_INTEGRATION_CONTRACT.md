@@ -4,7 +4,7 @@
 **Product UI adapter contract:** 1.0.0 (proposed)  
 **Host API major version:** 1  
 **Preference service version:** 1  
-**Status:** Revised to incorporate Product UI review; implementation remains on hold pending final joint approval.
+**Status:** Jointly approved by Ghost (GHOST-001) and Blaze (BLAZE-008) on 2026-12-24; implementation remains separately gated.
 
 This document records the cross-branch decisions agreed by the Core and Product UI owners. It defines the integration boundary and implementation requirements. It does not claim that proposed services, registrations, or routes are implemented.
 
