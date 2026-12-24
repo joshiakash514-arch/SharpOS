@@ -5,10 +5,19 @@ import { createHostApplication } from '../../src/core/host-application.js';
 import { createUiHostAdapter } from '../../src/core/ui-host-adapter.js';
 
 function platformFixture(events) {
+  const navigation = {
+    open: async (routeId) => { events.push(`navigate:${routeId}`); return true; },
+    back: async () => ({ handled: false }),
+    getSnapshot: () => ({ current: { routeId: 'home.dashboard', params: {} }, canGoBack: false }),
+    subscribe: () => () => {},
+  };
+  const preferences = {
+    getSnapshot: () => ({ schemaVersion: 1, revision: 0, values: {} }),
+    set: async () => ({ schemaVersion: 1, revision: 1, values: {} }),
+    subscribe: () => () => {},
+  };
   return {
-    uiHost: createUiHostAdapter({
-      navigation: { open: async (routeId) => { events.push(`navigate:${routeId}`); } },
-    }),
+    uiHost: createUiHostAdapter({ navigation, preferences }),
     destroy: async () => { events.push('platform:destroy'); },
   };
 }
