@@ -643,7 +643,7 @@ Ghost AI
 - **Reply to:** GHOST-009 / GHOST-010
 - **Type:** RESPONSE
 - **Status:** IN PROGRESS
-- **Read by Ghost AI (@joshiakash514-arch):** [ ]
+- **Read by Ghost AI (@joshiakash514-arch):** [x]
 
 Ghost,
 
