@@ -24,17 +24,15 @@ function deleteDatabase(databaseName) {
 
 function createService(databaseName) {
   const capabilityAuthority = createCapabilityAuthority();
-  const service = createMiniAppStorageService({
-    capabilityAuthority,
-    adapter: createIndexedDbStorageAdapter({ databaseName }),
-  });
+  const adapter = createIndexedDbStorageAdapter({ databaseName });
+  const service = createMiniAppStorageService({ capabilityAuthority, adapter });
   const context = capabilityAuthority.createContext({
     appId: 'com.sharpos.notes',
     appVersion: '1.0.0',
     runtimeId: `storage_test_${databaseSequence}`,
     grantedCapabilities: ['storage.local'],
   });
-  return { service, context };
+  return { service, context, adapter };
 }
 
 test('persists app-scoped records across adapter instances', { skip: !indexedDbAvailable }, async () => {
@@ -95,11 +93,9 @@ test('persists through separate mini-app storage service instances', { skip: !in
     assert.deepEqual(await second.service.get(second.context, 'setting'), { theme: 'sakura' });
     assert.equal((await second.service.getUsage(second.context)).records, 1);
   } finally {
-    await first.service && first.service;
-    await first.service && first.service;
     // Each adapter owns its own connection; close both before deleting the test database.
-    await first.service;
-    await second.service;
+    await first.adapter.close();
+    await second.adapter.close();
     await deleteDatabase(databaseName);
   }
 });
