@@ -172,7 +172,7 @@ export function createIndexedDbStorageAdapter({
     },
 
     async updateNamespace(namespace, updater) {
-      if (typeof namespace !== 'string' || namespace.length === 0 || namespace.includes('\\0')) {
+      if (typeof namespace !== 'string' || namespace.length === 0 || namespace.includes('\0')) {
         throw new TypeError('A valid storage namespace is required.');
       }
       if (typeof updater !== 'function') throw new TypeError('A namespace update function is required.');
@@ -187,11 +187,11 @@ export function createIndexedDbStorageAdapter({
             }
             for (const key of change.deletes) {
               validateLocation(namespace, key);
-              store.delete(`${namespace}\\0${key}`);
+              store.delete(`${namespace}\0${key}`);
             }
             for (const [key, value] of change.writes) {
               validateLocation(namespace, key);
-              store.put({ id: `${namespace}\\0${key}`, namespace, key, value });
+              store.put({ id: `${namespace}\0${key}`, namespace, key, value });
             }
             setResult(change.result);
           } catch (error) {
