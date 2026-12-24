@@ -85,7 +85,7 @@ function settingsView() {
     '<header class="settings-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="settings-title">Settings</h2><p>Shape your SharpOS experience, your way.</p></div><span class="settings-heading__mark" aria-hidden="true">花</span></header>' +
     '<label class="settings-search"><span aria-hidden="true">⌕</span><input type="search" data-settings-search placeholder="Search settings" autocomplete="off" aria-label="Search settings"></label>' +
     '<section class="settings-overview" aria-label="Settings overview"><div class="settings-overview__intro"><span class="eyebrow">YOUR EXPERIENCE</span><strong>Personalize SharpOS</strong><small>A few controls to make this space yours.</small></div>' +
-    '<div class="settings-quick"><div class="settings-quick__copy"><span class="settings-quick__icon">◐</span><span><strong>Appearance</strong><small>Choose your theme</small></span></div><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (readThemePreference() === "sakura") + '">Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (readThemePreference() === "monochrome") + '">Mono</button></div></div>' +
+    '<div class="settings-quick"><div class="settings-quick__copy"><span class="settings-quick__icon">◐</span><span><strong>Appearance</strong><small>Choose your theme</small></span></div><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (getTheme() === "sakura") + '">Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (getTheme() === "monochrome") + '">Mono</button></div></div>' +
     '<button class="settings-feature" type="button" data-settings-category="appearance"><span class="settings-feature__flower">✿</span><span><strong>Sakura identity</strong><small>Explore visual personalization</small></span><span aria-hidden="true">↗</span></button></section>' +
     '<div class="settings-section-heading"><div><span class="eyebrow">PREFERENCES</span><h3>All settings</h3></div><span class="settings-section-count">08 CATEGORIES</span></div>' +
     '<div class="settings-categories" data-settings-results>' + cards + '</div><p class="settings-empty" data-settings-empty hidden>No settings found. Try a different search.</p>' +
@@ -98,7 +98,7 @@ function settingsCategoryView(categoryId) {
     '<div class="settings-detail-row"><span><strong>' + group + '</strong><small>' + (category.id === "appearance" && index === 0 ? "Currently available" : "Available as the platform feature is implemented") + '</small></span><span class="settings-detail-status' + (category.id === "appearance" && index === 0 ? ' is-available' : '') + '">' + (category.id === "appearance" && index === 0 ? "Ready" : "Planned") + '</span></div>'
   ).join("");
   return '<section class="settings-page settings-page--detail"><button class="settings-back" type="button" data-settings-back>← All settings</button><header class="settings-detail-heading"><span class="settings-category__icon settings-category__icon--' + category.accent + '">' + category.icon + '</span><span class="eyebrow">SETTINGS CATEGORY</span><h2>' + category.name + '</h2><p>' + category.description + '</p></header>' +
-    (category.id === "appearance" ? '<section class="settings-detail-card"><span class="eyebrow">QUICK CONTROL</span><strong>App theme</strong><p>Choose the Sakura pink identity or a minimal monochrome dark variant. Your choice is saved on this device.</p><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (readThemePreference() === "sakura") + '">Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (readThemePreference() === "monochrome") + '">Mono</button></div></section>' : '') +
+    (category.id === "appearance" ? '<section class="settings-detail-card"><span class="eyebrow">QUICK CONTROL</span><strong>App theme</strong><p>Choose the Sakura pink identity or a minimal monochrome dark variant. Your choice is saved on this device.</p><div class="settings-theme-switch" role="group" aria-label="Choose appearance theme"><button type="button" data-theme-choice="sakura" aria-pressed="' + (getTheme() === "sakura") + '">Sakura</button><button type="button" data-theme-choice="monochrome" aria-pressed="' + (getTheme() === "monochrome") + '">Mono</button></div></section>' : '') +
     '<div class="settings-detail-list">' + groups + '</div><p class="settings-footnote">Planned items are documented settings, not working controls yet. They will be connected to their host services in later milestones.</p></section>';
 }
 
@@ -111,8 +111,21 @@ function destinationView(route, dashboardSnapshot, editMode = false) {
   return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
 
-export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
-  const theme = readThemePreference();
+export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter = null } = {}) {
+  let preferenceSnapshot = hostAdapter?.preferences?.getSnapshot?.() ?? null;
+  let preferenceWriteQueue = Promise.resolve();
+  const getTheme = () => preferenceSnapshot?.values?.["appearance.theme"] ?? readThemePreference();
+  const theme = getTheme();
+  const unsubscribePreferences = hostAdapter?.preferences?.subscribe?.(snapshot => {
+    if (!snapshot || !Number.isSafeInteger(snapshot.revision) || snapshot.revision < (preferenceSnapshot?.revision ?? -1)) return;
+    preferenceSnapshot = snapshot;
+    const nextTheme = getTheme();
+    const frame = root.querySelector(".app-frame");
+    if (frame && frame.dataset.theme !== nextTheme) {
+      frame.dataset.theme = nextTheme;
+      root.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === nextTheme)));
+    }
+  }) ?? null;
   let activeRoute = "home";
   const routeController = createNavigationController(activeRoute);
   const dashboard = createDashboardController();
@@ -381,7 +394,27 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
         frame.dataset.theme = nextTheme;
         window.setTimeout(() => frame.classList.remove("theme-transitioning"), 480);
       }
-      writeThemePreference(nextTheme);
+      if (hostAdapter?.preferences) {
+        preferenceWriteQueue = preferenceWriteQueue.then(async () => {
+          try {
+            const committed = await hostAdapter.preferences.set("appearance.theme", nextTheme, {
+              expectedRevision: preferenceSnapshot?.revision ?? 0
+            });
+            preferenceSnapshot = committed;
+          } catch (error) {
+            if (error?.code === "REVISION_CONFLICT") {
+              preferenceSnapshot = hostAdapter.preferences.getSnapshot();
+            } else {
+              console.error("SharpOS could not save the theme preference.", error);
+            }
+            const actualTheme = getTheme();
+            frame.dataset.theme = actualTheme;
+            root.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === actualTheme)));
+          }
+        });
+      } else {
+        writeThemePreference(nextTheme);
+      }
       root.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === nextTheme)));
       const themeColor = document.querySelector('meta[name="theme-color"]');
       if (themeColor) themeColor.content = nextTheme === "monochrome" ? "#050505" : "#08070b";
@@ -437,5 +470,6 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
     document.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("popstate", onPopState);
     nav.destroy();
+    unsubscribePreferences?.();
   };
 }
