@@ -42,7 +42,7 @@ test('runs registered cleanup handlers in reverse order exactly once', async () 
     initialize: ({ registerCleanup }) => {
       registerCleanup(() => calls.push('first'));
       registerCleanup(async () => calls.push('second'));
-      return createUiHostAdapter({ navigation: { open: async () => true } });
+      return createTestAdapter();
     },
   });
 
@@ -82,7 +82,7 @@ test('cancels startup and cleans up if destroy is requested while initializing',
   // destroy() can run before initialize() has assigned finishInitialization.
   await Promise.resolve();
   const destroying = runtime.destroy();
-  finishInitialization(createUiHostAdapter({ navigation: { open: async () => true } }));
+  finishInitialization(createTestAdapter());
 
   await destroying;
   await assert.rejects(runtime.ready, { code: 'STARTUP_CANCELLED' });
@@ -103,7 +103,7 @@ test('rejects cleanup registration after initialization has completed', async ()
   const runtime = createHostRuntime({
     initialize: (context) => {
       registerCleanup = context.registerCleanup;
-      return createUiHostAdapter({ navigation: { open: async () => true } });
+      return createTestAdapter();
     },
   });
 
@@ -116,7 +116,7 @@ test('reports cleanup failures while still completing shutdown', async () => {
   const runtime = createHostRuntime({
     initialize: ({ registerCleanup }) => {
       registerCleanup(() => { throw new Error('cleanup failed'); });
-      return createUiHostAdapter({ navigation: { open: async () => true } });
+      return createTestAdapter();
     },
   });
 
