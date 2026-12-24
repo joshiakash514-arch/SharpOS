@@ -74,7 +74,7 @@ function libraryView() {
     '<p class="library-footnote">File Manager is a mock-data demo. The remaining entries are planned first-party apps; live installed-app data will come from the App Registry and Mini-App Manager later.</p>' +
     '</section>';
 }
-function settingsView() {
+function settingsView(getTheme = readThemePreference) {
   const cards = SETTINGS_CATEGORIES.map(category =>
     '<button class="settings-category settings-category--' + category.accent + '" type="button" data-settings-category="' + category.id + '">' +
       '<span class="settings-category__icon" aria-hidden="true">' + category.icon + '</span>' +
@@ -91,7 +91,7 @@ function settingsView() {
     '<div class="settings-categories" data-settings-results>' + cards + '</div><p class="settings-empty" data-settings-empty hidden>No settings found. Try a different search.</p>' +
     '<p class="settings-footnote">Some controls are previews or planned platform features. Native and app-specific settings will become available as their services are implemented.</p></section>';
 }
-function settingsCategoryView(categoryId) {
+function settingsCategoryView(categoryId, getTheme = readThemePreference) {
   const category = getSettingsCategory(categoryId);
   if (!category) return settingsView();
   const groups = category.groups.map((group, index) =>
@@ -102,11 +102,11 @@ function settingsCategoryView(categoryId) {
     '<div class="settings-detail-list">' + groups + '</div><p class="settings-footnote">Planned items are documented settings, not working controls yet. They will be connected to their host services in later milestones.</p></section>';
 }
 
-function destinationView(route, dashboardSnapshot, editMode = false) {
+function destinationView(route, dashboardSnapshot, editMode = false, getTheme = readThemePreference) {
   if (route === "home") return homeView(dashboardSnapshot, editMode);
   if (route === "library") return libraryView();
   if (route === "files") return '<div data-file-manager-root></div>';
-  if (route === "settings") return settingsView();
+  if (route === "settings") return settingsView(getTheme);
   const entry = routes[route] || routes.home;
   return '<section class="destination-panel"><span class="eyebrow">' + entry.eyebrow + '</span><div class="destination-mark">' + icons[route] + '</div><h2>' + entry.title + '</h2><p>' + (route === "recent" ? "Mini-apps you open will appear here for quick access." : "Personalize the SharpOS experience.") + '</p><span class="status-note"><i></i> FOUNDATION UI · IN PROGRESS</span></section>';
 }
@@ -230,8 +230,8 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     const state = routeController.getCurrent();
     activeRoute = state.route;
     content.innerHTML = state.settingsCategory
-      ? settingsCategoryView(state.settingsCategory)
-      : state.route === "home" ? homeView(dashboard.getSnapshot(), dashboardEditMode) : destinationView(state.route);
+      ? settingsCategoryView(state.settingsCategory, getTheme)
+      : state.route === "home" ? homeView(dashboard.getSnapshot(), dashboardEditMode) : destinationView(state.route, undefined, false, getTheme);
     if (state.route === "files" && !state.settingsCategory) {
       const fileManagerRoot = content.querySelector("[data-file-manager-root]");
       if (fileManagerRoot) fileManagerCleanup = mountFileManager(fileManagerRoot);
