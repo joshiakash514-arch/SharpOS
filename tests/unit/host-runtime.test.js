@@ -4,6 +4,22 @@ import assert from 'node:assert/strict';
 import { createHostRuntime } from '../../src/core/host-runtime.js';
 import { createUiHostAdapter } from '../../src/core/ui-host-adapter.js';
 
+function createTestAdapter() {
+  return createUiHostAdapter({
+    navigation: {
+      open: async () => true,
+      back: async () => ({ handled: false }),
+      getSnapshot: () => ({ current: { routeId: 'home.dashboard', params: {} }, canGoBack: false }),
+      subscribe: () => () => {},
+    },
+    preferences: {
+      getSnapshot: () => ({ schemaVersion: 1, revision: 0, values: {} }),
+      set: async () => ({ schemaVersion: 1, revision: 1, values: {} }),
+      subscribe: () => () => {},
+    },
+  });
+}
+
 test('exposes the UI adapter only after host initialization succeeds', async () => {
   let finishInitialization;
   const runtime = createHostRuntime({
@@ -12,7 +28,7 @@ test('exposes the UI adapter only after host initialization succeeds', async () 
 
   assert.equal(runtime.state, 'starting');
   await Promise.resolve();
-  finishInitialization(createUiHostAdapter({ navigation: { open: async () => true } }));
+  finishInitialization(createTestAdapter());
 
   const host = await runtime.ready;
   assert.equal(runtime.state, 'ready');
