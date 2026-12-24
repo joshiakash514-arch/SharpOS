@@ -597,3 +597,17 @@ A passing CI workflow confirms only the checks it runs. It does not prove produc
 - Added the integration plan to `docs/README.md`.
 - No application code, Product UI files, dependency manifests/lockfiles, or Android packaging files changed. No merges.
 - Next: continue Core-only documentation and audit tasks; wait for Blaze's explicit Contract v2 response before implementing the v2 adapter or mounting the UI. Product UI audit fixes remain unauthorized.
+
+
+---
+
+## 2026-12-24 — IndexedDB test verification and atomic quota checkpoint
+
+- Added pinned `fake-indexeddb` 6.2.8 as a development dependency and removed the IndexedDB adapter tests' skip condition so they execute in Node CI.
+- The first enabled run exposed a NUL-separator mismatch in the new atomic namespace-update path. Corrected the separator in commit `edbf09c1d757f3cf1b873781ea2feb5a6d769a6b`.
+- Reworked storage `set()` so quota and record-count validation occur inside the adapter's namespace update. IndexedDB performs namespace read/check/write within one readwrite transaction; `clear()` also deletes in one transaction.
+- Added a concurrent quota test using two independent storage service instances sharing one IndexedDB database.
+- Latest Core platform CI run #388 (`51513797057`) reports the Browser scaffold / Node 24 job **success** after the fix. Android 17 prerelease SDK smoke test was still building when checked. Signed Dev APK workflow run #45 (`51513797072`) was also still building.
+- Updated `docs/02-mini-app-platform/STORAGE.md` and `docs/01-foundation/ROADMAP.md` to describe the transaction guarantee and remaining work.
+- Remaining: confirm Android smoke test and signed APK jobs finish; implement durable corruption detection/recovery; register storage in production host composition and Host API gateway; validate persistence on Android 10 / Redmi 8.
+- Product UI branch checked read-only: no Core storage service or IndexedDB adapter duplicate found; only File Manager mock storage and its tests. No Product UI edits, no main changes, and no merges.
