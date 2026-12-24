@@ -282,3 +282,18 @@ The Home Dashboard's pages, widget instances, positions, sizes, widget configura
 Widget providers receive only the validated configuration for their own instance and return bounded, schema-validated snapshots. They cannot read or mutate dashboard layout records, another widget's configuration, another app's storage, or platform-private data. Widget-specific user data, if later required, must use a separately documented app-scoped contract and must not be conflated with host dashboard layout.
 
 Dashboard local backups are a separate data domain. They contain dashboard layout/configuration only—not mini-app private data, credentials, tokens, or File Manager backups. Restore validates the document and provider availability, previews unavailable widgets, and applies the selected dashboard state atomically without installing apps or granting permissions. See [DASHBOARD_WIDGETS.md](./DASHBOARD_WIDGETS.md) for the canonical data model, reset semantics, and backup requirements.
+
+
+## 17. Initial Core storage service implementation (2026-12-24)
+
+The Core branch now contains an initial host-internal app-scoped storage service at `src/core/services/mini-app-storage-service.js`, with unit tests in `tests/unit/mini-app-storage-service.test.js`.
+
+Implemented in this first slice:
+- Namespace is derived from the host-issued runtime context's app identity; callers cannot choose an app ID.
+- Every operation checks the `storage.local` capability, so denied, forged, or revoked runtime contexts fail closed.
+- Async `get`, `set`, `remove`, `clear`, and `getUsage` operations are provided.
+- Values are restricted to bounded plain JSON data; cyclic values, accessors, unsupported prototypes, reserved property names, non-finite numbers, and malformed keys are rejected.
+- Initial configurable defaults: key length 128 characters, value size 64 KiB, per-app quota 5 MiB, and 1,000 records.
+- The service accepts an asynchronous adapter contract. The included default memory adapter is for tests/development only and does **not** persist across process restarts.
+
+Not yet implemented: durable IndexedDB/SQLite/Capacitor persistence, atomic multi-operation transactions, concurrency serialization, quota accounting backed by durable metadata, integration into the production host bootstrap, and registration through the Host API gateway. The current service is an independently tested Core foundation, not a completed production storage feature. The limits are initial policy values and must be revisited after device measurements.
