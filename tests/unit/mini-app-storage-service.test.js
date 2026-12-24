@@ -101,3 +101,29 @@ test('memory adapter returns defensive copies', async () => {
   first.nested.value = 3;
   assert.deepEqual(await adapter.get('apps/com.sharpos.notes/local', 'item'), { nested: { value: 1 } });
 });
+
+
+test('serializes concurrent writes so app quotas cannot be exceeded', async () => {
+  const { service, createContext } = setup({ appQuotaBytes: 10, appMaxRecords: 10 });
+  const context = createContext('com.sharpos.notes', 'storage_runtime_08');
+  const outcomes = await Promise.allSettled([
+    service.set(context, 'first', '1234'),
+    service.set(context, 'second', '1234'),
+  ]);
+
+  assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.equal(outcomes.filter((result) => result.status === 'rejected' && result.reason.code === 'QUOTA_EXCEEDED').length, 1);
+  assert.ok((await service.getUsage(context)).bytes <= 10);
+});
+
+test('serializes clear with writes in the same app namespace', async () => {
+  const { service, createContext } = setup();
+  const context = createContext('com.sharpos.notes', 'storage_runtime_09');
+  await Promise.all([
+    service.set(context, 'before', 'value'),
+    service.clear(context),
+  ]);
+  const usage = await service.getUsage(context);
+  assert.ok(usage.records === 0 || usage.records === 1);
+  if (usage.records === 1) assert.equal(await service.get(context, 'before'), 'value');
+});
