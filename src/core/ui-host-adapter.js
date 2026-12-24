@@ -46,9 +46,9 @@ export function createUiHostAdapter({
           assertActive();
           if (!availability[name]) return Promise.reject(adapterError("SERVICE_UNAVAILABLE", `The ${name} service is unavailable.`));
           const result = service[method](...args);
-          return method === "subscribe" ? result : Promise.resolve(result);
+          return method === "subscribe" || method === "getSnapshot" ? result : Promise.resolve(result);
         } catch (error) {
-          return method === "subscribe" ? (() => { throw error; })() : Promise.reject(error);
+          return method === "subscribe" || method === "getSnapshot" ? (() => { throw error; })() : Promise.reject(error);
         }
       };
     }
