@@ -26,7 +26,7 @@ test('connects the browser application to the composed Core host platform', asyn
   assert.equal(typeof receivedHost.navigation.open, 'function');
 
   const result = await receivedHost.navigation.open('settings.root');
-  assert.equal(result.status, 'accepted');
+  assert.deepEqual(result.current, { routeId: 'settings.root', params: {} });
 
   await application.destroy();
 
@@ -46,7 +46,7 @@ test('does not expose internal platform services through the UI adapter', async 
 
   await application.ready;
 
-  assert.deepEqual(Object.keys(receivedHost), ['navigation']);
+  assert.deepEqual(Object.keys(receivedHost), ['navigation', 'preferences']);
   assert.equal('destroy' in receivedHost, false);
   assert.equal('capabilityAuthority' in receivedHost, false);
   assert.equal('runtimeManager' in receivedHost, false);
