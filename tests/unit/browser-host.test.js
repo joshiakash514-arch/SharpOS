@@ -46,7 +46,7 @@ test('does not expose internal platform services through the UI adapter', async 
 
   await application.ready;
 
-  assert.deepEqual(Object.keys(receivedHost), ['navigation', 'preferences']);
+  assert.deepEqual(Object.keys(receivedHost), ['contractVersion', 'availability', 'navigation', 'preferences']);
   assert.equal('destroy' in receivedHost, false);
   assert.equal('capabilityAuthority' in receivedHost, false);
   assert.equal('runtimeManager' in receivedHost, false);
