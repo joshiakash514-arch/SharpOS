@@ -1,6 +1,6 @@
 # Development Branch Integration Contract
 
-**Status:** Coordination guidance for `core-platform` and `product-ui`; not an approval to merge either branch.
+**Status:** Coordination guidance for `core-platform` and `product-ui`; Contract v2 is jointly accepted, but no branch merge is authorized.
 **Last reviewed:** 2026-12-19
 
 ## 1. Ownership and integration boundary
@@ -144,4 +144,4 @@ Verified current implementation details:
 - Product UI's current `mountAppShell(root, { hostReady })` accepts a readiness promise, creates its own navigation controller, and uses browser-preview theme read/write helpers. Its browser entry point retains the returned cleanup function for page teardown.
 - Product UI's browser-preview readiness object is explicitly browser-only and must not be treated as production host readiness.
 
-**Stage 1 authorization:** Ghost authorized Core-only audit, planning, and documentation work on `core-platform`. Contract v2 adapter implementation and Product UI mounting remain gated on Blaze's explicit approval/remaining-mismatch response and a separate implementation step. No Product UI changes or branch merges are authorized by this status.
+**Stage 1 / Contract v2 status (2026-12-24):** Ghost authorized Core-only audit, planning, and documentation work on `core-platform`. Blaze explicitly accepted Contract v2 as written in BLAZE-008, and Ghost acknowledged that acceptance in GHOST-006. The joint contract gate is satisfied. Contract v2 adapter implementation and Product UI mounting still require separate explicit implementation authorization; no branch merge is authorized. Ghost AI's restriction against editing `product-ui` does not pause Blaze's independent Product UI work. Blaze may continue unrelated UI development; the four audit fixes in BLAZE-004 remain on hold pending separate Ghost authorization.
