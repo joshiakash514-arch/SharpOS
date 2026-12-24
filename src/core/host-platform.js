@@ -4,7 +4,7 @@ import { createMiniAppRegistry } from './mini-app-registry.js';
 import { createMiniAppRuntimeManager } from './mini-app-runtime-manager.js';
 import { createServiceRegistry } from './services/service-registry.js';
 import { createCapabilityAuthority } from './security/capability-authority.js';
-import { createUiHostAdapter } from './ui-host-adapter.js';
+import { createUiHostAdapter, disposeUiHostAdapter } from './ui-host-adapter.js';
 import { createHostPreferencesService } from './services/host-preferences-service.js';
 
 const HOST_APP_ID = 'com.sharpos.host';
@@ -95,6 +95,7 @@ export function createHostPlatform({
       try {
         await runtimeManager.stopAll();
       } finally {
+        disposeUiHostAdapter(uiHost);
         capabilityAuthority.revokeContext(hostContext);
         navigationPlatform.dispose();
         preferencesService.dispose();
