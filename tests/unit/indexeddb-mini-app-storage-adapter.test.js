@@ -1,3 +1,5 @@
+import "fake-indexeddb/auto";
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -5,7 +7,6 @@ import { createIndexedDbStorageAdapter } from '../../src/core/services/indexeddb
 import { createMiniAppStorageService } from '../../src/core/services/mini-app-storage-service.js';
 import { createCapabilityAuthority } from '../../src/core/security/capability-authority.js';
 
-const indexedDbAvailable = Boolean(globalThis.indexedDB?.open);
 let databaseSequence = 0;
 
 function nextDatabaseName() {
@@ -35,7 +36,7 @@ function createService(databaseName) {
   return { service, context, adapter };
 }
 
-test('persists app-scoped records across adapter instances', { skip: !indexedDbAvailable }, async () => {
+test('persists app-scoped records across adapter instances', async () => {
   const databaseName = nextDatabaseName();
   const first = createIndexedDbStorageAdapter({ databaseName });
 
@@ -67,7 +68,7 @@ test('persists app-scoped records across adapter instances', { skip: !indexedDbA
   }
 });
 
-test('keeps app namespaces isolated in the IndexedDB store', { skip: !indexedDbAvailable }, async () => {
+test('keeps app namespaces isolated in the IndexedDB store', async () => {
   const databaseName = nextDatabaseName();
   const adapter = createIndexedDbStorageAdapter({ databaseName });
 
@@ -83,7 +84,7 @@ test('keeps app namespaces isolated in the IndexedDB store', { skip: !indexedDbA
   }
 });
 
-test('persists through separate mini-app storage service instances', { skip: !indexedDbAvailable }, async () => {
+test('persists through separate mini-app storage service instances', async () => {
   const databaseName = nextDatabaseName();
   const first = createService(databaseName);
   const second = createService(databaseName);
