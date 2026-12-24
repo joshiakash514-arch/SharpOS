@@ -71,7 +71,7 @@ test('validates keys and rejects unsupported values without invoking getters', a
 
 test('enforces value size, total quota, and record count', async () => {
   const { service, createContext } = setup({
-    valueMaxBytes: 8, appQuotaBytes: 12, appMaxRecords: 2,
+    valueMaxBytes: 10, appQuotaBytes: 14, appMaxRecords: 2,
   });
   const context = createContext('com.sharpos.notes', 'storage_runtime_07');
   await assert.rejects(service.set(context, 'large', '123456789'), { code: 'VALUE_TOO_LARGE' });
