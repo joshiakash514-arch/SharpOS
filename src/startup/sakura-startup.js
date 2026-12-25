@@ -6,10 +6,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-/** onStage(0..3) = Roots, Bark, Blossom, Petals. onComplete fires once, when the sequence finishes (~18 s). */
+/** onStage(0..3) = Roots, Bark, Blossom, Petals. onComplete fires once, when the compact sequence finishes (~10.5 s). */
 export function createSakuraStartup({ canvas, onStage, onComplete, reducedMotion, seed = 1717 } = {}) {
 // ---------------------------------------------------------------- helpers --
-const LOOP = 18;                                   // finite startup sequence followed by a completed-frame hold
+export const SAKURA_STARTUP_DURATION = 10.5;
+const LOOP = SAKURA_STARTUP_DURATION;               // compact startup sequence followed by a completed-frame hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };   // smoothstep
 const rng = s => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };   // seeded random
@@ -194,7 +195,7 @@ composer.addPass(new OutputPass());
 const onResize = () => {
   W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; cam.aspect = W / H; cam.updateProjectionMatrix();
   renderer.setSize(W, H, false); composer.setSize(W, H); UPX.value = renderer.getPixelRatio() * H;
-  if (reduced && done) setTime(16);
+  if (reduced && done) setTime(LOOP);
 };
 addEventListener('resize', onResize);
 
@@ -203,29 +204,29 @@ addEventListener('resize', onResize);
 // ------------------------------------------------------------- timeline --
 function setTime(t) {
   U.uTime.value = t;
-  const grow_ = ss(.35, 5.0, t), wood = ss(4.6, 7.8, t), blo = ss(7.6, 11.6, t);
+  const grow_ = ss(.2, 3.0, t), wood = ss(2.8, 4.8, t), blo = ss(4.7, 6.8, t);
   U.uGrow.value = grow_ * 1.02; U.uWood.value = wood * 1.02; U.uBloom.value = blo * 1.12;
   {   // cinematic automatic camera: slow orbit, rising, then pushing in under the canopy
-    const th = .5 + Math.min(t, 16) * .05, rad = (lerp(10.5, 12.5, ss(0, 8, t)) - 2.6 * ss(12.6, 16, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect);
-    const hy = lerp(1.2, 3.6, ss(0, 9, t)) + .2 * ss(12.6, 16, t);
-    const target = V(0, lerp(1.4, 3.0, ss(.5, 6, t)) + 1.3 * ss(12.6, 16, t), 0);
+    const th = .5 + Math.min(t, 9.5) * .08, rad = (lerp(10.5, 12.5, ss(0, 5, t)) - 2.6 * ss(7.5, 9.5, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect) * 1.08;
+    const hy = lerp(1.2, 3.6, ss(0, 5.5, t)) + .2 * ss(7.5, 9.5, t);
+    const target = V(0, lerp(1.4, 3.0, ss(.5, 4, t)) + 1.3 * ss(7.5, 9.5, t), 0);
     cam.position.set(Math.cos(th) * rad, hy, Math.sin(th) * rad); cam.lookAt(target);
   }
-  hemi.intensity = lerp(.15, 1.1, wood); key.intensity = 2.2 * wood; rim.intensity = 1.6 * ss(7, 9, t);
+  hemi.intensity = lerp(.15, 1.1, wood); key.intensity = 2.2 * wood; rim.intensity = 1.6 * ss(5.8, 7.2, t);
   rockW.opacity = ss(0, .6, t) * (1 - wood) * .7; rockM.opacity = wood; ground.material.opacity = wood * .9;
   ring.material.opacity = ss(0, .8, t) * (1 - ss(4, 6, t)) * .6; ring.scale.setScalar(1 + t * .08);
   dust.material.opacity = ss(8, 10, t) * .22;
   // falling petals
-  const pa = ss(10.4, 11.6, t);
-  PD.forEach((p, i) => { const age = ((t - 10.2) * p.sp + p.o) % 6, fall = Math.max(0, age);
+  const pa = ss(6.2, 7.0, t);
+  PD.forEach((p, i) => { const age = ((t - 6.0) * p.sp + p.o) % 6, fall = Math.max(0, age);
     const y = p.y - fall * 1.0, wx = Math.sin(t * .9 + p.ph) * p.sw + fall * .55, wz = Math.cos(t * .7 + p.ph) * p.sw * .6;
     dummy.position.set(p.x + wx, Math.max(.05, y), p.z + wz); dummy.rotation.set(p.rx + t * 2.1 * p.sp, p.ry + t * 1.4, t * 1.7 + p.ph);
-    const vis = pa * (y > .05 ? 1 : 0) * (t > 10.2 ? 1 : 0); dummy.scale.setScalar(vis); dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix); });
+    const vis = pa * (y > .05 ? 1 : 0) * (t > 6.0 ? 1 : 0); dummy.scale.setScalar(vis); dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix); });
   petals.instanceMatrix.needsUpdate = true;
-  groundPetals.material.uniforms.uT.value = ss(10.8, 16, t) * .9;
-  bloom.strength = lerp(.85, .55, wood) + .1 * blo - .15 * ss(12.6, 16, t);
+  groundPetals.material.uniforms.uT.value = ss(6.4, 9.5, t) * .9;
+  bloom.strength = lerp(.85, .55, wood) + .1 * blo - .15 * ss(7.5, 9.5, t);
   composer.render();
-  const st = t < 4.6 ? 0 : t < 7.6 ? 1 : t < 10.6 ? 2 : 3;
+  const st = t < 2.8 ? 0 : t < 4.7 ? 1 : t < 6.8 ? 2 : 3;
   if (st !== lastStage) { lastStage = st; onStage?.(st); }
 }
 
@@ -248,7 +249,7 @@ let disposed = false;
 function start() {
   if (disposed) throw new Error('Sakura startup renderer has been disposed.');
   cancelAnimationFrame(raf); raf = 0; done = false; t = 0; last = performance.now();
-  if (reduced) { t = 16; setTime(t); done = true; onComplete?.(); return; }
+  if (reduced) { t = LOOP; setTime(t); done = true; onComplete?.(); return; }
   setTime(0);
   raf = requestAnimationFrame(frame);
 }

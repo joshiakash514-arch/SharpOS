@@ -95,3 +95,18 @@ test("renderer adapter uses Canvas fallback when WebGL initialization fails", as
   assert.deepEqual(stages, [3]);
   renderer.destroy();
 });
+
+
+test("Sakura startup WebGL sequence uses the shorter mobile-friendly duration", async () => {
+  const { SAKURA_STARTUP_DURATION } = await import("../../src/startup/sakura-startup.js");
+  assert.equal(SAKURA_STARTUP_DURATION, 10.5);
+});
+
+test("Canvas fallback completes faster than its authored tree timeline", () => {
+  const { context } = create2dContext();
+  const renderer = createSakuraCanvasRenderer({ canvas: createCanvas(context) });
+  const model = buildTree(7, "low");
+  assert.ok(renderer.duration < model.times.done);
+  assert.ok(renderer.duration > 0);
+  renderer.dispose();
+});

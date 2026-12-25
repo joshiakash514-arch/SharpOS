@@ -1,5 +1,6 @@
 import { buildTree, QUALITY, radiusAt, smooth } from './sakura-tree-model.js';
 const BARK = ['#2e2120', '#38262a', '#45303a', '#4d3641', '#523a46'];
+const TIME_SCALE = 1.6;
 
 // Canvas 2D fallback: same tree model, orthographic-ish projection, pre-tinted blossom sprites.
 export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMotion = false, seed = 7, onStage, onComplete } = {}) {
@@ -25,7 +26,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
   let W = 800, H = 600, sc = 40, T = 0, raf = 0, last = 0, done = false, running = false, lastStage = -1;
   const resize = (w = canvas.clientWidth || 800, h = canvas.clientHeight || 600) => {
     const d = Math.min(window.devicePixelRatio || 1, (QUALITY[quality] || QUALITY.low).dpr);
-    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); W = w; H = h; sc = Math.min(w / 13.6, h / 11.5);
+    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); W = w; H = h; sc = Math.min(w / 13.6, h / 11.5) * 0.9;
   };
   const X = (p) => W / 2 + p[0] * sc * (1 + p[2] * 0.02), Y = (p) => H * 0.88 - p[1] * sc * (1 + p[2] * 0.02);
   const draw = () => {
@@ -56,16 +57,16 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
       ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.05, sc * (0.09 + c * 0.04), 0, 0, 6.283); ctx.fill(); ctx.restore();
     });
     ctx.globalAlpha = 1;
-    const stage = T < 4.6 ? 0 : T < 7.6 ? 1 : T < 10.6 ? 2 : 3;
+    const stage = T < tm.growEnd * 0.42 ? 0 : T < tm.bloomBegin ? 1 : T < tm.petalStart ? 2 : 3;
     if (stage !== lastStage) { lastStage = stage; onStage?.(stage); }
   };
   const frame = (now) => {
-    raf = requestAnimationFrame(frame); T += Math.min(0.05, (now - last) / 1000); last = now; draw();
+    raf = requestAnimationFrame(frame); T += Math.min(0.05, (now - last) / 1000) * TIME_SCALE; last = now; draw();
     if (!done && T >= tm.done) { done = true; onComplete?.(); }
   };
   resize();
   return {
-    duration: tm.done, resize,
+    duration: tm.done / TIME_SCALE, resize,
     start() { if (running) return; running = true; last = performance.now(); if (reducedMotion) { T = tm.done; draw(); done = true; onComplete?.(); } else raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(raf); raf = 0; },
     dispose() { this.stop(); ctx.clearRect(0, 0, W, H); },
