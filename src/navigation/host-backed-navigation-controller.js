@@ -1,5 +1,13 @@
 import { mapHostRouteToUiRoute, mapUiRouteToHostRoute } from "./host-route-mapping.js";
 
+function sameSnapshot(left, right) {
+  if (!left?.current || !right?.current) return false;
+  return left.current.routeId === right.current.routeId &&
+    JSON.stringify(left.current.params ?? {}) === JSON.stringify(right.current.params ?? {}) &&
+    left.canGoBack === right.canGoBack &&
+    (left.historyDepth ?? null) === (right.historyDepth ?? null);
+}
+
 export function createHostBackedNavigationController(navigation, { onChange = () => {} } = {}) {
   if (!navigation || typeof navigation.open !== "function" ||
       typeof navigation.back !== "function" ||
@@ -18,15 +26,29 @@ export function createHostBackedNavigationController(navigation, { onChange = ()
     return mapHostRouteToUiRoute(hostSnapshot.current);
   }
 
+  function getSnapshot() {
+    const state = current();
+    return Object.freeze([Object.freeze({ ...state })]);
+  }
+
   function notify() {
     try { onChange(current(), getSnapshot()); } catch { /* UI observers cannot mutate host navigation. */ }
   }
 
-  const unsubscribe = navigation.subscribe(snapshot => {
-    if (disposed || !snapshot?.current) return;
+  function syncHostSnapshot(snapshot, { closeLocalFileManager = false } = {}) {
+    if (disposed || !snapshot?.current) return false;
+    if (sameSnapshot(hostSnapshot, snapshot)) return false;
     hostSnapshot = snapshot;
-    localFileManager = false;
+    if (closeLocalFileManager) localFileManager = false;
     notify();
+    return true;
+  }
+
+  const unsubscribe = navigation.subscribe(snapshot => {
+    // Contract subscriptions may replay the initial snapshot asynchronously.
+    // Ignore that replay so it cannot close a File Manager opened immediately
+    // after the controller is created.
+    syncHostSnapshot(snapshot, { closeLocalFileManager: true });
   });
 
   async function navigate(route) {
@@ -42,9 +64,8 @@ export function createHostBackedNavigationController(navigation, { onChange = ()
     const before = current();
     if (!localFileManager && before.route === route && !before.settingsCategory) return false;
     localFileManager = false;
-    await navigation.open(target.routeId, target.params);
-    hostSnapshot = navigation.getSnapshot();
-    notify();
+    const result = await navigation.open(target.routeId, target.params);
+    syncHostSnapshot(result?.current ? result : navigation.getSnapshot());
     return true;
   }
 
@@ -54,9 +75,8 @@ export function createHostBackedNavigationController(navigation, { onChange = ()
     const before = current();
     if (!localFileManager && before.route === "settings" && before.settingsCategory === categoryId) return false;
     localFileManager = false;
-    await navigation.open(target.routeId, target.params);
-    hostSnapshot = navigation.getSnapshot();
-    notify();
+    const result = await navigation.open(target.routeId, target.params);
+    syncHostSnapshot(result?.current ? result : navigation.getSnapshot());
     return true;
   }
 
@@ -69,15 +89,8 @@ export function createHostBackedNavigationController(navigation, { onChange = ()
     }
     if (!hostSnapshot.canGoBack) return false;
     const result = await navigation.back();
-    if (result?.snapshot) hostSnapshot = result.snapshot;
-    else hostSnapshot = navigation.getSnapshot();
-    notify();
+    syncHostSnapshot(result?.snapshot?.current ? result.snapshot : navigation.getSnapshot());
     return result?.handled === true;
-  }
-
-  function getSnapshot() {
-    const state = current();
-    return Object.freeze([Object.freeze({ ...state })]);
   }
 
   return Object.freeze({
