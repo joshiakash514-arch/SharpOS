@@ -70,6 +70,8 @@ test("reduced-motion Canvas renderer draws a completed scene and completes immed
   assert.equal(completed, true);
   assert.deepEqual(stages, [3]);
   assert.ok(calls.some(([name]) => name === "arc"));
+  assert.ok(calls.some(([name]) => name === "clearRect"));
+  assert.equal(calls.some(([name]) => name === "fillRect"), false, "fallback must not paint an opaque rectangular background");
   renderer.dispose();
   assert.ok(calls.some(([name]) => name === "clearRect"));
 });
