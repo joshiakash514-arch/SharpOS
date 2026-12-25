@@ -1,5 +1,6 @@
 import { createNavigation } from "../components/navigation.js";
 import { createNavigationController } from "../navigation/navigation-controller.js";
+import { createHostBackedNavigationController } from "../navigation/host-backed-navigation-controller.js";
 import { APP_CATALOG, filterAppCatalog, sortAppCatalog } from "../apps/catalog.js";
 import { SETTINGS_CATEGORIES, filterSettingsCategories, getSettingsCategory } from "../settings/catalog.js";
 import { isRouteId, ROUTES } from "../config/app.js";
@@ -128,7 +129,10 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     }
   }) ?? null;
   let activeRoute = "home";
-  const routeController = createNavigationController(activeRoute);
+  const navigationUsesCore = Boolean(hostAdapter?.navigation);
+  const routeController = navigationUsesCore
+    ? createHostBackedNavigationController(hostAdapter.navigation, { onChange: renderNavigationState })
+    : createNavigationController(activeRoute);
   const dashboard = createDashboardController();
   let dashboardEditMode = false;
   let dashboardEditOrigin = null;
@@ -255,18 +259,16 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
   }
   function setRoute(route) {
     if (dashboardEditMode) leaveDashboardEdit(true);
-    if (!routeController.navigate(route)) { if (route === "home") closeDrawer(); return; }
-    const historyState = { sharposShell: true, navigation: routeController.getSnapshot() };
-    if (route === "home") window.history.replaceState(historyState, "");
-    else window.history.pushState(historyState, "");
-    renderNavigationState();
+    Promise.resolve(routeController.navigate(route)).then(changed => {
+      if (changed && !navigationUsesCore) renderNavigationState();
+      if (!changed && route === "home") closeDrawer();
+    }).catch(error => console.error("SharpOS navigation failed.", error));
   }
   function goBack() {
     if (notificationPanel.classList.contains("is-open")) { closeNotifications(); root.querySelector(".status-notifications")?.focus({ preventScroll: true }); return true; }
     if (drawer.classList.contains("is-open")) { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); return true; }
     if (!routeController.canGoBack()) return false;
-    if (window.history.state?.sharposShell) window.history.back();
-    else { routeController.back(); renderNavigationState(); }
+    Promise.resolve(routeController.back()).catch(error => console.error("SharpOS Back navigation failed.", error));
     return true;
   }
   listenerScope.add(root, "change", event => {
@@ -329,10 +331,9 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     if (routeButton) { event.preventDefault(); setRoute(routeButton.dataset.route); return; }
     const settingsCategoryButton = event.target.closest("[data-settings-category]");
     if (settingsCategoryButton) {
-      if (routeController.openSettingsCategory(settingsCategoryButton.dataset.settingsCategory)) {
-        window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
-        renderNavigationState();
-      }
+      Promise.resolve(routeController.openSettingsCategory(settingsCategoryButton.dataset.settingsCategory))
+        .then(changed => { if (changed && !navigationUsesCore) renderNavigationState(); })
+        .catch(error => console.error("SharpOS Settings navigation failed.", error));
       return;
     }
     if (event.target.closest("[data-settings-back]")) { goBack(); return; }
@@ -447,17 +448,15 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))) return;
     if (goBack()) { event.preventDefault(); nav.hide(); }
   }
-  function onPopState(event) {
-    if (routeController.getDepth() === 1 && routeController.getCurrent().route === "home") {
-      window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
-      return;
+  function onPopState() {
+    if (routeController.canGoBack()) {
+      Promise.resolve(routeController.back()).catch(error => console.error("SharpOS system Back navigation failed.", error));
+    } else {
+      closeDrawer();
     }
-    if (event.state?.sharposShell && routeController.restore(event.state.navigation)) renderNavigationState();
-    else closeDrawer();
+    window.history.pushState({ sharposShell: true }, "");
   }
-  if (!window.history.state?.sharposShell) {
-    window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
-  }
+  if (!window.history.state?.sharposShell) window.history.pushState({ sharposShell: true }, "");
   listenerScope.add(document, "keydown", onKeyDown);
   listenerScope.add(window, "popstate", onPopState);
   let disposed = false;
@@ -472,5 +471,6 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     listenerScope.dispose();
     nav.destroy();
     unsubscribePreferences?.();
+    routeController.dispose?.();
   };
 }
