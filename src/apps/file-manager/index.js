@@ -1,5 +1,6 @@
 import "./file-manager.css";
 import { createMockStorageAdapter } from "./storage/mock-storage.js";
+import { getSelectableEntry } from "./selection.js";
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const formatSize = bytes => bytes < 1024 ? bytes + " B" : bytes < 1048576 ? (bytes / 1024).toFixed(1) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
@@ -85,7 +86,7 @@ export function mountFileManager(container, storage = createMockStorageAdapter()
   container.addEventListener("click", async event => {
     const button = event.target.closest("button"); if (!button) return;
     if (button.matches("[data-fm-open]")) { const item = showingTrash ? (await storage.listTrash()).find(entry => entry.id === button.dataset.fmOpen) : await storage.getEntry(button.dataset.fmOpen); if (!item) { selected = null; await refresh(); await renderDetails(); return; } if (item.kind === "folder" && !showingTrash) { currentFolder = item.id; breadcrumbs.push({ id: item.id, name: item.name }); selected = null; query = ""; searchNode.value = ""; await refresh(); await renderDetails(); return; } selected = item; await renderDetails(); render(); return; }
-    if (button.matches("[data-fm-select]")) { selected = await storage.getEntry(button.dataset.fmSelect); await renderDetails(); render(); return; }
+    if (button.matches("[data-fm-select]")) { selected = await getSelectableEntry(storage, button.dataset.fmSelect, showingTrash); await renderDetails(); render(); return; }
     if (button.matches("[data-fm-breadcrumb]")) { const index = Number(button.dataset.fmBreadcrumb); breadcrumbs = breadcrumbs.slice(0, index + 1); currentFolder = breadcrumbs[index].id; selected = null; await refresh(); await renderDetails(); return; }
     if (button.matches("[data-fm-clear]")) { selected = null; await renderDetails(); render(); return; }
     if (button.matches("[data-fm-view]")) { view = button.dataset.fmView; container.querySelectorAll("[data-fm-view]").forEach(node => node.setAttribute("aria-pressed", String(node === button))); render(); return; }

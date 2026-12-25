@@ -74,3 +74,25 @@ test("restore rejects duplicate widget IDs and duplicate widget types", () => {
   assert.equal(dashboard.restore(duplicateIds), false);
   assert.equal(dashboard.restore(duplicateTypes), false);
 });
+
+
+test("new page and widget IDs remain unique after restoring a snapshot", () => {
+  const dashboard = createDashboardController({
+    schemaVersion: 1,
+    activePageId: "page-1",
+    pages: [{
+      id: "page-1",
+      title: "Restored",
+      widgets: [
+        { id: "widget-1", type: "clock" },
+        { id: "widget-2", type: "date" }
+      ]
+    }]
+  });
+
+  const pageId = dashboard.addPage("Notes");
+  assert.equal(pageId, "page-2");
+  assert.equal(dashboard.removeWidget("widget-2"), true);
+  assert.equal(dashboard.addWidget("date"), true);
+  assert.equal(dashboard.getActivePage().widgets.at(-1).id, "widget-3");
+});

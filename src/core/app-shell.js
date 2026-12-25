@@ -8,6 +8,7 @@ import { coordinateStartup } from "../startup/startup-coordinator.js";
 import { createSakuraRenderer } from "../startup/sakura-renderer.js";
 import { createDashboardController, BUILT_IN_WIDGETS } from "../dashboard/dashboard-controller.js";
 import { mountFileManager } from "../apps/file-manager/index.js";
+import { createEventListenerScope } from "../utils/event-listener-scope.js";
 
 const routes = ROUTES;
 const icons = {
@@ -172,6 +173,7 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
   const notificationPanel = root.querySelector(".notification-panel");
   const scrim = root.querySelector(".drawer-scrim");
   const nav = createNavigation(root);
+  const listenerScope = createEventListenerScope();
   const drawerTrigger = root.querySelector(".status-settings");
   let drawerReturnFocus = drawerTrigger;
   function syncOverlayScrim() {
@@ -254,12 +256,12 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
     else { routeController.back(); renderNavigationState(); }
     return true;
   }
-  root.addEventListener("change", event => {
+  listenerScope.add(root, "change", event => {
     if (!event.target.matches("[data-library-sort]")) return;
     const library = root.querySelector(".app-library");
     if (library) renderLibraryResults(library, library.querySelector("[data-library-search]").value, library.querySelector(".library-filter.is-active")?.dataset.libraryCategory || "All");
   });
-  root.addEventListener("input", event => {
+  listenerScope.add(root, "input", event => {
     if (event.target.matches("[data-settings-search]")) {
       const settings = root.querySelector(".settings-page");
       if (!settings) return;
@@ -289,13 +291,13 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
   }
   function enterDashboardEdit() { if (dashboardEditMode || routeController.getCurrent().route !== "home") return; dashboardEditOrigin = dashboard.getSnapshot(); dashboardEditMode = true; renderDashboard(); }
   function leaveDashboardEdit(commit) { if (!dashboardEditMode) return; if (!commit && dashboardEditOrigin) dashboard.restore(dashboardEditOrigin); dashboardEditMode = false; dashboardEditOrigin = null; renderDashboard(); }
-  root.addEventListener("pointerdown", event => {
+  listenerScope.add(root, "pointerdown", event => {
     if (!event.target.closest("[data-dashboard-home]") || event.target.closest("button,input")) return;
     longPressMoved = false; window.clearTimeout(longPressTimer); longPressTimer = window.setTimeout(enterDashboardEdit, 550);
   });
-  root.addEventListener("pointermove", () => { longPressMoved = true; window.clearTimeout(longPressTimer); });
-  for (const name of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(name, () => window.clearTimeout(longPressTimer));
-  root.addEventListener("click", event => {
+  listenerScope.add(root, "pointermove", () => { longPressMoved = true; window.clearTimeout(longPressTimer); });
+  for (const name of ["pointerup", "pointercancel", "pointerleave"]) listenerScope.add(root, name, () => window.clearTimeout(longPressTimer));
+  listenerScope.add(root, "click", event => {
     if (event.target.closest("[data-dashboard-edit]")) { if (routeController.getCurrent().route !== "home") setRoute("home"); enterDashboardEdit(); closeDrawer(); return; }
     if (event.target.closest("[data-dashboard-done]")) { leaveDashboardEdit(true); return; }
     if (event.target.closest("[data-dashboard-cancel]")) { leaveDashboardEdit(false); return; }
@@ -423,8 +425,8 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
   if (!window.history.state?.sharposShell) {
     window.history.pushState({ sharposShell: true, navigation: routeController.getSnapshot() }, "");
   }
-  document.addEventListener("keydown", onKeyDown);
-  window.addEventListener("popstate", onPopState);
+  listenerScope.add(document, "keydown", onKeyDown);
+  listenerScope.add(window, "popstate", onPopState);
   let disposed = false;
   return () => {
     if (disposed) return;
@@ -434,8 +436,7 @@ export function mountAppShell(root, { hostReady = Promise.resolve() } = {}) {
     fileManagerCleanup = null;
     sakuraRenderer.destroy();
     window.clearInterval(clockTimer);
-    document.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("popstate", onPopState);
+    listenerScope.dispose();
     nav.destroy();
   };
 }

@@ -78,3 +78,11 @@ test("text previews remain available only for active file entries", async () => 
   assert.match(await storage.readPreview("file-readme"), /sample content/i);
   await assert.rejects(storage.readPreview("folder-documents"), /unavailable/i);
 });
+
+
+test("folder creation requires root or an existing folder parent", async () => {
+  const storage = createMockStorageAdapter();
+  await assert.rejects(storage.createFolder("missing-folder", "Orphan"), /existing folder/i);
+  await assert.rejects(storage.createFolder("file-readme", "Not a folder"), /existing folder/i);
+  assert.equal((await storage.listDirectory()).some(item => item.name === "Orphan"), false);
+});
