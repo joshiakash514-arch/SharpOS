@@ -9,7 +9,6 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 /** onStage(0..3) = Roots, Bark, Blossom, Petals. onComplete fires once, when the compact sequence finishes (~10.5 s). */
 export function createSakuraStartup({ canvas, onStage, onComplete, reducedMotion, seed = 1717 } = {}) {
 // ---------------------------------------------------------------- helpers --
-export const SAKURA_STARTUP_DURATION = 10.5;
 const LOOP = SAKURA_STARTUP_DURATION;               // compact startup sequence followed by a completed-frame hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };   // smoothstep
