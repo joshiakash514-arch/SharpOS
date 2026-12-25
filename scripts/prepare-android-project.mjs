@@ -3,17 +3,17 @@ import { resolve } from 'node:path';
 
 
 function setAndroidStyleItem(source, styleName, itemName, value) {
-  const stylePattern = new RegExp('(<style\\s+name=["\\']' + styleName + '["\\'][^>]*>)([\\s\\S]*?)(<\\/style>)');
+  const stylePattern = new RegExp(\`(<style\\\\s+name="\${styleName}"[^>]*>)([\\\\s\\\\S]*?)(<\\\\/style>)\`);
   const match = source.match(stylePattern);
-  if (!match) throw new Error(`Expected Android theme style "${styleName}" in styles.xml.`);
-  const itemPattern = new RegExp('<item\\s+name=["\\']' + itemName + '["\\']\\s*>[\\s\\S]*?<\\/item>', 'g');
+  if (!match) throw new Error(\`Expected Android theme style "\${styleName}" in styles.xml.\`);
+  const itemPattern = new RegExp(\`<item\\\\s+name="\${itemName}"\\\\s*>[\\\\s\\\\S]*?<\\\\/item>\`, 'g');
   const items = match[2].match(itemPattern) || [];
-  if (items.length > 1) throw new Error(`Expected one Android theme item "${itemName}" in "${styleName}".`);
-  const item = `        <item name="${itemName}">${value}</item>`;
+  if (items.length > 1) throw new Error(\`Expected one Android theme item "\${itemName}" in "\${styleName}".\`);
+  const item = \`        <item name="\${itemName}">\${value}</item>\`;
   const body = items.length === 1
     ? match[2].replace(itemPattern, item)
-    : `${match[2].trimEnd()}\\n${item}\\n    `;
-  return source.replace(stylePattern, `${match[1]}${body}${match[3]}`);
+    : \`\${match[2].trimEnd()}\\n\${item}\\n    \`;
+  return source.replace(stylePattern, \`\${match[1]}\${body}\${match[3]}\`);
 }
 
 function replaceSetting(source, current, desired, label) {
