@@ -21,12 +21,12 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // --------------------------------------------------------------- renderer --
 let W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight;
 const UPX = { value: (window.devicePixelRatio || 1) * H };   // used to size the blossom sprites
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H, false);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0); renderer.setSize(W, H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07050b);
+const scene = new THREE.Scene(); scene.background = null;
 scene.fog = new THREE.Fog(0x07050b, 18, 40);
-const cam = new THREE.PerspectiveCamera(42, W / H, 0.05, 200);
+const cam = new THREE.PerspectiveCamera(48, W / H, 0.05, 200);
 const hemi = new THREE.HemisphereLight(0xffe6f0, 0x1a1210, 0); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff0e6, 0); key.position.set(6, 10, 5); scene.add(key);
 const rim = new THREE.DirectionalLight(0xff9cc6, 0); rim.position.set(-6, 5, -8); scene.add(rim);
@@ -208,7 +208,7 @@ function setTime(t) {
   const grow_ = ss(.2, 3.0, t), wood = ss(2.8, 4.8, t), blo = ss(4.7, 6.8, t);
   U.uGrow.value = grow_ * 1.02; U.uWood.value = wood * 1.02; U.uBloom.value = blo * 1.12;
   {   // cinematic automatic camera: slow orbit, rising, then pushing in under the canopy
-    const th = .5 + Math.min(t, 9.5) * .08, rad = (lerp(10.5, 12.5, ss(0, 5, t)) - 2.6 * ss(7.5, 9.5, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect) * 1.08;
+    const th = .5 + Math.min(t, 9.5) * .08, rad = (lerp(10.5, 12.5, ss(0, 5, t)) - 2.6 * ss(7.5, 9.5, t) ** 1.3) * Math.max(1, 1.1 / cam.aspect) * 1.18;
     const hy = lerp(1.2, 3.6, ss(0, 5.5, t)) + .2 * ss(7.5, 9.5, t);
     const target = V(0, lerp(1.4, 3.0, ss(.5, 4, t)) + 1.3 * ss(7.5, 9.5, t), 0);
     cam.position.set(Math.cos(th) * rad, hy, Math.sin(th) * rad); cam.lookAt(target);
