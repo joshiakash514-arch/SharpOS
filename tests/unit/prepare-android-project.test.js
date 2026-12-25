@@ -9,6 +9,7 @@ import { prepareAndroidProject } from '../../scripts/prepare-android-project.mjs
 async function makeProject() {
   const root = await mkdtemp(join(tmpdir(), 'sharpos-android-'));
   await mkdir(join(root, 'app/src/main/res/xml'), { recursive: true });
+  await mkdir(join(root, 'app/src/main/res/values'), { recursive: true });
   await writeFile(join(root, 'variables.gradle'), `ext {
     minSdkVersion = 26
     compileSdkVersion = 37
@@ -26,6 +27,15 @@ async function makeProject() {
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
 `);
+  await writeFile(join(root, 'app/src/main/res/values/styles.xml'), `<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/white</item>
+    </style>
+</resources>
+`);
   await writeFile(join(root, 'app/src/main/res/xml/file_paths.xml'), `<paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="all_external" path="." />
     <cache-path name="cache" path="." />
@@ -41,9 +51,14 @@ test('prepares Android 10 minimum, explicit target SDK and restrictive backup/fi
     const appGradle = await readFile(join(root, 'app/build.gradle'), 'utf8');
     const manifest = await readFile(join(root, 'app/src/main/AndroidManifest.xml'), 'utf8');
     const filePaths = await readFile(join(root, 'app/src/main/res/xml/file_paths.xml'), 'utf8');
-    assert.deepEqual(result, { minSdkVersion: 29, targetSdkVersion: 37, allowBackup: false, fileProviderPaths: ['cache-path'] });
+    const styles = await readFile(join(root, 'app/src/main/res/values/styles.xml'), 'utf8');
+    assert.deepEqual(result, { minSdkVersion: 29, targetSdkVersion: 37, allowBackup: false, fileProviderPaths: ['cache-path'], systemBars: { statusBarColor: '#08070b', navigationBarColor: '#08070b', lightStatusBarIcons: false, lightNavigationBarIcons: false } });
     assert.match(appGradle, /targetSdkVersion rootProject.ext.targetSdkVersion/);
     assert.match(manifest, /android:allowBackup="false"/);
+    assert.equal((styles.match(/name="android:windowLightStatusBar">false<\/item>/g) || []).length, 2);
+    assert.equal((styles.match(/name="android:windowLightNavigationBar">false<\/item>/g) || []).length, 2);
+    assert.equal((styles.match(/name="android:statusBarColor">#08070b<\/item>/g) || []).length, 2);
+    assert.equal((styles.match(/name="android:navigationBarColor">#08070b<\/item>/g) || []).length, 2);
     assert.doesNotMatch(filePaths, /external-path/);
     assert.match(filePaths, /cache-path/);
   } finally { await rm(root, { recursive: true, force: true }); }
@@ -56,6 +71,8 @@ test('is idempotent when the project has already been prepared', async () => {
     const result = await prepareAndroidProject(root);
     assert.equal(result.minSdkVersion, 29);
     assert.equal(result.allowBackup, false);
+    const styles = await readFile(join(root, 'app/src/main/res/values/styles.xml'), 'utf8');
+    assert.equal((styles.match(/name="android:windowLightStatusBar">false<\/item>/g) || []).length, 2);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
