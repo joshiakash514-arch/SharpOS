@@ -35,6 +35,10 @@ export function createMockStorageAdapter() {
     async getEntry(id) { const item = find(id); return item ? { ...item } : null; },
     async createFolder(parentId, name) {
       const value = cleanName(name);
+      const parent = parentId === "root" ? null : find(parentId);
+      if (parentId !== "root" && (!parent || parent.kind !== "folder")) {
+        throw new Error("Choose an existing folder as the destination.");
+      }
       if (uniqueName(parentId, value)) throw new Error("An item with that name already exists.");
       const item = { id: "mock-folder-" + nextId++, parentId, name: value, kind: "folder", modifiedAt: new Date().toISOString() };
       entries.push(item); return { ...item };

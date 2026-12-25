@@ -51,6 +51,16 @@ export function createDashboardController(initialSnapshot) {
     ] }]
   };
 
+  function nextId(prefix) {
+    let id;
+    do {
+      id = createId(prefix, ++sequence);
+    } while (state.pages.some(page =>
+      prefix === "page" ? page.id === id : page.widgets.some(widget => widget.id === id)
+    ));
+    return id;
+  }
+
   function getSnapshot() {
     return clone(state);
   }
@@ -67,7 +77,7 @@ export function createDashboardController(initialSnapshot) {
     if (!BUILT_IN_WIDGETS[type] || state.pages.some(page => page.widgets.some(widget => widget.type === type))) {
       return false;
     }
-    activePage().widgets.push({ id: createId("widget", ++sequence), type });
+    activePage().widgets.push({ id: nextId("widget"), type });
     return true;
   }
 
@@ -95,7 +105,7 @@ export function createDashboardController(initialSnapshot) {
   function addPage(title = "New page") {
     const cleanTitle = typeof title === "string" ? title.trim().slice(0, 32) : "";
     if (!cleanTitle) return false;
-    const id = createId("page", ++sequence);
+    const id = nextId("page");
     state.pages.push({ id, title: cleanTitle, widgets: [] });
     state.activePageId = id;
     return id;
