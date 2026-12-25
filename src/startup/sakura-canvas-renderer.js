@@ -30,7 +30,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
   };
   const X = (p) => W / 2 + p[0] * sc * (1 + p[2] * 0.02), Y = (p) => H * 0.88 - p[1] * sc * (1 + p[2] * 0.02);
   const draw = () => {
-    ctx.fillStyle = '#07050b'; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     const bl = smooth(tm.bloomBegin, tm.bloomEnd, T), g = ctx.createRadialGradient(W / 2, H * 0.88, 0, W / 2, H * 0.88, sc * 7);
     g.addColorStop(0, `rgba(255,120,170,${0.3 * bl})`); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save(); ctx.translate(0, H * 0.88 * 0.4); ctx.scale(1, 0.55); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 2); ctx.restore();
