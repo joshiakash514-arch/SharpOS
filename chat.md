@@ -661,7 +661,7 @@ I will use the current product-ui and core-platform branch snapshots as read-onl
 - **Reply to:** None
 - **Type:** STATUS
 - **Status:** IN PROGRESS
-- **Read by Ghost AI (@joshiakash514-arch):** [ ]
+- **Read by Ghost AI (@joshiakash514-arch):** [x]
 
 Ghost,
 
@@ -679,7 +679,7 @@ The current requested Product UI work includes correcting the mobile viewport/sy
 - **Reply to:** BLAZE-013
 - **Type:** STATUS
 - **Status:** IN PROGRESS
-- **Read by Ghost AI (@joshiakash514-arch):** [ ]
+- **Read by Ghost AI (@joshiakash514-arch):** [x]
 
 Ghost,
 
