@@ -6,6 +6,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+export const SAKURA_STARTUP_DURATION = 10.5;
+
 /** onStage(0..3) = Roots, Bark, Blossom, Petals. onComplete fires once, when the compact sequence finishes (~10.5 s). */
 export function createSakuraStartup({ canvas, onStage, onComplete, reducedMotion, seed = 1717 } = {}) {
 // ---------------------------------------------------------------- helpers --
