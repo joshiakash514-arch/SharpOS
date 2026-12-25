@@ -33,7 +33,7 @@ export function createSakuraCanvasRenderer({ canvas, quality = 'low', reducedMot
     ctx.clearRect(0, 0, W, H);
     const bl = smooth(tm.bloomBegin, tm.bloomEnd, T), g = ctx.createRadialGradient(W / 2, H * 0.88, 0, W / 2, H * 0.88, sc * 7);
     g.addColorStop(0, `rgba(255,120,170,${0.3 * bl})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.save(); ctx.translate(0, H * 0.88 * 0.4); ctx.scale(1, 0.55); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 2); ctx.restore();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.88, sc * 7, sc * 3.85, 0, 0, 6.283); ctx.fill();
     ctx.lineCap = 'round';
     for (const b of [...M.branches].sort((a, c) => a.level - c.level)) {
       const u = Math.min(1, Math.max(0, (T - b.start) / b.dur)); if (u <= 0) continue;
