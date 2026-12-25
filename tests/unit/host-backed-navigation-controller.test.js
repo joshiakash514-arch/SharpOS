@@ -76,3 +76,37 @@ test("rejects navigation after controller disposal", async () => {
   assert.equal(await controller.navigate("library"), false);
   assert.equal(await controller.back(), false);
 });
+
+
+test("an asynchronous initial subscription replay does not close File Manager", async () => {
+  const navigation = createNavigation();
+  const controller = createHostBackedNavigationController(navigation);
+
+  assert.equal(await controller.navigate("files"), true);
+  assert.deepEqual(controller.getCurrent(), { route: "files", settingsCategory: null });
+
+  await new Promise(resolve => queueMicrotask(resolve));
+  assert.deepEqual(controller.getCurrent(), { route: "files", settingsCategory: null });
+
+  assert.equal(await controller.back(), true);
+  assert.deepEqual(controller.getCurrent(), { route: "home", settingsCategory: null });
+  controller.dispose();
+});
+
+test("host navigation changes close the local File Manager and notify once", async () => {
+  const navigation = createNavigation();
+  const changes = [];
+  const controller = createHostBackedNavigationController(navigation, {
+    onChange: current => changes.push(current)
+  });
+
+  await new Promise(resolve => queueMicrotask(resolve));
+  changes.length = 0;
+  await controller.navigate("files");
+  assert.deepEqual(controller.getCurrent(), { route: "files", settingsCategory: null });
+
+  await navigation.open(HOST_ROUTE_IDS.LIBRARY);
+  assert.deepEqual(controller.getCurrent(), { route: "library", settingsCategory: null });
+  assert.equal(changes.length, 2);
+  controller.dispose();
+});
