@@ -16,7 +16,7 @@ function createNavigation() {
       if (routeId !== current.routeId || JSON.stringify(params) !== JSON.stringify(current.params)) {
         const currentIsCategory = current.routeId === HOST_ROUTE_IDS.SETTINGS && Boolean(current.params.categoryId);
         const nextIsCategory = routeId === HOST_ROUTE_IDS.SETTINGS && Boolean(params.categoryId);
-        if (!(currentIsCategory && nextIsCategory)) history.push(current);
+        if (!(routeId === HOST_ROUTE_IDS.SETTINGS && current.routeId === HOST_ROUTE_IDS.SETTINGS && (currentIsCategory || nextIsCategory))) history.push(current);
         current = { routeId, params };
         publish();
       }
@@ -105,7 +105,7 @@ test("host navigation changes close the local File Manager and notify once", asy
   await controller.navigate("files");
   assert.deepEqual(controller.getCurrent(), { route: "files", settingsCategory: null });
 
-  await navigation.open(HOST_ROUTE_IDS.LIBRARY);
+  await navigation.open(HOST_ROUTE_IDS.APP_LIBRARY);
   assert.deepEqual(controller.getCurrent(), { route: "library", settingsCategory: null });
   assert.equal(changes.length, 2);
   controller.dispose();
