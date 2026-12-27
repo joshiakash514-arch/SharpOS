@@ -1,6 +1,6 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
-import { registerNativeBackButton } from "../platform/native-back-button.js";
+import { registerNativeBackButton } from "./native-back-button.js";
 import { createNavigation } from "../components/navigation.js";
 import { createNavigationController } from "../navigation/navigation-controller.js";
 import { createHostBackedNavigationController } from "../navigation/host-backed-navigation-controller.js";
