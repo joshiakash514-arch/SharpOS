@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** No runtime code exists yet.
+**Implementation status (2026-12-21):** An internal mini-app runtime manager and validated built-in registry exist, with unit tests for serialized lifecycle transitions, timeout handling, failed-resume recovery, and cleanup behavior. A production bundle loader, complete execution environment, production bootstrap integration, public mini-app Host API, and Android UI integration remain unimplemented.
 
 ## 1. Purpose
 

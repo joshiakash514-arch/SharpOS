@@ -25,10 +25,23 @@ Android-specific planning, security, design, testing, and release guidance.
 
 - [Security](03-platform-quality/SECURITY.md)
 - [Android Platform](03-platform-quality/ANDROID_PLATFORM.md)
+- [Android Development APKs](03-platform-quality/ANDROID_DEV_BUILDS.md)
+- [Branch Integration](03-platform-quality/BRANCH_INTEGRATION.md)
+- [Product UI Integration Plan](03-platform-quality/PRODUCT_UI_INTEGRATION_PLAN.md)
 - [Design System](03-platform-quality/DESIGN_SYSTEM.md)
 - [Testing](03-platform-quality/TESTING.md)
 - [Release Process](03-platform-quality/RELEASE.md)
 
 ## Project status
 
-These documents describe the proposed architecture and future behavior. They do not imply that the host application, runtime, mini-app manager, permission system, or APK build has been implemented.
+SharpOS is in the platform-foundation stage. The repository contains working internal runtime, registry, navigation, capability, and Host API gateway foundations with unit tests, plus a browser scaffold and CI. These are not yet composed into the complete production host or user-facing mini-app experience. CI builds a temporary Android debug APK smoke-test artifact. A separate persistent-signing development APK workflow is configured for `core-platform` pushes, using the development-only application ID `com.sharpos.app.dev`, and waits for the owner-managed `SHARPOS_DEBUG_KEYSTORE_BASE64` secret. The stable application ID `com.sharpos.app` remains reserved for releases from `main`; no stable-signed APK has been produced yet. A committed native project, Android 10/device validation, release signing, and distributable release remain pending.
+
+## Development history
+
+- [Daily update log](logs/updates.md) — chronological implementation progress, fixes, verification evidence, and pending work.
+
+## Additional platform contracts
+
+- [Dashboard Widgets](02-mini-app-platform/DASHBOARD_WIDGETS.md)
+- [Navigation](02-mini-app-platform/NAVIGATION.md)
+- [Host Composition](03-platform-quality/HOST_COMPOSITION.md)

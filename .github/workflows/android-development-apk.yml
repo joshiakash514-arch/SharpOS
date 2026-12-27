@@ -1,0 +1,111 @@
+name: SharpOS development APK
+
+on:
+  push:
+    branches:
+      - core-platform
+
+permissions:
+  contents: read
+
+jobs:
+  signing-check:
+    name: Check persistent development signing key
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Check repository signing secret
+        id: check
+        env:
+          SHARPOS_DEBUG_KEYSTORE_BASE64: ${{ secrets.SHARPOS_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SHARPOS_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Development APK build skipped. Add SHARPOS_DEBUG_KEYSTORE_BASE64 to repository Actions secrets."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-development-apk:
+    name: Build persistently signed development APK
+    needs: signing-check
+    if: needs.signing-check.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Check out Core platform
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Locate Android SDK tools
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Accept Android SDK licenses
+        run: |
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+
+      - name: Install Android 17 prerelease SDK packages
+        run: |
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" --channel=3
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Generate and harden Android project
+        run: npm run cap:prepare -- android
+
+      - name: Set APK version
+        run: |
+          VERSION_NAME="$(node -p "JSON.parse(require('fs').readFileSync('package.json', 'utf8')).version")-dev.$GITHUB_RUN_NUMBER"
+          node scripts/set-android-build-version.mjs android/app/build.gradle "$GITHUB_RUN_NUMBER" "$VERSION_NAME"
+
+      - name: Install persistent development signing key
+        env:
+          SHARPOS_DEBUG_KEYSTORE_BASE64: ${{ secrets.SHARPOS_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p "$HOME/.android"
+          printf '%s' "$SHARPOS_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          chmod 600 "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+
+      - name: Build signed development APK
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK and calculate checksum
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK" | tee sharpos-development-apk.sha256
+
+      - name: Upload installable development APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharpos-development-apk-code-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            sharpos-development-apk.sha256
+          if-no-files-found: error
+          retention-days: 30

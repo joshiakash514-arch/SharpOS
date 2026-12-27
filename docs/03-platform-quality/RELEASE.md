@@ -2,7 +2,7 @@
 
 **Status:** Proposed specification  
 **Version:** 1.0  
-**Implementation status:** No build pipeline, signing configuration, or release artifact exists yet.
+**Implementation status (2026-12-21):** A GitHub Actions CI pipeline runs browser tests/build and a temporary Capacitor Android debug-APK smoke build. This is development CI only. No committed native Android project, release signing configuration, signed release artifact, or device-validated distributable APK exists yet.
 
 ## 1. Build stages
 
@@ -13,7 +13,7 @@ The future workflow should distinguish:
 - **Release candidate:** production-mode build tested against the release checklist.
 - **Release:** signed, versioned artifact accompanied by release notes.
 
-Build instructions must be added after the exact Vite, Capacitor, Android Gradle Plugin, Gradle, JDK, and SDK versions are selected.
+The current browser and Android smoke-build commands are defined in the repository scripts and CI workflow. The Android job generates a temporary Capacitor project using the documented prerelease SDK candidate; a reproducible build from a committed native project and a stable release toolchain are still pending.
 
 ## 2. Versioning
 
@@ -61,4 +61,4 @@ The distribution channel has not been selected. Do not assume Play Store publica
 
 ---
 
-**Release note:** This document defines a future process only. SharpOS has not yet produced a distributable APK.
+**Release note:** The release/signing process remains proposed. CI has produced temporary debug APK smoke-build artifacts, but SharpOS has not yet produced a signed, device-validated distributable release APK.

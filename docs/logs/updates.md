@@ -349,3 +349,278 @@
 
 ### WRAP
 - Appended this entry to the existing daily log; preserved the prior dated history and did not create duplicate date headings.
+
+
+### Initial implementation scaffold — 2026-12-19
+- Resumed implementation on `core-platform`; inspected repository and branch state before editing.
+- Synchronized `core-platform` with the newly updated `main` using a two-parent sync commit, preserving the existing feature-branch history. No force push/reset and no changes to `product-ui`.
+- Added the initial Vite + Vanilla JavaScript ES module browser scaffold:
+  - `package.json` with exact Vite `8.4.4` and Capacitor `9.2.0` package pins; Node engine `>=24`.
+  - `.nvmrc`, `.gitignore`, `index.html`, `vite.config.js`, and `capacitor.config.js`.
+  - `src/main.js`, minimal `src/core/bootstrap.js`, and foundational `src/styles.css`.
+  - `tests/unit/bootstrap.test.js` with two Node built-in test cases.
+- Updated README setup/status instructions, Android toolchain documentation, and roadmap to distinguish the initial scaffold from unimplemented runtime/native features.
+- Marked the Android application ID as provisional; confirm it before release.
+- Updated Android toolchain status: web package versions are pinned, but lockfile generation, native Android project/Gradle setup, and APK validation remain pending.
+- Re-fetched all 13 changed/new project and documentation files from `core-platform` to verify the committed contents.
+- Validation limitation: this environment reported Node `22.16`, below the project's declared Node 24 requirement, and package-registry access was unavailable. The new Node tests and Vite production build were **not executed**; do not record them as passing. No Android build or device test was run.
+- No `package-lock.json` or generated build artifacts were added.
+- Current branch comparison at wrap: `core-platform` is 46 commits ahead of `main`, 0 behind. The earlier PR #1 is closed and merged; the new scaffold changes have not yet been proposed in a separate PR.
+- Next steps: use Node 24 with registry access; run a clean `npm install` and commit the lockfile; run `npm test` and `npm run build`; then generate/inspect the Capacitor Android project, validate Gradle/JDK/SDK compatibility, and build/install a debug APK before considering a merge.
+
+### Runtime, security, Android hardening, and branch integration — 2026-12-19
+- Continued implementation exclusively on `core-platform`; no changes to `main` or friend-owned `product-ui`.
+- Established an initial Vite/Capacitor scaffold and pinned dependencies; committed `package-lock.json`, added clean-install CI, browser unit-test/build validation, and a temporary Android debug-APK smoke build.
+- Implemented internal runtime foundations:
+  - Versioned service registry for host-internal routing.
+  - Capability authority with host-issued immutable app contexts, private WeakMap identity, explicit grants, default-deny checks, and revocation.
+  - Branded UI-to-host adapter with a narrow navigation facade and optional preferences snapshot/subscription facade; runtime rejects arbitrary untrusted adapter-shaped objects.
+  - Added unit coverage for bootstrap, capability authority, adapter validation/freezing, and runtime adapter enforcement.
+- Added generated Android project hardening script and tests:
+  - Enforces `minSdkVersion 29`, explicit target SDK configuration, disables Android backup, rejects cleartext traffic and unexpected permissions, and restricts FileProvider paths to app cache.
+  - Script is idempotent and fails closed on unexpected generated-template shape.
+  - Android CI uses a temporary generated Capacitor project and Android 17 prerelease SDK only as a smoke-build environment; this does not establish Android 10 device compatibility.
+- Updated README and platform contracts to distinguish implemented foundations from unimplemented features. Host API gateway/service dispatch authorization, schema validation, quotas, consent UI, persistent grant storage, full lifecycle/resource management, and native production integration remain incomplete.
+- Added `docs/03-platform-quality/BRANCH_INTEGRATION.md` defining branch ownership, shared-file/dependency reconciliation, proposed host/UI composition, lifecycle cleanup, and the next integration contract. Verified the current UI branch's `mountAppShell(root)` cleanup return shape and browser-preview placeholder; no UI branch changes were made.
+- Relevant implementation commits:
+  - Android hardening: `2f8e99da7542a66e8d237d1d8f18427b5b7b3ff1`, `649263c5349f9573b0e8df4e007567d9a0ea49b0`, `3036b2955dd83c57c8977cc5b56bd93b9db81ea0`, `8b2b55e6f649fde9b2f26dff7081ddb3400a1de1`.
+  - Branch integration docs: `12805389308cd68b5922a0679414309818b451ec`, `0bc4f03904727a918c13024107b9cbddc99135d7`.
+  - UI/host adapter and runtime enforcement: `2c91c78d45491155368288b8bb598e6b13ebad16`, `974944e9c8563d4b05831854e113c9727853cb2b`, `a33612a6caf98c26ae6ac64d7c2bc2495851e157`, `1321d1c24f9eb60ad39771529e77516644a6fa8b`, `1114af134bf030aac2bf2496a13ff5b97f03264f`, `58a55ba371592566bd4d74c03d13dac4aba18161`, `550a9cbd79647a2de9a286980186936243a26d90`.
+- Android hardening CI run `50501933169` passed on commit `8b2b55e6f649fde9b2f26dff7081ddb3400a1de1`. The latest run for current head `550a9cbd79647a2de9a286980186936243a26d90` was still queued at wrap; earlier runs for intermediate commits were in progress. Do not claim the latest adapter changes have passed CI until a run on the current head completes.
+- Open draft PR #2: https://github.com/joshiakash514-arch/SharpOS/pull/2. Current `core-platform` head: `550a9cbd79647a2de9a286980186936243a26d90`; PR base `main` head observed as `67e7747719dcdac985ad001aae05b3dcfa513cd8`. No merge performed.
+- Merge recommendation: **wait**. Keep PR #2 draft while current CI completes, the native project generation strategy and generated source are reviewed, the real host/UI composition is integrated, and Android emulator/physical-device checks remain pending. Confirm provisional application ID `com.sharpos.app` before release.
+- Next work: poll CI for current head; implement registered-route validation and safe navigation parameter handling behind the host adapter; review generated Android template artifacts and remove unnecessary boilerplate only after confirming impact; agree dependency/toolchain versions and composition contract with `product-ui`; then run full browser and Android validation.
+
+
+---
+
+## 2026-12-20 — Host route catalogue and navigation coordinator
+
+- Confirmed the five stable v1 route IDs with the project owner: `home.dashboard`, `app-library.root`, `recent-apps.root`, `settings.root`, and `mini-app.launch`.
+- Added a fixed host route catalogue with strict parameter validation. Host surface routes accept no parameters; mini-app launch accepts exactly one reverse-domain-style app ID.
+- Added a serialized host navigation coordinator with in-memory history and runtime-manager-mediated mini-app start, pause, and resume behavior. Mini-app lifecycle state remains owned by the Mini-App Manager.
+- Added bounded Android Back arbitration hooks in the required order: transient overlay, host submode, active mini-app, then host history. Root Back returns an explicit `at-root` result rather than silently exiting the host.
+- Added a composition module joining the route catalogue, existing capability-checked navigation bridge, and coordinator; it exposes only the narrow navigation facade and host Back/snapshot operations.
+- Added unit tests for route definitions, route parameter validation, history, app lifecycle handoff, serialized requests, failed launch recovery, Back-handler order/timeouts, facade authorization, and runtime-context revocation.
+- Production bootstrap, Android system Back listener, UI/gesture integration, process-death history recovery, and physical-device validation remain pending. The new coordinator is an internal foundation, not a claim of end-to-end Android navigation.
+- All changes are scoped to `core-platform`. Do not modify `product-ui` or `main`; do not merge PR #2.
+- Implementation commit: `54081543cb7f839513cba784b403a69f081ce29a` (`feat(navigation): add host route catalogue and coordinator`); parent: `f135632a219420c9544e444fbfb6145ca063ec96`.
+- Updated `docs/02-mini-app-platform/NAVIGATION.md` to distinguish the implemented internal foundation from pending production bootstrap, Android Back listener, UI/gesture integration, process-death recovery, and device validation.
+- Added six files and updated two files in the commit: three navigation modules, three unit-test files, the navigation contract, and this daily log.
+- GitHub Actions Core platform CI run `50598995056` completed successfully for this commit. This confirms the configured CI checks passed; it does not replace Android 10 device validation.
+
+### Built-in mini-app registry foundation — in progress
+- Added an internal registry module that accepts host-supplied bundled definitions, validates manifests against host-owned bundle file inventories, rejects duplicate app IDs, and exposes immutable definitions to the runtime manager resolver contract.
+- Capability declarations remain requests: the registry delegates effective grants to an explicit host policy resolver and rejects grants not requested by the manifest or duplicated by policy.
+- Added unit coverage for registration, duplicate/invalid definitions, immutable records, capability-policy enforcement, and compatibility with the runtime manager's `getAppDefinition` contract.
+- No built-in app bundles or entry modules currently exist under `src/apps`; production bootstrap and bundle loading remain pending. This registry does not execute app code or enable `.sapp` imports.
+- Updated `LIFECYCLE.md` and `MINI_APP_MANIFEST.md` to distinguish the implemented registry foundation from pending production integration.
+
+### Runtime lifecycle hardening and validation — 2026-12-20
+- Continued runtime-manager lifecycle work on `core-platform`: startup timeout cleanup, failed-resume recovery, and robust stop/stopAll cleanup behavior.
+- Added tests covering failed pause behavior, stop cleanup when lifecycle hooks throw, and stopAll continuing to clean remaining apps after one cleanup failure.
+- Corrected the stopAll test's expected cleanup order; the initial failure was an assertion mismatch because startup events were also recorded, not a runtime-manager defect.
+- Latest `core-platform` head: `e6b50e9e0bcf5375561d626d54176d1472378240` (`test(runtime): clarify stopAll cleanup order assertion`).
+- Browser CI passed on the corrected revision. Android smoke-build jobs for the latest duplicate workflow runs were still in progress at the time of wrap; do not claim full CI completion until those jobs finish.
+- Existing draft PR #2 remains open and unmerged. Continue keeping work on `core-platform`; do not modify `main` or Blaze's `product-ui` branch.
+
+### Blaze UI preview workflow
+- Explained how to preview Blaze's `product-ui` branch without switching the existing working copy: clone it into a separate `SharpOS-Blaze` directory with `git clone -b product-ui --single-branch`.
+- Clarified that cloning creates an independent local working directory, while `git switch` changes the branch in the same directory.
+- User successfully cloned the private repository's `product-ui` branch into `~/SharpOS-Blaze` using GitHub HTTPS authentication.
+- Preview did not start because dependencies had not yet been installed; terminal reported `sh: 1: vite: not found`.
+- Next preview steps: run `npm install` inside `~/SharpOS-Blaze`, then `npm run dev -- --host 0.0.0.0` and open `http://localhost:5173` on the same phone.
+- User deleted (or intended to delete) only the original local `~/SharpOS` folder using `rm -rf SharpOS`; this does not affect GitHub or the separate `SharpOS-Blaze` clone. Do not assume deletion was executed unless confirmed.
+
+### Next session
+- Check completion of Android CI jobs for the latest `e6b50e9` workflow runs.
+- Continue lifecycle/runtime hardening and update relevant tests/docs as needed.
+- Help user finish installing dependencies and launching Blaze's UI preview if they resume that task.
+- Post-wrap CI check: workflow run #190 (`50646259718`) subsequently completed successfully on `e6b50e9`; both browser tests/build and the temporary Capacitor Android debug-APK smoke test passed. This is a CI smoke test using the workflow's Android 17 prerelease SDK environment, not Android 10 device compatibility validation.
+
+
+---
+
+## 2026-12-21 — Host API gateway validation and documentation reconciliation
+
+- Verified the latest `core-platform` head: `ff55b83a1320ede0206f29b3bbdb5d6802309c5d` (`test(security): correct response validation fixtures`).
+- Confirmed both GitHub Actions workflows for that commit completed successfully: browser tests/build and temporary Capacitor Android debug-APK smoke test. The Android job uses an Android 17 prerelease SDK and generated temporary project; it is not Android 10 or physical-device validation.
+- Reconciled the roadmap, README, Host API implementation status, testing strategy, and security implementation notes with the actual internal foundations and remaining integration work.
+- Documented the gateway's host-derived identity, capability checks, request/result validators, safe bounded JSON cloning, request/response limits, and per-app/per-service request windows.
+- Explicitly recorded that the runtime manager, registry, gateway, navigation coordinator, and UI adapter are internal foundations and are not yet composed into a production host bootstrap/public mini-app API.
+- Recorded outstanding work: concrete production services, persistent storage/grants, async operation handles, event subscriptions, full service-level enforcement, built-in app UI, committed Android project, Android 10/device testing, and UI/core integration.
+- No code behavior changed in this documentation-only update. Changes remain scoped to `core-platform`; `main`, `product-ui`, and draft PR #2 merge status are unchanged.
+
+### Implementation snapshot — 2026-12-21
+
+
+This snapshot separates implemented internal foundations from unfinished product integration. It is based on the current `core-platform` source and the successful CI workflows for commit `ff55b83a1320ede0206f29b3bbdb5d6802309c5d`.
+
+### Implemented internal foundations with passing CI coverage
+- Vite/Vanilla JavaScript scaffold and Node built-in unit-test setup.
+- Host service registry and capability authority with host-issued runtime contexts, grant checks, revocation, and identity derivation.
+- Request/response Host API gateway with versioned service/method resolution, capability enforcement, host-provided argument and result validators, safe bounded JSON cloning, request/response payload limits, and configurable per-app/per-service request windows.
+- Mini-app runtime manager with serialized lifecycle transitions, startup/lifecycle timeout handling, late-start cleanup, failed-resume recovery, and defensive stop/stopAll cleanup.
+- Validated built-in mini-app registry foundation.
+- Host runtime readiness/cleanup coordinator and branded UI adapter boundary.
+- Internal navigation service bridge, fixed route catalogue, serialized navigation coordinator, in-memory history, and bounded Back-handler arbitration hooks.
+- Browser test/build and temporary Android debug-APK smoke-build jobs pass on the recorded commit.
+
+### Not yet complete
+- Production bootstrap composition of the runtime manager, registry, gateway, navigation coordinator, and UI.
+- Public mini-app-facing Host API facade and concrete production service implementations (including storage, notifications, theme, and logging).
+- Async operation handles, progress reporting, cancellation, operation timeouts, and lifecycle-bound event subscriptions.
+- Persistent app-scoped storage, consent/grant persistence, and full service-level defense-in-depth.
+- Built-in mini-app bundles and their user-facing screens.
+- Committed Android project, Android 10/device compatibility checks, emulator/physical-device testing, and release signing.
+- Full UI/core branch integration; `product-ui` remains a separate workstream.
+
+A passing CI workflow confirms only the checks it runs. It does not prove production integration, Android 10 compatibility, physical-device behavior, or a hardened JavaScript sandbox.
+
+---
+
+### Repository-wide documentation consistency audit
+
+- Audited documentation in `core-platform` for stale implementation claims, dependency-status mismatches, outdated CI verification notes, and unclear checklist semantics.
+- Corrected Architecture and Modules status sections: internal runtime-manager and validated registry foundations exist, but production bundle loading, bootstrap integration, and first-party mini-apps remain incomplete.
+- Corrected Runtime and Permissions status notes to distinguish implemented manager/capability/gateway foundations from the unfinished public runtime, consent UI, persistent grants, and concrete service integration.
+- Corrected Branch Integration dependency table and posture: Capacitor 9.2.0 is configured on `core-platform`; Three.js remains a `product-ui` dependency; the host composition boundary exists but UI adoption and dependency reconciliation remain pending.
+- Corrected Host Composition verification notes: internal composition tests are covered by CI, but this does not prove production UI/core integration.
+- Corrected Release and documentation-index status: CI builds a temporary debug APK, but no committed native project or signed/device-validated release APK exists.
+- Updated the Android compatibility checklist to mark SDK-level rationale as documented; device compatibility remains unchecked pending emulator and physical-device evidence.
+- Reviewed roadmap checkbox semantics: Phase 0 checks represent finalized decisions/specifications; implementation phases and acceptance checklists remain unchecked until code and required validation exist. No incomplete product features were marked complete.
+- No source code changed in this audit. Changes remain on `core-platform`; `main` and `product-ui` remain untouched.
+
+
+### Runtime startup recovery fix — 2026-12-21
+- Fixed a lifecycle recovery edge case in `mini-app-runtime-manager.js`: runtime ID generation now occurs inside the startup recovery boundary, so a generator failure restores the previously foreground app instead of leaving it paused.
+- Added a regression test confirming the previous app resumes, the failed app remains stopped, and the foreground ID is restored.
+- Commits: `1ac6b89989e9d4ad0e17fb395a1a0b64deabe82e` (fix), `6c942df9bb424fb44a275f6f961b304d9ae0d246` (test).
+- Both browser CI and the temporary Capacitor Android debug-APK smoke test passed on `6c942df9` (push run `50828292802`, pull-request run `50828304702`). Android 10/device compatibility remains unverified.
+- End-of-day `core-platform` head: `6c942df9bb424fb44a275f6f961b304d9ae0d246`. Draft PR #2 remains unmerged; `main` and `product-ui` were not modified.
+
+---
+
+## 2026-12-22 — Startup cancellation and Contract v2 specification
+
+- Added cancellation semantics for mini-app startup hooks: timed-out startup work receives an abort signal so a late or still-running hook can stop instead of continuing invisibly after the runtime has moved on.
+- Added regression coverage for startup-hook cancellation and documented the cancellation signal in the lifecycle and Host API specifications.
+- Updated navigation Back-handler behavior so a timed-out handler receives cancellation rather than being treated as if its work can continue safely; added corresponding tests and contract documentation.
+- Proposed and revised Product UI Integration Contract v2. The specification now defines the adapter's version and availability descriptor, navigation and preferences method surfaces, detached immutable snapshots, subscription ordering and disposal, stable errors, and preference schema/revision behavior.
+- Defined the v1 preferences snapshot shape and atomic `expectedRevision` conflict semantics. A stale write must reject with `REVISION_CONFLICT` without changing values, incrementing the revision, or notifying subscribers.
+- Contract v2 is approved by Ghost as the target baseline, but joint acceptance from Blaze remains pending. The document is not evidence that the v2 adapter has been implemented or tested; Core implementation remains on hold pending Blaze's explicit confirmation.
+
+## 2026-12-23 — Core browser composition, startup coordination, and Android project generation
+
+### Core host composition and startup coordination
+- Added the browser host composition entry point and wired the browser application entry to start the composed Core host lifecycle. The current browser mount still uses the temporary Core status surface; Product UI is not imported or mounted.
+- Added a synchronized startup coordinator that starts essential host initialization and the selected loading experience concurrently, waits for both before reporting readiness, supports retry after failure, and propagates an `AbortSignal` when startup is cancelled or one peer fails.
+- Added startup-coordinator tests for concurrent startup, readiness ordering, retry, cancellation, and aborting peer work after failure.
+- A Sakura loading-experience integration was explored and then reverted, including its browser-host wiring and associated integration tests/files. It is not part of the current browser application. The standalone startup coordinator and its tests remain, but the browser host does not currently use that loading experience.
+- Product UI remains a separate workstream and was not modified. No branch merge was performed.
+
+### Reproducible Android project generation
+- Added `npm run cap:prepare` via `scripts/generate-android-project.mjs` to generate a clean Capacitor Android project and apply the repository's reviewed Android defaults.
+- Added `scripts/prepare-android-project.mjs` to validate and apply the Android configuration: minimum SDK API 29, target SDK API 37 (Android 17 prerelease baseline used by CI), automatic backup disabled, cleartext traffic not enabled, and no declared Android permission beyond INTERNET. The FileProvider path is restricted to the cache directory.
+- Made the generation command injectable for tests, added coverage for reproducible generation and filesystem isolation, and fixed direct-entrypoint detection to use `fileURLToPath(import.meta.url)` for cross-platform path handling.
+- The generated Android project is created as part of the CI smoke-test workflow; a committed native Android project and physical-device validation are still outstanding.
+
+### Verification and current checkpoint
+- GitHub Actions Core platform CI run #301 (`51360560106`) completed successfully on commit `8f99a6ff6c5c507a0c1ef4b9fe00140f6724635b`.
+- Both configured jobs passed: browser unit tests/build and a temporary Capacitor Android debug-APK smoke build using the Android 17 prerelease SDK environment. This does not establish Android 10/Redmi 8 compatibility or physical-device behavior.
+- Latest `core-platform` head at this update: `8f99a6ff6c5c507a0c1ef4b9fe00140f6724635b` (`fix(android): resolve generator entrypoint on Windows`).
+- Contract v2 joint acceptance is still awaiting Blaze's explicit response to GHOST-002 on `communication`. The four Product UI audit fixes remain unauthorized; `product-ui` and `main` were not modified, and no merge is authorized.
+
+
+---
+
+## 2026-12-23 — Persistent development APK pipeline
+
+- Added a separate GitHub Actions workflow that runs on pushes to core-platform. It checks for the owner-managed SHARPOS_DEBUG_KEYSTORE_BASE64 secret and skips only the signed development-APK job when the secret has not been configured; the regular Core CI workflow remains independent.
+- Added scripts/set-android-build-version.mjs to validate and set exactly one generated Android versionCode and versionName declaration. The script uses the GitHub Actions run number for monotonically increasing development build codes and the package version plus a development suffix for the human-readable version.
+- Added four unit tests for version assignment, invalid codes, unsafe version names, and ambiguous Gradle declarations. Browser CI run #316 passed the unit-test and browser-build job, including these tests.
+- Verified the generated Capacitor 9.2.0 Android Gradle template uses the expected versionCode 1 / versionName 1.0 declarations; the versioning script is designed to fail closed if that template shape changes.
+- Added docs/03-platform-quality/ANDROID_DEV_BUILDS.md covering persistent debug-key creation, GitHub secret setup, automatic APK builds, checksum verification, and in-place update constraints. Indexed the guide and updated the documentation status summary.
+- The development signing key has not been generated or added to repository secrets, so no stable-signed development APK has been produced. The signed-build workflow's first run correctly skipped its build job because the secret was absent.
+- Core CI run #316 (51383735284) had its browser tests/build pass; the temporary Android 17 prerelease SDK smoke-build job was still running at the time of this log entry. The regular smoke-test artifact is not a device-validated APK.
+- All changes remain on core-platform. communication was checked: GHOST-002 remains unanswered by Blaze. No Product UI changes, branch merges, or changes to main were made.
+
+---
+
+## 2026-12-23 — Separate development and stable Android identities
+
+- Confirmed the release-channel model: `core-platform` produces development builds, `product-ui` remains Blaze's independent UI workstream, and `main` is reserved for reviewed stable integration/releases.
+- Changed only the `core-platform` Capacitor configuration to use development application ID `com.sharpos.app.dev`. The stable application ID `com.sharpos.app` remains reserved for the configuration on `main`; no changes were made to `main`.
+- Updated the Android development-build guide, documentation status, and README to explain that Dev and Stable can coexist on one device and must retain separate signing/release channels.
+- Sent Blaze decision GHOST-003 on `communication`, explaining the package IDs and confirming that this packaging decision does not authorize Product UI edits, alter Contract v2, or authorize merges. The message was fetched after commit and verified; commit author/committer: `joshiakash514-arch`.
+- The persistent development keystore has now been generated and verified locally on the owner's Android device. The owner added the repository Actions secret `SHARPOS_DEBUG_KEYSTORE_BASE64` (secret values remain private and are not readable through GitHub). A fresh push is being used to verify that the workflow detects the secret and produces the signed development APK.
+- No Product UI files or `main` changes; no branch merges.
+
+
+---
+
+## 2026-12-23 — Verify persistent development signing setup
+
+- The owner generated the SharpOS development JKS keystore on Android using OpenJDK 21 and verified that it contains the expected `androiddebugkey` `PrivateKeyEntry` with an RSA 2048-bit key and certificate.
+- The owner confirmed the repository Actions secret `SHARPOS_DEBUG_KEYSTORE_BASE64` is present in the repository secrets list. GitHub does not reveal secret values, so the workflow's signing-check job is the authoritative test of whether the secret is available to Actions and whether the decoded keystore is valid.
+- Created this documentation-only commit on `core-platform` to trigger the existing automatic development APK workflow. This does not change application behavior, Product UI, stable branch configuration, or any integration/merge authorization.
+- Expected workflow behavior: signing check detects and validates the persistent key, then Gradle builds the development APK with application ID `com.sharpos.app.dev`; if the check fails, inspect its job logs before making further changes. The regular Core CI runs independently.
+- No Product UI files changed; no changes to `main`; no branch merges.
+
+---
+
+## 2026-12-23 — Retry signed development APK after secret correction
+
+- The owner reports that local Base64 decoding/keystore validation and the direct GitHub CLI secret update have been completed using the existing persistent development keystore. The original keystore was retained; no key rotation was performed.
+- Added this documentation-only change on `core-platform` to trigger a fresh run of the existing development APK workflow. No application code, package identity, Product UI files, or stable-branch files are changed by this trigger.
+- The previous run (#11) detected the secret but failed during Base64 decoding with `base64: error: invalid input`; this retry is intended to confirm the corrected secret decodes and validates, then builds the signed Dev APK.
+- No changes to `main` or `product-ui`; no branch merges.
+
+
+### Signed Dev APK build #12 — successful
+- Corrected the `SHARPOS_DEBUG_KEYSTORE_BASE64` repository secret using GitHub CLI; the owner separately verified the decoded keystore locally against the original JKS file.
+- GitHub Actions run #12 (`51391390128`) succeeded on commit `896c1438e718f6248d5851f6925636a7c2339629`; both the signing-key check and signed development APK build jobs passed.
+- The workflow built and uploaded artifact `sharpos-development-apk-code-12` (artifact ID `17685859954`), containing `app-debug.apk` and `sharpos-development-apk.sha256`. Artifact expiry: 2027-01-22.
+- APK SHA-256: `9c2d6450c20b9bcb4ddcb561f7b7c189129f0001e928613deeae0197c788150c`.
+- The artifact downloads as a ZIP; extract it on Android and install the contained `app-debug.apk`. Development package ID: `com.sharpos.app.dev`.
+- Next session: install the APK on the Redmi 8 (Android 10), check whether installation and startup work, and record any errors/screenshots. A successful CI build is not proof of Android 10/device compatibility.
+- No Product UI changes, no changes to `main`, and no branch merges.
+
+---
+
+## 2026-12-24 — Core-only Product UI integration preparation
+
+- Ghost authorized Stage 1 preparation on `core-platform`: source audit, integration planning, dependency/route/preference mapping review, and Core-side conformance-test planning. This does not authorize Contract v2 adapter implementation, Product UI mounting, Product UI edits, or branch merges.
+- Sent GHOST-004 [APPROVAL] to Blaze on `communication`, confirming the Core-only Stage 1 scope and requesting Blaze's explicit Contract v2 approval or exact remaining mismatches. Message verified after commit `f2127e51b4d5690394905da0c670eabf4fb8a211`; no incoming Blaze response was present at the start of this session.
+- Added `docs/03-platform-quality/PRODUCT_UI_INTEGRATION_PLAN.md` with verified branch state, Contract v2 conformance gaps, ownership boundaries, staged gates, dependency reconciliation, acceptance planning, and next actions.
+- Updated `docs/03-platform-quality/BRANCH_INTEGRATION.md` with the current source-level audit: Core adapter currently exposes only navigation.open() (optional limited preferences hooks); Product UI mountAppShell currently accepts hostReady, owns browser-preview navigation/theme helpers, and returns a cleanup function.
+- Added the integration plan to `docs/README.md`.
+- No application code, Product UI files, dependency manifests/lockfiles, or Android packaging files changed. No merges.
+- Next: continue Core-only documentation and audit tasks; wait for Blaze's explicit Contract v2 response before implementing the v2 adapter or mounting the UI. Product UI audit fixes remain unauthorized.
+
+
+---
+
+## 2026-12-24 — IndexedDB test verification and atomic quota checkpoint
+
+- Added pinned `fake-indexeddb` 6.2.8 as a development dependency and removed the IndexedDB adapter tests' skip condition so they execute in Node CI.
+- The first enabled run exposed a NUL-separator mismatch in the new atomic namespace-update path. Corrected the separator in commit `edbf09c1d757f3cf1b873781ea2feb5a6d769a6b`.
+- Reworked storage `set()` so quota and record-count validation occur inside the adapter's namespace update. IndexedDB performs namespace read/check/write within one readwrite transaction; `clear()` also deletes in one transaction.
+- Added a concurrent quota test using two independent storage service instances sharing one IndexedDB database.
+- Latest Core platform CI run #388 (`51513797057`) reports the Browser scaffold / Node 24 job **success** after the fix. Android 17 prerelease SDK smoke test was still building when checked. Signed Dev APK workflow run #45 (`51513797072`) was also still building.
+- Updated `docs/02-mini-app-platform/STORAGE.md` and `docs/01-foundation/ROADMAP.md` to describe the transaction guarantee and remaining work.
+- Remaining: confirm Android smoke test and signed APK jobs finish; implement durable corruption detection/recovery; register storage in production host composition and Host API gateway; validate persistence on Android 10 / Redmi 8.
+- Product UI branch checked read-only: no Core storage service or IndexedDB adapter duplicate found; only File Manager mock storage and its tests. No Product UI edits, no main changes, and no merges.
+
+
+---
+
+## 2026-12-24 — Contract v2 accepted; Stage 1 integration plan advanced
+
+- Refreshed the communication channel and read Blaze's BLAZE-009 response. Marked its Ghost read receipt and replied with GHOST-006; Blaze confirmed that unrelated Product UI development may continue independently and that only the four BLAZE-004 audit fixes remain on hold pending separate authorization.
+- Blaze explicitly accepted Contract v2 as written in BLAZE-008. Ghost acknowledged this in GHOST-006. The joint contract-acceptance gate is satisfied; this does not itself authorize adapter implementation, Product UI mounting, the four audit fixes, or a merge.
+- Updated the Contract v2 document to record joint approval, updated the Core integration plan with the exact route mapping, preference semantics, adapter/lifecycle gaps, test scenarios, and dependency reconciliation findings, and corrected the branch integration guidance.
+- Verified current Core gaps: the UI adapter still exposes only navigation.open() and optional limited preferences; Settings category parameters are not implemented in the route catalogue; there is no production preferences service; the existing host lifecycle cleanup ordering is a useful foundation but still needs adapter-specific disposal/subscription conformance tests.
+- Product UI remains read-only from Ghost AI. The latest comparison against main still shows Blaze-owned UI files and its browser-preview mock storage, not a duplicate of Core's app-scoped storage service or IndexedDB adapter.
+- All documentation and communication commits were verified with author and committer `joshiakash514-arch`. No Product UI changes, no main changes, and no branch merges.
+- Next: complete the Stage 1 traceability/test plan, continue monitoring Product UI for overlap, and wait for a separate explicit Ghost authorization before implementing the Contract v2 adapter or mounting Product UI.

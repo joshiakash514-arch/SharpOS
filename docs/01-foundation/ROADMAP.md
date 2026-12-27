@@ -84,10 +84,10 @@ This roadmap describes intended work, not completed product functionality. Sharp
 
 ## Phase 1 — Host application skeleton
 
-- [ ] Initialize Vite and JavaScript ES modules.
-- [ ] Add the HTML, CSS, and JavaScript entry points.
-- [ ] Configure the Capacitor Android project.
-- [ ] Pin and document compatible build-tool versions.
+- [x] Initialize Vite and JavaScript ES modules with exact Vite 8.4.4 and Capacitor 9.2.0 package pins; commit `package-lock.json` and validate clean `npm ci` in Node 24 CI.
+- [x] Add the initial HTML, CSS, JavaScript entry points, minimal host bootstrap, and Node built-in unit tests; product UI and runtime services remain unimplemented.
+- [ ] Commit and validate the Capacitor Android project; CI currently generates a temporary project and successfully builds a debug APK with the Android 17 prerelease SDK, but that temporary build is not the committed native project.
+- [x] Pin the current browser/Android CI toolchain inputs and validate a clean lockfile install in CI; final stable Android toolchain selection and Android 10 compatibility validation remain pending.
 - [ ] Build and install a minimal host APK on the initial Android test device.
 - [ ] Add the startup/loading-screen integration point and synchronized transition to Home.
 - [ ] Integrate and optimize the Sakura primary animation after compatibility and performance review.
@@ -101,12 +101,13 @@ This roadmap describes intended work, not completed product functionality. Sharp
 - [ ] Implement manifest parsing and validation.
 - [ ] Define and test the `.sapp` ZIP archive format and validator for future Marketplace distribution; do not expose a local-file installer in v1.
 - [ ] Design the approved-publisher program and per-version Marketplace submission/review process before Marketplace launch.
-- [ ] Implement the v1 app registry and discovery rules for built-in apps.
-- [ ] Implement the mini-app manager and lifecycle transitions.
-- [ ] Implement the runtime context and host API.
-- [ ] Implement capability enforcement and app-scoped storage.
+- [ ] Complete production integration of the built-in app registry and discovery rules; an internal validated registry foundation exists, but no bundled app definitions/entry modules are integrated into the production host.
+- [ ] Complete production integration and acceptance of the mini-app manager/lifecycle transitions; an internal runtime manager exists with serialized lifecycle operations, timeout handling, failed-resume recovery, and cleanup tests.
+- [x] Add host-internal service-registry, capability-authority, and request/response gateway foundations with unit tests, including host-derived identity, capability checks, safe JSON request/response validation, payload bounds, and per-app/per-service request windows; the gateway is not yet wired into production bootstrap or exposed as the public mini-app API.
+- [ ] Wire the internal mini-app lifecycle manager, Host API gateway, route/navigation coordinator, and built-in registry into production bootstrap and manifest validation; these foundations exist but are not yet production-integrated.
+- [ ] Enforce capabilities at every service boundary and implement app-scoped storage.
 - [ ] Implement user-confirmed mini-app updates with backup and recovery behavior.
-- [ ] Add contract and integration tests.
+- [ ] Complete gateway/service integration, revocation, lifecycle, async-operation, event-subscription, and end-to-end contract tests; current unit coverage exercises the internal foundations but does not establish full production integration.
 
 ## Phase 3 — First-party mini-apps
 
@@ -148,3 +149,16 @@ This roadmap describes intended work, not completed product functionality. Sharp
 ## Scope discipline
 
 The Sakura loading animation and its customization are part of the intended v1 startup experience. Preserve the supplied reference as the initial visual target, but schedule implementation after the host startup path and Android performance constraints are understood.
+
+
+### App-scoped storage implementation progress (2026-12-24)
+
+- [x] Add an initial host-internal app-scoped storage service with host-derived identity, capability checks, JSON validation, configurable quotas, and unit tests.
+- [x] Add an IndexedDB adapter and a deterministic `fake-indexeddb` test environment; persistence, namespace isolation, CRUD, and cross-service quota tests now execute in Node. The first enabled CI run exposed a NUL-separator defect, fixed in a follow-up commit; post-fix CI verification is pending. Android device validation remains pending.
+- [x] Add atomic quota writes across separate service instances using one IndexedDB readwrite namespace transaction.
+- [ ] Add durable corruption detection and recovery.
+- [x] Serialize storage operations per app namespace within one service instance and test concurrent quota enforcement.
+- [ ] Register storage methods through the Host API gateway and production host composition.
+- [ ] Validate persistence and quota behavior on Android 10 / Redmi 8.
+
+The default adapter remains memory-only until production host composition selects IndexedDB. Durable adapter code and unit tests exist, but the storage feature is not yet production-complete.
