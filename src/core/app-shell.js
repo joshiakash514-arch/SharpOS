@@ -1,3 +1,6 @@
+import { App } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+import { registerNativeBackButton } from "../platform/native-back-button.js";
 import { createNavigation } from "../components/navigation.js";
 import { createNavigationController } from "../navigation/navigation-controller.js";
 import { createHostBackedNavigationController } from "../navigation/host-backed-navigation-controller.js";
@@ -265,6 +268,7 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     }).catch(error => console.error("SharpOS navigation failed.", error));
   }
   function goBack() {
+    if (dashboardEditMode) { leaveDashboardEdit(false); return true; }
     if (notificationPanel.classList.contains("is-open")) { closeNotifications(); root.querySelector(".status-notifications")?.focus({ preventScroll: true }); return true; }
     if (drawer.classList.contains("is-open")) { closeDrawer(); drawerReturnFocus?.focus?.({ preventScroll: true }); return true; }
     if (!routeController.canGoBack()) return false;
@@ -447,16 +451,19 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     if (goBack()) { event.preventDefault(); nav.hide(); }
   }
   function onPopState() {
-    if (routeController.canGoBack()) {
-      Promise.resolve(routeController.back()).catch(error => console.error("SharpOS system Back navigation failed.", error));
-    } else {
-      closeDrawer();
-    }
+    if (!goBack()) closeDrawer();
     window.history.pushState({ sharposShell: true }, "");
   }
   if (!window.history.state?.sharposShell) window.history.pushState({ sharposShell: true }, "");
   listenerScope.add(document, "keydown", onKeyDown);
   listenerScope.add(window, "popstate", onPopState);
+  const removeNativeBackButton = registerNativeBackButton({
+    isNativePlatform: Capacitor.isNativePlatform(),
+    addListener: App.addListener.bind(App),
+    exitApp: App.exitApp.bind(App),
+    onBack: goBack,
+    onError: error => console.error("SharpOS native Back handling failed.", error)
+  });
   let disposed = false;
   return () => {
     if (disposed) return;
@@ -467,6 +474,7 @@ export function mountAppShell(root, { hostReady = Promise.resolve(), hostAdapter
     sakuraRenderer.destroy();
     window.clearInterval(clockTimer);
     listenerScope.dispose();
+    removeNativeBackButton();
     nav.destroy();
     unsubscribePreferences?.();
     routeController.dispose?.();
