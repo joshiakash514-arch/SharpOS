@@ -217,3 +217,20 @@ Signing keys, passwords, and API credentials must never be committed to the repo
 ---
 
 **Decision note:** Android 10 is the initial test-device baseline only. The formal minimum supported Android version remains open until the native toolchain and device tests are known.
+
+## 5.1. Native Android Back event handling
+
+The Core layer exposes a platform-neutral adapter in `src/core/native-back-button.js`. It accepts the native platform check, Capacitor listener registration, app-exit callback, and host Back handler as injected functions. Core does not import Capacitor directly; this keeps native plugin wiring at the trusted application boundary and allows the adapter to be unit-tested without Android.
+
+Integration requirements:
+- Register the listener only when running on a native platform.
+- Route each native Back event to the host's asynchronous Back handler and await its result.
+- The host Back handler returns `true` when an overlay, submode, mini-app, or navigation history consumed Back; it returns `false` only when the host is at its root.
+- Call the native app-exit callback only when the handler returns `false`.
+- Report handler/registration errors through the supplied error callback; do not exit unexpectedly after a handler error.
+- Remove the listener during host teardown, including when asynchronous listener registration finishes after teardown.
+- Browser Back remains a separate browser-history concern and must not register the native listener.
+
+The Core navigation coordinator already supports ordered Back handlers (`dismissOverlay`, `exitSubmode`, and `handleMiniAppBack`), timeout/abort behavior, and a non-exiting `at-root` result. The native adapter translates that host decision into Android behavior. The Product UI remains responsible for supplying UI-specific overlay/submode handlers; Core owns navigation history and the adapter lifecycle.
+
+Unit tests cover web no-op behavior, asynchronous handled/unhandled results, error handling, registration failure, listener cleanup, and late registration cleanup. Physical-device verification is still required before claiming Android Back compatibility.
