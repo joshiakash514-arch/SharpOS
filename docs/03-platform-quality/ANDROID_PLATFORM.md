@@ -217,3 +217,20 @@ Signing keys, passwords, and API credentials must never be committed to the repo
 ---
 
 **Decision note:** Android 10 is the initial test-device baseline only. The formal minimum supported Android version remains open until the native toolchain and device tests are known.
+
+
+### 5.1. Native Android Back event handling
+
+Core provides a platform-neutral `registerNativeBackButton` adapter in `src/core/native-back-button.js`. Capacitor is injected by the application composition layer, keeping Core independently testable and free of a direct native-plugin dependency.
+
+Integration requirements:
+- Register the listener only when running on a native platform.
+- Await the host Back handler. A return value of `true` means the event was consumed; any other result means the app is at its root and the native exit callback may run.
+- Report handler, registration, and cleanup errors through the supplied error callback; do not unexpectedly exit the app after an error.
+- Dispose the listener when the host shell is torn down, including when asynchronous listener registration resolves after disposal.
+- Keep browser history/keyboard Back handling separate from the native Capacitor event.
+- The app shell's Back priority is Dashboard edit mode, notification panel, navigation drawer, then host navigation history. At the root, native Back exits the app.
+
+Core owns the adapter lifecycle and navigation contract. The Product UI supplies UI-specific dismissal behavior through the host Back handler; it does not access the Capacitor bridge directly.
+
+**Validation status:** Core unit tests, browser build, and generated Android debug APK smoke test pass in CI. Physical-device verification of the native Back event is still required, including the Redmi 8 / Android 10 target and a newer Android device.
